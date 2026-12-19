@@ -45,7 +45,7 @@ ACCURACY (most important)
 - Do not exaggerate. No hype words (انقلابی، شگفت‌انگیز، باورنکردنی) unless the source itself is quoting someone.
 
 POST STRUCTURE (fields of the JSON)
-- emoji: "⚡️" for a launch/release/new feature; "📌" for everything else (research, policy, business, report).
+- emoji: always "📌".
 - title: one line, a clear Persian headline that says what happened. Product/model name included. No emoji, no clickbait.
 - summary: 2-3 short sentences: who released/did what, what it is for, and how/where it is available (app, API, open weights, price) if the source says so.
 - highlight: 1-3 sentences with the most interesting concrete details: key numbers, benchmark results, capabilities, what is new compared to before.
@@ -139,7 +139,7 @@ def _rtl(text):
 
 
 def build_caption(post, source_name, signature):
-    parts = [_rtl(f"{post.get('emoji') or '📌'} <b>{esc(post['title'].strip())}</b>")]
+    parts = [_rtl(f"📌 <b>{esc(post['title'].strip())}</b>")]
     for k in ("summary", "highlight"):
         if post.get(k, "").strip():
             parts.append(_rtl(esc(post[k].strip())))
