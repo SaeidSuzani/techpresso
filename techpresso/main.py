@@ -31,7 +31,12 @@ def load_config(path="config.toml"):
 def gather_pages(entry):
     """Article + up to 2 official pages + up to 1 other article on the same story."""
     item = entry["item"]
-    article = extract.read_article(item["raw_url"])
+    try:
+        article = extract.read_article(item["raw_url"])
+    except Exception as e:  # site blocked/down -> fall back to the feed text, keep going
+        log.warning("article fetch failed (%s), using feed text: %s", e, item["raw_url"])
+        article = {"url": item["raw_url"], "title": item["title"], "text": item.get("snippet", ""),
+                   "description": "", "media": [], "primary_links": []}
     pages = []
     if item["kind"] != "lab":
         links = article["primary_links"]
@@ -85,11 +90,13 @@ def process(entry, cfg, st, writer_model, chat):
     log.info("== writing: [%s] %s", item["source"], item["title"])
     article, pages, cands = gather_pages(entry)
     if len(article["text"]) < 200 and not any(len(p["text"]) > 400 for p in pages):
+        telegram.notify(f"ℹ️ متن این خبر قابل خواندن نبود و منتشر نشد:\n{item['title']}\n{item['raw_url']}")
         return "skipped: article text unavailable"
 
     recent = st.recent_published(cfg["editor"]["dedupe_window_hours"])
     post = editor.write_post(writer_model, item, article, pages, cands, recent)
     if not post.get("publish"):
+        telegram.notify(f"ℹ️ نویسنده این خبر را منتشر نکرد ({post.get('reason', '')}):\n{item['title']}\n{item['raw_url']}")
         return "skipped by writer: " + str(post.get("reason", ""))
     if not post.get("title") or not post.get("summary"):
         raise RuntimeError("writer returned an empty post")
@@ -116,6 +123,20 @@ def process(entry, cfg, st, writer_model, chat):
                       "story_key": entry["story_key"], "media": m["kind"] if m else "none",
                       "message_id": res.get("message_id"), "chat": chat})
     return f"published ({m['kind'] if m else 'text'})"
+
+
+def _words(t):
+    return {w for w in re.findall(r"[a-z0-9][a-z0-9.\-]+", (t or "").lower()) if len(w) > 2}
+
+
+def looks_like_recent(title, recent):
+    """Extra safety net against repeats: almost the same English title as a recent post."""
+    a = _words(title)
+    for p in recent:
+        b = _words(p.get("title_en", ""))
+        if len(a) >= 4 and len(b) >= 4 and len(a & b) / len(a | b) >= 0.7:
+            return p.get("title_en")
+    return None
 
 
 # ---------------------------------------------------------------- run
@@ -171,6 +192,10 @@ def run(cfg):
                     continue
                 if any(s.get("duplicate_of") not in (None, "", "null") for _, s in members):
                     continue
+                similar = looks_like_recent(members[0][0]["title"], recent)
+                if similar:
+                    log.info("skip (same as recent post: %s): %s", similar, members[0][0]["title"])
+                    continue
                 best = max(int(s.get("score") or 0) for _, s in members)
                 if best < cfg["editor"]["min_score"]:
                     continue
@@ -181,6 +206,12 @@ def run(cfg):
                                       "alts": [c["raw_url"] for c, _ in members[1:3]],
                                       "queued_at": time.time()})
                 log.info("queued (%d): %s", best, lead["title"])
+
+    # ---- anything that waited too long (daily cap or long outage) is reported, never dropped silently
+    now = time.time()
+    for q in [q for q in st.d["queue"] if now - q["queued_at"] >= 18 * 3600]:
+        st.d["queue"].remove(q)
+        telegram.notify(f"⚠️ این خبر ۱۸ ساعت در صف ماند و منتشر نشد:\n{q['item']['title']}\n{q['item']['raw_url']}")
 
     # ---- publish from the queue
     chat = cfg["channel"]["publish_chat"] if cfg["channel"]["mode"] == "auto" else cfg["channel"]["review_chat"]
@@ -198,9 +229,13 @@ def run(cfg):
             if result.startswith("published"):
                 done += 1
         except Exception as e:
-            n = st.fail(entry["item"]["key"])
-            log.error("failed (%d): %s\n%s", n, e, traceback.format_exc())
-            if n >= 6:  # ~2 hours of retries (Gemini outages are usually temporary)
+            # AI overload / rate limits are temporary: they never count, the item simply waits for the next run
+            temporary = any(c in str(e) for c in ("HTTP 503", "HTTP 429", "HTTP 500", "overloaded",
+                                                  "high demand", "timed out", "Max retries"))
+            n = st.d["failures"].get(entry["item"]["key"], 0) if temporary else st.fail(entry["item"]["key"])
+            log.error("failed (%d%s): %s\n%s", n, ", temporary - retry next run" if temporary else "", e,
+                      traceback.format_exc())
+            if n >= 6:  # 6 real (non-temporary) errors
                 st.d["queue"].remove(entry)
                 telegram.notify(f"⚠️ این خبر بعد از ۶ تلاش منتشر نشد:\n{entry['item']['title']}\n{entry['item']['raw_url']}\nخطا: {str(e)[:300]}")
         finally:
