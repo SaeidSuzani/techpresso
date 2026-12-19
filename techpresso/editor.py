@@ -49,10 +49,11 @@ POST STRUCTURE (fields of the JSON)
 - title: one line, a clear Persian headline that says what happened. Product/model name included. No emoji, no clickbait.
 - summary: 2-3 short sentences: who released/did what, what it is for, and how/where it is available (app, API, open weights, price) if the source says so.
 - highlight: 1-3 sentences with the most interesting concrete details: key numbers, benchmark results, capabilities, what is new compared to before.
-- caveat: limitations, restrictions, access limits (e.g. paid plans only, region), license caveats, risks, or what is still unknown — ONLY if the source mentions such a thing. Write it WITHOUT any prefix (the prefix «فقط یک نکته:» is added automatically). If there is no real caveat in the source, return "".
+- caveat: limitations, restrictions, access limits (e.g. paid plans only, region), license caveats, risks, or what is still unknown — ONLY if the source mentions such a thing. Write it WITHOUT any prefix (the prefix «فقط یه نکته:» is added automatically). If there is no real caveat in the source, return "".
 
 PERSIAN STYLE
-- Natural, fluent, standard journalistic Persian (formal verb endings, no slang). Write it as a Persian journalist would, not as a word-for-word translation.
+- Match the channel's voice: friendly, conversational written Persian, like a knowledgeable friend explaining tech news (e.g. «متا مدل جدیدش رو با مجوز Apache 2.0 منتشر کرده»، «این مدل روی یه کارت گرافیک خانگی هم اجرا می‌شه»، «جالب‌ترین بخشش اینه که...»). Use colloquial forms like رو، داره، می‌شه، یه — but keep it clean and professional: no slang, no jokes. Never write a word-for-word translation.
+- RIGHT-TO-LEFT: the title and EVERY paragraph must START with a Persian word, never with a Latin name, number or symbol (write «شرکت Google ...» or «مدل Gemini Live 1 ...», not «Google ...»).
 - Short, clear sentences. Use the Persian half-space (‌) where standard (می‌شود، مدل‌ها، هوش مصنوعی).
 - Keep brand, company, product, model and person names in their original Latin script (OpenAI, Gemini 4, Sam Altman). Never transliterate them.
 - In ordinary Persian prose use Persian digits (۳۱ درصد، ۲ برابر). Inside names, versions, sizes and technical specs keep Latin characters (GPT-5, 30B, 1M token, 4-bit, v5.1, Apache 2.0).
@@ -130,16 +131,23 @@ def source_label(url, fallback):
     return fallback or h
 
 
+RLM = "\u200f"  # right-to-left mark: makes Telegram align Persian paragraphs to the right
+
+
+def _rtl(text):
+    return "\n".join(RLM + line for line in text.split("\n"))
+
+
 def build_caption(post, source_name, signature):
-    parts = [f"{post.get('emoji') or '📌'} <b>{esc(post['title'].strip())}</b>"]
+    parts = [_rtl(f"{post.get('emoji') or '📌'} <b>{esc(post['title'].strip())}</b>")]
     for k in ("summary", "highlight"):
         if post.get(k, "").strip():
-            parts.append(esc(post[k].strip()))
-    cav = re.sub(r"^\s*فقط یک نکته\s*[:：]\s*", "", post.get("caveat", "") or "").strip()
+            parts.append(_rtl(esc(post[k].strip())))
+    cav = re.sub(r"^\s*فقط (یک|یه) نکته\s*[:：]\s*", "", post.get("caveat", "") or "").strip()
     if cav:
-        parts.append("فقط یک نکته: " + esc(cav))
+        parts.append(_rtl("فقط یه نکته: " + esc(cav)))
     url = post["source_url"].replace('"', "%22")
-    parts.append(f'📰 منبع: <a href="{esc(url)}">{esc(source_name)}</a>\n{esc(signature)}')
+    parts.append(f'📰 <a href="{esc(url)}">Source</a>\n{esc(signature)}')
     return "\n\n".join(parts)
 
 
