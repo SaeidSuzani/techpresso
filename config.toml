@@ -20,7 +20,7 @@ max_posts_per_run = 2
 # حداکثر پست در روز
 max_posts_per_day = 14
 # خبرهای قدیمی‌تر از این (ساعت) نادیده گرفته می‌شوند
-max_age_hours = 36
+max_age_hours = 24
 # تا چند ساعت عقب برای جلوگیری از خبر تکراری چک شود
 dedupe_window_hours = 96
 
