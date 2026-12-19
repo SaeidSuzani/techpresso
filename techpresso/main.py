@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 
 from . import editor, extract, media, telegram
 from .feeds import fetch_all, junk_reason
-from .llm import resolve
+from .llm import resolve_all
 from .state import State
 from .util import host_of, log, normalize_url, url_key
 
@@ -143,8 +143,8 @@ def run(cfg):
             cands.append(i)
     cands = cands[:40]
 
-    triage_model = resolve(cfg["models"]["triage"])
-    writer_model = resolve(cfg["models"]["writer"])
+    triage_model = resolve_all(cfg["models"]["triage"])
+    writer_model = resolve_all(cfg["models"]["writer"])
     log.info("models: triage=%s writer=%s", triage_model, writer_model)
 
     recent = st.recent_published(cfg["editor"]["dedupe_window_hours"])
@@ -230,7 +230,7 @@ def daily_report(st):
 def test_url(cfg, url):
     """Write one post from a single link and send it to the draft channel (for testing)."""
     st = State.load()
-    writer_model = resolve(cfg["models"]["writer"])
+    writer_model = resolve_all(cfg["models"]["writer"])
     item = {"key": url_key(url), "url": normalize_url(url), "raw_url": url, "title": "", "snippet": "",
             "source": host_of(url), "kind": "news", "ts": time.time()}
     entry = {"item": item, "story_key": "manual-" + item["key"], "alts": [], "score": 10}
@@ -243,8 +243,8 @@ def check(cfg):
     for k in ("TELEGRAM_BOT_TOKEN", "GEMINI_API_KEY"):
         print(f"{k}: {'set' if os.environ.get(k) else 'MISSING'}")
         ok &= bool(os.environ.get(k))
-    print("triage model:", resolve(cfg["models"]["triage"]))
-    print("writer model:", resolve(cfg["models"]["writer"]))
+    print("triage models:", resolve_all(cfg["models"]["triage"]))
+    print("writer models:", resolve_all(cfg["models"]["writer"]))
     me = telegram._api("getMe")
     print("bot:", "@" + me["username"])
     for chat in {cfg["channel"]["publish_chat"], cfg["channel"]["review_chat"]}:
