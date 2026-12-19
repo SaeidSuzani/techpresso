@@ -35,9 +35,22 @@
   "fdcd426cbbc92690": 1797686067.9017298,
   "e86c773126ef292a": 1797686067.9017303,
   "2da4bde09f2c90fd": 1797686067.9017305,
-  "34127d6aefbdcf02": 1797686067.9017308
+  "34127d6aefbdcf02": 1797686067.9017308,
+  "7b0b00907489446a": 1797689282.554578,
+  "26f60a0e0e6f6175": 1797689282.5547218
  },
- "published": [],
+ "published": [
+  {
+   "title_en": "Mistral develops Bytes, new proactive AI agents for Vibe",
+   "title_fa": "قابلیت جدید Bytes در Mistral Vibe؛ دستیاران هوش مصنوعی فعال در پس‌زمینه",
+   "url": "https://testingcatalog.com/mistral-develops-bytes-new-proactive-ai-agents-for-vibe",
+   "story_key": "mistral-bytes-vibe-agents",
+   "media": "video",
+   "message_id": 2,
+   "chat": "@aslitech12",
+   "ts": 1797689341.3317063
+  }
+ ],
  "queue": [],
  "failures": {}
 }
