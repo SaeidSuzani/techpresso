@@ -62,26 +62,19 @@
    "message_id": 3,
    "chat": "@aslitech12",
    "ts": 1797695594.0409236
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "492fc99af6ad146a",
-    "url": "https://the-decoder.com/anthropic-built-rattle-a-rust-inspired-language-that-formally-verifies-code-down-to-machine-level",
-    "raw_url": "https://the-decoder.com/anthropic-built-rattle-a-rust-inspired-language-that-formally-verifies-code-down-to-machine-level/",
-    "title": "Anthropic built Rattle, a Rust-inspired language that formally verifies code down to machine level",
-    "snippet": "Anthropic has released Rattle, a Rust-inspired programming language designed to formally verify correctness all the way down to machine code. The research project targets a future where AI models write most of the code and its safety needs to be provable. Rattle is explicitly not intended for production use. The article Anthropic built Rattle, a Rust-inspired language that formally verifies code down to machine level appeared first on The Decoder .",
-    "source": "The Decoder",
-    "kind": "news",
-    "ts": 1797689834
-   },
-   "score": 8,
+   "title_en": "Anthropic built Rattle, a Rust-inspired language that formally verifies code down to machine level",
+   "title_fa": "معرفی زبان Rattle توسط Anthropic برای اثبات ریاضی درستی کدها",
+   "url": "https://the-decoder.com/anthropic-built-rattle-a-rust-inspired-language-that-formally-verifies-code-down-to-machine-level",
    "story_key": "anthropic-rattle-language",
-   "alts": [],
-   "queued_at": 1797695512.002597
+   "media": "photo",
+   "message_id": 4,
+   "chat": "@aslitech12",
+   "ts": 1797696589.4999475
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2
  }
