@@ -1,0 +1,123 @@
+# ================== تنظیمات تک‌پرسو ==================
+# این فایل را می‌توانید مستقیم داخل GitHub ویرایش کنید (آیکون مداد).
+
+[channel]
+# کانال اصلی که پست‌ها در آن منتشر می‌شوند
+publish_chat = "@aslitech12"
+# کانال چرک‌نویس (برای حالت review و برای تست یک لینک)
+review_chat = "@farei12334v"
+# "auto"   = انتشار مستقیم در کانال اصلی
+# "review" = پست کامل (با ویدیو) به کانال چرک‌نویس می‌رود تا خودتان فوروارد کنید
+mode = "auto"
+# امضای آخر هر پست
+signature = "📬 @Techpressoo"
+
+[editor]
+# حداقل امتیاز اهمیت خبر برای انتشار (۱ تا ۱۰). ۷ یعنی فقط خبرهای مهم
+min_score = 7
+# حداکثر پست در هر اجرا (هر ۲۰ دقیقه یک اجرا)
+max_posts_per_run = 2
+# حداکثر پست در روز
+max_posts_per_day = 14
+# خبرهای قدیمی‌تر از این (ساعت) نادیده گرفته می‌شوند
+max_age_hours = 36
+# تا چند ساعت عقب برای جلوگیری از خبر تکراری چک شود
+dedupe_window_hours = 96
+
+[models]
+# اولین مدلی که در دسترس باشد استفاده می‌شود (خودکار چک می‌شود).
+# triage = دسته‌بندی و فیلتر (ارزان/رایگان) | writer = نوشتن متن فارسی (کیفیت بالاتر)
+triage = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+writer = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-2.5-pro", "gemini-2.5-flash"]
+# اگر کلید ANTHROPIC_API_KEY را اضافه کنید، می‌توانید برای نوشتن از Claude استفاده کنید (اختیاری):
+# writer = ["claude:claude-sonnet-5-5"]
+
+[media]
+# حداکثر طول ویدیو (ثانیه). ویدیوهای طولانی‌تر (مثل کل یک رویداد) رد می‌شوند و عکس جایش می‌آید
+max_video_seconds = 240
+# سقف حجم ربات تلگرام ۵۰ مگابایت است؛ کمی پایین‌تر می‌مانیم
+max_video_mb = 48
+
+# ================== منابع خبر ==================
+# kind = "lab"  -> منبع رسمی خود شرکت (اولویت دارد؛ ویدیوی اصلی معمولاً همان‌جاست)
+# kind = "news" -> سایت خبری
+# برای اضافه کردن منبع، یک بلوک [[feeds]] دیگر با لینک RSS آن اضافه کنید.
+[[feeds]]
+name = "OpenAI"
+url = "https://openai.com/news/rss.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Google DeepMind"
+url = "https://deepmind.google/blog/rss.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Google AI"
+url = "https://blog.google/innovation-and-ai/technology/ai/rss/"
+kind = "lab"
+
+[[feeds]]
+name = "Anthropic"
+url = "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/refs/heads/main/feeds/anthropic-news.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Claude"
+url = "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/refs/heads/main/feeds/claude-news.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Mistral AI"
+url = "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/refs/heads/main/feeds/mistral-news.xml"
+kind = "lab"
+
+[[feeds]]
+name = "xAI"
+url = "https://raw.githubusercontent.com/alan-turing-institute/ai-rss-feeds/refs/heads/main/feeds/spacex-ai-news.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Hugging Face"
+url = "https://huggingface.co/blog/feed.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Qwen"
+url = "https://qwenlm.github.io/blog/index.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Cursor"
+url = "https://cursor.com/changelog/rss.xml"
+kind = "lab"
+
+[[feeds]]
+name = "The Decoder"
+url = "https://the-decoder.com/feed/"
+kind = "news"
+
+[[feeds]]
+name = "TestingCatalog"
+url = "https://www.testingcatalog.com/rss/"
+kind = "news"
+
+[[feeds]]
+name = "Engadget"
+url = "https://www.engadget.com/category/ai/feed/"
+kind = "news"
+
+[[feeds]]
+name = "MIT Tech Review"
+url = "https://www.technologyreview.com/topic/artificial-intelligence/feed/"
+kind = "news"
+
+[[feeds]]
+name = "TechCrunch"
+url = "https://techcrunch.com/category/artificial-intelligence/feed/"
+kind = "news"
+
+[[feeds]]
+name = "The Verge"
+url = "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+kind = "news"
