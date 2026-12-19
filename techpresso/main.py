@@ -1,0 +1,278 @@
+"""Tech Presso pipeline: feeds -> filter -> AI triage -> full article -> AI writer -> one video/image -> Telegram."""
+import logging
+import os
+import re
+import sys
+import time
+import tomllib
+import traceback
+from datetime import datetime, timezone
+
+from . import editor, extract, media, telegram
+from .feeds import fetch_all, junk_reason
+from .llm import resolve
+from .state import State
+from .util import host_of, log, normalize_url, url_key
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+for noisy in ("urllib3", "trafilatura", "charset_normalizer"):
+    logging.getLogger(noisy).setLevel(logging.WARNING)
+
+CAPTION_LIMIT = 1024
+LOW_VALUE_PRIMARY = ("github.com", "arxiv.org", "huggingface.co")
+
+
+def load_config(path="config.toml"):
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+# ---------------------------------------------------------------- one story
+def gather_pages(entry):
+    """Article + up to 2 official pages + up to 1 other article on the same story."""
+    item = entry["item"]
+    article = extract.read_article(item["raw_url"])
+    pages = []
+    if item["kind"] != "lab":
+        links = article["primary_links"]
+        good = [l for l in links if not any(host_of(l).endswith(d) for d in LOW_VALUE_PRIMARY)]
+        for link in (good + [l for l in links if l not in good])[:2]:
+            try:
+                p = extract.read_article(link)
+                p["role"] = "official"
+                pages.append(p)
+            except Exception as e:  # noqa
+                log.info("official page failed %s: %s", link, e)
+    for alt in entry.get("alts", [])[:1]:
+        try:
+            p = extract.read_article(alt)
+            p["role"] = "other article"
+            pages.append(p)
+        except Exception as e:  # noqa
+            log.info("alt article failed %s: %s", alt, e)
+
+    all_media, seen = [], set()
+    for page, role in [(article, "article")] + [(p, p["role"]) for p in pages]:
+        for m in page["media"]:
+            k = m["url"].split("?")[0]
+            if k in seen:
+                continue
+            seen.add(k)
+            m = dict(m, page=role)
+            all_media.append(m)
+    # official media first so the model sees them early
+    all_media.sort(key=lambda m: (m["page"] != "official", not m["type"].startswith("video")))
+    return article, pages, all_media[:30]
+
+
+def fit_caption(writer_model, post, source_name, signature):
+    cap = editor.build_caption(post, source_name, signature)
+    if editor.visible_len(cap) <= CAPTION_LIMIT:
+        return cap
+    post = editor.shorten(writer_model, post, 650)
+    cap = editor.build_caption(post, source_name, signature)
+    # last resort: drop sentences from the highlight, then the summary
+    for field in ("highlight", "summary"):
+        while editor.visible_len(cap) > CAPTION_LIMIT and post.get(field):
+            sentences = re.split(r"(?<=[.!؟?])\s+", post[field].strip())
+            post[field] = " ".join(sentences[:-1])
+            cap = editor.build_caption(post, source_name, signature)
+    return cap
+
+
+def process(entry, cfg, st, writer_model, chat):
+    item = entry["item"]
+    log.info("== writing: [%s] %s", item["source"], item["title"])
+    article, pages, cands = gather_pages(entry)
+    if len(article["text"]) < 200 and not any(len(p["text"]) > 400 for p in pages):
+        return "skipped: article text unavailable"
+
+    recent = st.recent_published(cfg["editor"]["dedupe_window_hours"])
+    post = editor.write_post(writer_model, item, article, pages, cands, recent)
+    if not post.get("publish"):
+        return "skipped by writer: " + str(post.get("reason", ""))
+    if not post.get("title") or not post.get("summary"):
+        raise RuntimeError("writer returned an empty post")
+
+    if post["source_url"].startswith("https://"):
+        post["source_url"] = normalize_url(post["source_url"])  # drop utm_* tracking
+    source_name = editor.source_label(post["source_url"], item["source"])
+    caption = fit_caption(writer_model, post, source_name, cfg["channel"]["signature"])
+
+    m = media.pick_one(cands, post.get("media_order") or [], cfg["media"]["max_video_seconds"],
+                       cfg["media"]["max_video_mb"])
+    try:
+        res = telegram.send_post(chat, caption, m)
+    except Exception as e:
+        if not m:
+            raise
+        log.warning("send with %s failed (%s); trying image/text", m["kind"], e)
+        imgs = [c for c in cands if c["type"] == "image"]
+        m2 = media.pick_one(imgs, [], 0, 0) if m["kind"] == "video" else None
+        res = telegram.send_post(chat, caption, m2)
+        m = m2
+
+    st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
+                      "story_key": entry["story_key"], "media": m["kind"] if m else "none",
+                      "message_id": res.get("message_id"), "chat": chat})
+    return f"published ({m['kind'] if m else 'text'})"
+
+
+# ---------------------------------------------------------------- run
+def run(cfg):
+    st = State.load()
+    items = fetch_all(cfg["feeds"], cfg["editor"]["max_age_hours"])
+    new = [i for i in items if not st.is_seen(i["key"])]
+    log.info("%d fresh items, %d new", len(items), len(new))
+
+    if st.first_run:
+        for i in new:
+            st.mark_seen(i["key"])
+        st.save()
+        log.info("first run: marked %d existing items as seen (no flood). From the next run new news gets posted.", len(new))
+        telegram.notify(f"✅ Tech Presso روشن شد. {len(new)} خبر موجود به‌عنوان «دیده‌شده» ثبت شد؛ از اجرای بعدی، خبرهای تازه منتشر می‌شوند.")
+        return
+
+    cands = []
+    for i in new:
+        r = junk_reason(i["title"], i["url"])
+        if r:
+            log.info("pre-filter (%s): %s", r, i["title"])
+            st.mark_seen(i["key"])
+        else:
+            cands.append(i)
+    cands = cands[:40]
+
+    triage_model = resolve(cfg["models"]["triage"])
+    writer_model = resolve(cfg["models"]["writer"])
+    log.info("models: triage=%s writer=%s", triage_model, writer_model)
+
+    recent = st.recent_published(cfg["editor"]["dedupe_window_hours"])
+    recent_keys = {p.get("story_key") for p in recent}
+    queued_keys = {q["story_key"] for q in st.d["queue"]}
+
+    if cands:
+        try:
+            scores = editor.triage(triage_model, cands, recent)
+        except Exception as e:
+            telegram.notify(f"⚠️ مرحله دسته‌بندی خطا داد (دوباره امتحان می‌شود): {str(e)[:300]}")
+            scores = None
+        if scores is not None:
+            groups = {}
+            for idx, c in enumerate(cands):
+                s = scores.get(idx)
+                if not s:
+                    continue  # model skipped it -> try again next run
+                st.mark_seen(c["key"])
+                log.info("triage %2s %-40s %s", s.get("score"), s.get("story_key", "")[:40], c["title"][:80])
+                groups.setdefault(s.get("story_key") or c["key"], []).append((c, s))
+            for key, members in groups.items():
+                if key in recent_keys or key in queued_keys:
+                    continue
+                if any(s.get("duplicate_of") not in (None, "", "null") for _, s in members):
+                    continue
+                best = max(int(s.get("score") or 0) for _, s in members)
+                if best < cfg["editor"]["min_score"]:
+                    continue
+                # prefer the official source, then the highest score
+                members.sort(key=lambda cs: (cs[0]["kind"] != "lab", -int(cs[1].get("score") or 0)))
+                lead = members[0][0]
+                st.d["queue"].append({"item": lead, "score": best, "story_key": key,
+                                      "alts": [c["raw_url"] for c, _ in members[1:3]],
+                                      "queued_at": time.time()})
+                log.info("queued (%d): %s", best, lead["title"])
+
+    # ---- publish from the queue
+    chat = cfg["channel"]["publish_chat"] if cfg["channel"]["mode"] == "auto" else cfg["channel"]["review_chat"]
+    budget = min(cfg["editor"]["max_posts_per_run"],
+                 cfg["editor"]["max_posts_per_day"] - st.published_today())
+    st.d["queue"].sort(key=lambda q: (-q["score"], -q["item"]["ts"]))
+    done = 0
+    for entry in list(st.d["queue"]):
+        if done >= budget:
+            break
+        try:
+            result = process(entry, cfg, st, writer_model, chat)
+            log.info("-> %s", result)
+            st.d["queue"].remove(entry)
+            if result.startswith("published"):
+                done += 1
+        except Exception as e:
+            n = st.fail(entry["item"]["key"])
+            log.error("failed (%d): %s\n%s", n, e, traceback.format_exc())
+            if n >= 3:
+                st.d["queue"].remove(entry)
+                telegram.notify(f"⚠️ این خبر بعد از ۳ تلاش منتشر نشد:\n{entry['item']['title']}\n{entry['item']['raw_url']}\nخطا: {str(e)[:300]}")
+        finally:
+            st.save()
+
+    daily_report(st)
+    st.save()
+
+
+def daily_report(st):
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    if now.hour != 6 or st.d.get("last_report") == today:  # 06 UTC = 09:30 Tehran
+        return
+    st.d["last_report"] = today
+    pub = st.recent_published(24)
+    vids = sum(1 for p in pub if p.get("media") == "video")
+    imgs = sum(1 for p in pub if p.get("media") == "photo")
+    lines = [f"💚 گزارش روزانه تک‌پرسو", f"منتشرشده در ۲۴ ساعت: {len(pub)} (ویدیو {vids}، عکس {imgs})",
+             f"در صف: {len(st.d['queue'])}"]
+    lines += [f"• {p['title_fa']}" for p in pub[-15:]]
+    if not pub:
+        lines.append("⚠️ در ۲۴ ساعت گذشته هیچ پستی منتشر نشده؛ لاگ GitHub Actions را ببینید.")
+    telegram.notify("\n".join(lines))
+
+
+def test_url(cfg, url):
+    """Write one post from a single link and send it to the draft channel (for testing)."""
+    st = State.load()
+    writer_model = resolve(cfg["models"]["writer"])
+    item = {"key": url_key(url), "url": normalize_url(url), "raw_url": url, "title": "", "snippet": "",
+            "source": host_of(url), "kind": "news", "ts": time.time()}
+    entry = {"item": item, "story_key": "manual-" + item["key"], "alts": [], "score": 10}
+    st.d["published"] = []  # a manual test should not be blocked as a duplicate
+    print(process(entry, cfg, st, writer_model, cfg["channel"]["review_chat"]))
+
+
+def check(cfg):
+    ok = True
+    for k in ("TELEGRAM_BOT_TOKEN", "GEMINI_API_KEY"):
+        print(f"{k}: {'set' if os.environ.get(k) else 'MISSING'}")
+        ok &= bool(os.environ.get(k))
+    print("triage model:", resolve(cfg["models"]["triage"]))
+    print("writer model:", resolve(cfg["models"]["writer"]))
+    me = telegram._api("getMe")
+    print("bot:", "@" + me["username"])
+    for chat in {cfg["channel"]["publish_chat"], cfg["channel"]["review_chat"]}:
+        try:
+            m = telegram._api("getChatMember", {"chat_id": chat, "user_id": me["id"]})
+            print(f"{chat}: bot is {m['status']}" + ("" if m["status"] == "administrator" else "  <-- make the bot an admin!"))
+        except Exception as e:  # noqa
+            print(f"{chat}: {e}")
+            ok = False
+    items = fetch_all(cfg["feeds"], cfg["editor"]["max_age_hours"])
+    print(f"feeds OK, {len(items)} fresh items")
+    return ok
+
+
+def main():
+    cfg = load_config()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
+    try:
+        if cmd == "run":
+            run(cfg)
+        elif cmd == "check":
+            sys.exit(0 if check(cfg) else 1)
+        elif cmd == "test-url":
+            test_url(cfg, sys.argv[2])
+        else:
+            print("usage: python -m techpresso [run|check|test-url URL]")
+    except Exception as e:
+        telegram.notify(f"🚨 Tech Presso خطا داد:\n{str(e)[:500]}")
+        raise
+    finally:
+        media.cleanup()
