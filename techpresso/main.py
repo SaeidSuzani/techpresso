@@ -200,9 +200,9 @@ def run(cfg):
         except Exception as e:
             n = st.fail(entry["item"]["key"])
             log.error("failed (%d): %s\n%s", n, e, traceback.format_exc())
-            if n >= 3:
+            if n >= 6:  # ~2 hours of retries (Gemini outages are usually temporary)
                 st.d["queue"].remove(entry)
-                telegram.notify(f"⚠️ این خبر بعد از ۳ تلاش منتشر نشد:\n{entry['item']['title']}\n{entry['item']['raw_url']}\nخطا: {str(e)[:300]}")
+                telegram.notify(f"⚠️ این خبر بعد از ۶ تلاش منتشر نشد:\n{entry['item']['title']}\n{entry['item']['raw_url']}\nخطا: {str(e)[:300]}")
         finally:
             st.save()
 
