@@ -1,0 +1,67 @@
+name: Tech Presso
+
+on:
+  schedule:
+    - cron: "7,27,47 * * * *"   # every 20 minutes
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "run = normal run | check = test settings | test-url = make one post from a link (goes to the draft channel)"
+        default: "run"
+        type: choice
+        options: [run, check, test-url]
+      url:
+        description: "Link (only for test-url)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: techpresso
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+
+      - name: Install packages
+        run: pip install -q -r requirements.txt && pip install -q -U yt-dlp
+
+      - name: Run
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          YTDLP_COOKIES: ${{ secrets.YTDLP_COOKIES }}
+          CMD: ${{ github.event.inputs.command || 'run' }}
+          TEST_URL: ${{ github.event.inputs.url }}
+        run: |
+          if [ "$CMD" = "test-url" ]; then
+            python -m techpresso test-url "$TEST_URL"
+          else
+            python -m techpresso "$CMD"
+          fi
+
+      - name: Save memory (state)
+        if: always()
+        run: |
+          git config user.name "techpresso-bot"
+          git config user.email "techpresso-bot@users.noreply.github.com"
+          mkdir -p state && git add state/
+          if ! git diff --cached --quiet; then
+            git commit -q -m "update state [skip ci]"
+            git pull -q --rebase && git push -q
+          fi
