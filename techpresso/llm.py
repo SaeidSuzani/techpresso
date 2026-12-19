@@ -50,6 +50,19 @@ def resolve(prefs):
                        f"Available: {', '.join(_gemini_models()) if os.environ.get('GEMINI_API_KEY') else '-'}")
 
 
+def resolve_all(prefs):
+    """All usable models from the list, in order (the first is preferred, the rest are fallbacks)."""
+    out = []
+    for p in prefs:
+        try:
+            out.append(resolve([p]))
+        except RuntimeError:
+            pass
+    if not out:
+        resolve(prefs)  # raises a helpful error listing the available models
+    return list(dict.fromkeys(out))
+
+
 def _extract_json(text):
     text = text.strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
@@ -63,19 +76,24 @@ def _extract_json(text):
 
 
 def ask_json(model, system, user, temperature=0.3, max_tokens=4096):
+    """model can be one name or a list: if a model is overloaded or failing, the next one is used."""
+    models = model if isinstance(model, list) else [model]
     last = None
-    for attempt in range(4):
-        try:
-            if model.startswith("claude:"):
-                txt = _claude(model.split(":", 1)[1], system, user, temperature, max_tokens)
-            else:
-                txt = _gemini(model, system, user, temperature, max_tokens)
-            return _extract_json(txt)
-        except Exception as e:  # noqa
-            last = e
-            wait = 20 * (attempt + 1) if "429" in str(e) else 5 * (attempt + 1)
-            log.warning("LLM %s attempt %d failed: %s (retry in %ss)", model, attempt + 1, str(e)[:200], wait)
-            time.sleep(wait)
+    for m in models:
+        for attempt in range(3):
+            try:
+                if m.startswith("claude:"):
+                    txt = _claude(m.split(":", 1)[1], system, user, temperature, max_tokens)
+                else:
+                    txt = _gemini(m, system, user, temperature, max_tokens)
+                return _extract_json(txt)
+            except Exception as e:  # noqa
+                last = e
+                msg = str(e)
+                log.warning("LLM %s attempt %d failed: %s", m, attempt + 1, msg[:200])
+                if any(c in msg for c in ("HTTP 503", "HTTP 500", "HTTP 404", "Read timed out", "overloaded")):
+                    break  # overloaded/unavailable -> go straight to the next model
+                time.sleep(20 * (attempt + 1) if "429" in msg else 5)
     raise last
 
 
@@ -87,7 +105,7 @@ def _gemini(model, system, user, temperature, max_tokens):
                              "responseMimeType": "application/json"},
     }
     r = requests.post(f"{GEMINI}/models/{model}:generateContent",
-                      params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=180)
+                      params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=120)
     if r.status_code != 200:
         raise RuntimeError(f"Gemini HTTP {r.status_code}: {r.text[:300]}")
     js = r.json()
