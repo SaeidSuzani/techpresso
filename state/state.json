@@ -37,7 +37,10 @@
   "2da4bde09f2c90fd": 1797686067.9017305,
   "34127d6aefbdcf02": 1797686067.9017308,
   "7b0b00907489446a": 1797689282.554578,
-  "26f60a0e0e6f6175": 1797689282.5547218
+  "26f60a0e0e6f6175": 1797689282.5547218,
+  "e0308b7202dbdeed": 1797695433.203562,
+  "51ca8739f8bad0b3": 1797695512.002456,
+  "492fc99af6ad146a": 1797695512.0025415
  },
  "published": [
   {
@@ -49,8 +52,37 @@
    "message_id": 2,
    "chat": "@aslitech12",
    "ts": 1797689341.3317063
+  },
+  {
+   "title_en": "OpenAI launches Skydive to let ChatGPT control computers via live video",
+   "title_fa": "قابلیت جدید Skydive در اپ دسکتاپ ChatGPT؛ کنترل زنده کامپیوتر با صدا",
+   "url": "https://the-decoder.com/openai-launches-skydive-to-let-chatgpt-control-computers-via-live-video",
+   "story_key": "openai-skydive-live-video-desktop",
+   "media": "video",
+   "message_id": 3,
+   "chat": "@aslitech12",
+   "ts": 1797695594.0409236
   }
  ],
- "queue": [],
- "failures": {}
+ "queue": [
+  {
+   "item": {
+    "key": "492fc99af6ad146a",
+    "url": "https://the-decoder.com/anthropic-built-rattle-a-rust-inspired-language-that-formally-verifies-code-down-to-machine-level",
+    "raw_url": "https://the-decoder.com/anthropic-built-rattle-a-rust-inspired-language-that-formally-verifies-code-down-to-machine-level/",
+    "title": "Anthropic built Rattle, a Rust-inspired language that formally verifies code down to machine level",
+    "snippet": "Anthropic has released Rattle, a Rust-inspired programming language designed to formally verify correctness all the way down to machine code. The research project targets a future where AI models write most of the code and its safety needs to be provable. Rattle is explicitly not intended for production use. The article Anthropic built Rattle, a Rust-inspired language that formally verifies code down to machine level appeared first on The Decoder .",
+    "source": "The Decoder",
+    "kind": "news",
+    "ts": 1797689834
+   },
+   "score": 8,
+   "story_key": "anthropic-rattle-language",
+   "alts": [],
+   "queued_at": 1797695512.002597
+  }
+ ],
+ "failures": {
+  "492fc99af6ad146a": 1
+ }
 }
