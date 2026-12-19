@@ -40,7 +40,8 @@
   "26f60a0e0e6f6175": 1797689282.5547218,
   "e0308b7202dbdeed": 1797695433.203562,
   "51ca8739f8bad0b3": 1797695512.002456,
-  "492fc99af6ad146a": 1797695512.0025415
+  "492fc99af6ad146a": 1797695512.0025415,
+  "753def0df13b44a5": 1797698594.3719058
  },
  "published": [
   {
@@ -72,6 +73,16 @@
    "message_id": 4,
    "chat": "@aslitech12",
    "ts": 1797696589.4999475
+  },
+  {
+   "title_en": "Google released Gemini Decision 2 — here's what's new and better than before",
+   "title_fa": "معرفی مدل Gemini Decision 2 توسط Google؛ تصمیم‌گیری لحظه‌ای روی داده‌ها",
+   "url": "https://engadget.com/2351398/google-released-gemini-decision-2-whats-new-better",
+   "story_key": "google-gemini-decision-2-release",
+   "media": "video",
+   "message_id": 5,
+   "chat": "@aslitech12",
+   "ts": 1797698730.863968
   }
  ],
  "queue": [],
