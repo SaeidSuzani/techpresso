@@ -1,0 +1,178 @@
+"""Turn a list of media candidates into ONE file Telegram will accept:
+a video (preferred) or an image."""
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+from PIL import Image
+
+from .util import get, log, session
+
+TMP = tempfile.mkdtemp(prefix="tp_")
+DIRECT_EXT = re.compile(r"\.(mp4|webm|mov|m4v)(\?|$)", re.I)
+
+
+def _probe(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format",
+                          "-show_streams", path], capture_output=True, text=True, timeout=60)
+    js = json.loads(out.stdout or "{}")
+    v = next((s for s in js.get("streams", []) if s.get("codec_type") == "video"), None)
+    a = next((s for s in js.get("streams", []) if s.get("codec_type") == "audio"), None)
+    dur = float(js.get("format", {}).get("duration") or (v or {}).get("duration") or 0)
+    return {"vcodec": v and v.get("codec_name"), "acodec": a and a.get("codec_name"),
+            "width": int(v["width"]) if v else 0, "height": int(v["height"]) if v else 0,
+            "duration": dur, "size": os.path.getsize(path)}
+
+
+def _download_direct(url, max_bytes=400 * 1024 * 1024):
+    path = os.path.join(TMP, f"direct_{abs(hash(url))}.bin")
+    with session.get(url, stream=True, timeout=60) as r:
+        r.raise_for_status()
+        ctype = r.headers.get("content-type", "")
+        if "text/html" in ctype:
+            raise RuntimeError("not a video file")
+        n = 0
+        with open(path, "wb") as f:
+            for chunk in r.iter_content(1 << 20):
+                n += len(chunk)
+                if n > max_bytes:
+                    raise RuntimeError("video too large to download")
+                f.write(chunk)
+    return path
+
+
+def _download_ytdlp(url, max_seconds):
+    import yt_dlp
+    outtmpl = os.path.join(TMP, "yt_%(id)s.%(ext)s")
+    opts = {
+        "outtmpl": outtmpl, "quiet": True, "no_warnings": True, "noplaylist": True,
+        "format": "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/bv*[height<=720]+ba/b[height<=720]/b",
+        "merge_output_format": "mp4", "socket_timeout": 30, "retries": 2,
+        "match_filter": yt_dlp.utils.match_filter_func(f"duration <= {max_seconds}"),
+    }
+    cookies = os.environ.get("YTDLP_COOKIES", "").strip()
+    if cookies:
+        cpath = os.path.join(TMP, "cookies.txt")
+        with open(cpath, "w") as f:
+            f.write(cookies + "\n")
+        opts["cookiefile"] = cpath
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+        if info is None:
+            raise RuntimeError("filtered out (too long?)")
+        if info.get("_type") == "playlist":
+            entries = [e for e in info.get("entries") or [] if e]
+            if not entries:
+                raise RuntimeError("no video in post")
+            info = entries[0]
+        path = ydl.prepare_filename(info)
+        base = os.path.splitext(path)[0]
+        for ext in (".mp4", ".mkv", ".webm", ".mov"):
+            if os.path.exists(base + ext):
+                return base + ext
+        if os.path.exists(path):
+            return path
+    raise RuntimeError("yt-dlp produced no file")
+
+
+def _make_telegram_friendly(src, max_mb):
+    """H.264 + AAC mp4, under the size limit, at most 720p, plays inline in Telegram."""
+    p = _probe(src)
+    if not p["vcodec"]:
+        raise RuntimeError("file has no video stream")
+    limit = max_mb * 1024 * 1024
+    out = os.path.join(TMP, os.path.basename(src).rsplit(".", 1)[0] + "_tg.mp4")
+    ok_codecs = p["vcodec"] == "h264" and p["acodec"] in (None, "aac", "mp3")
+    if ok_codecs and p["size"] <= limit and max(p["width"], p["height"]) <= 1920:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-c", "copy", "-movflags", "+faststart", out],
+                       check=True, timeout=300)
+        return out
+    dur = max(p["duration"], 1)
+    for height in (720, 480):
+        # bitrate that fits the size limit with ~8% headroom
+        total_kbps = limit * 8 * 0.92 / dur / 1000
+        v_kbps = int(max(250, min(4000, total_kbps - 128)))
+        # limit the SHORT side (720p landscape = 1280x720, 720p portrait = 720x1280)
+        scale = f"scale=-2:'min({height},ih)'" if p["width"] >= p["height"] else f"scale='min({height},iw)':-2"
+        cmd = ["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", scale + ",format=yuv420p",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+               "-maxrate", f"{v_kbps}k", "-bufsize", f"{v_kbps*2}k",
+               "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-movflags", "+faststart", out]
+        subprocess.run(cmd, check=True, timeout=900)
+        if os.path.getsize(out) <= limit:
+            return out
+    raise RuntimeError("could not compress under the size limit")
+
+
+def _thumb(video):
+    out = video.rsplit(".", 1)[0] + "_thumb.jpg"
+    try:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1", "-i", video, "-frames:v", "1",
+                        "-vf", "scale='min(320,iw)':-2", "-q:v", "4", out], check=True, timeout=60)
+        return out if os.path.getsize(out) < 200_000 else None
+    except Exception:
+        return None
+
+
+def get_video(cand, max_seconds, max_mb):
+    url = cand["url"]
+    is_direct = DIRECT_EXT.search(url) and cand["origin"] in ("video-tag", "meta", "raw")
+    raw = _download_direct(url) if is_direct else _download_ytdlp(url, max_seconds)
+    p = _probe(raw)
+    if p["duration"] and p["duration"] > max_seconds:
+        raise RuntimeError(f"too long ({int(p['duration'])}s)")
+    if p["duration"] and p["duration"] < 2:
+        raise RuntimeError("too short (probably a GIF-like loop or a broken file)")
+    final = _make_telegram_friendly(raw, max_mb)
+    fp = _probe(final)
+    return {"kind": "video", "path": final, "width": fp["width"], "height": fp["height"],
+            "duration": int(fp["duration"]), "thumb": _thumb(final), "source_url": url}
+
+
+def get_image(cand):
+    r = get(cand["url"], timeout=30)
+    r.raise_for_status()
+    im = Image.open(io.BytesIO(r.content))
+    im.seek(0)
+    w, h = im.size
+    if w < 480 or h < 250:
+        raise RuntimeError(f"image too small {w}x{h}")
+    if w / h > 4 or h / w > 3:
+        raise RuntimeError("image shape not suitable")
+    im = im.convert("RGB")
+    if max(w, h) > 2560:
+        im.thumbnail((2560, 2560))
+    path = os.path.join(TMP, f"img_{abs(hash(cand['url']))}.jpg")
+    im.save(path, "JPEG", quality=90)
+    return {"kind": "photo", "path": path, "width": im.size[0], "height": im.size[1], "source_url": cand["url"]}
+
+
+def pick_one(candidates, order, max_seconds, max_mb):
+    """Try the editor's preferred order first, then the remaining images."""
+    ordered = [candidates[i] for i in order if 0 <= i < len(candidates)]
+    rest = [c for c in candidates if c not in ordered]
+    # videos the editor did not choose are probably unrelated (sidebar, ads) -> only fall back to images
+    plan = ordered + [c for c in rest if c["type"] == "image"]
+    tried_videos = 0
+    for c in plan:
+        try:
+            if c["type"].startswith("video"):
+                if tried_videos >= 4:
+                    continue
+                tried_videos += 1
+                m = get_video(c, max_seconds, max_mb)
+            else:
+                m = get_image(c)
+            log.info("media chosen: %s %s", m["kind"], c["url"][:120])
+            return m
+        except Exception as e:  # noqa
+            log.info("media skipped (%s): %s", str(e)[:120], c["url"][:120])
+    return None
+
+
+def cleanup():
+    shutil.rmtree(TMP, ignore_errors=True)
