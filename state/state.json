@@ -44,7 +44,8 @@
   "753def0df13b44a5": 1797698594.3719058,
   "f2e7b284d7e3b06c": 1797706923.1350858,
   "a0810aa18a74df2c": 1797711700.3300862,
-  "db3842156396b615": 1797714126.664785
+  "db3842156396b615": 1797714126.664785,
+  "649347a524860b92": 1797762185.493376
  },
  "published": [
   {
@@ -86,6 +87,16 @@
    "message_id": 5,
    "chat": "@aslitech12",
    "ts": 1797698730.863968
+  },
+  {
+   "title_en": "Simple AI agents outperform complex analysis tools at detecting software logic bugs",
+   "title_fa": "کشف باگ‌های ناشناخته نرم‌افزاری با ایجنت‌های هوش مصنوعی ساده Anthropic",
+   "url": "https://the-decoder.com/even-simple-ai-agents-outperform-complex-analysis-tools-at-detecting-software-logic-bugs",
+   "story_key": "anthropic-claude-agents-software-logic-bugs",
+   "media": "photo",
+   "message_id": 6,
+   "chat": "@aslitech12",
+   "ts": 1797762291.3554184
   }
  ],
  "queue": [],
