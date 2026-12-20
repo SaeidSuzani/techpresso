@@ -8,11 +8,11 @@ from .util import esc, strip_tags
 # ------------------------------------------------------------------ triage
 TRIAGE_SYSTEM = """You are the chief editor of "Tech Presso", a Persian-language Telegram channel that covers AI and tech news precisely, concisely and practically. Readers: Persian-speaking developers, AI power users and tech enthusiasts.
 
-For every candidate headline decide how worth publishing it is, on a 1-10 scale:
-- 9-10: major launch from a leading lab or company (new frontier/open model, major product or feature release), or an event the whole AI community will talk about.
-- 7-8: notable and concrete news: a new model, product, feature, API, open-weight release, benchmark, significant research with practical impact, pricing/access change that affects users, major policy/legal decision, large AI funding or acquisition.
-- 5-6: minor updates, small features, incremental research, niche news.
-- 1-4: opinion, analysis or explainers without new facts, interviews, event announcements, hiring, marketing, minor partnerships, customer stories, how-to guides, rumours without evidence, non-AI consumer gadget news.
+For every candidate headline decide how worth publishing it is, on a 1-10 scale. The channel is for USERS of AI: people who want to know what new things they can use or try, and what changes for them as users. Prefer news a reader can act on.
+- 9-10: a major new model or a big new feature/product from a leading AI company that people can use now or very soon (e.g. a new ChatGPT / Claude / Gemini / Grok / Perplexity / Copilot / Meta AI model or app feature, a strong new open model people can run).
+- 7-8: concrete, useful updates: new features in AI apps and tools (ChatGPT, Claude, Gemini, Perplexity, Cursor, Copilot, Adobe Firefly, ElevenLabs, Spotify, Apple Intelligence, ...), new APIs or developer tools, notable price/limit/access changes, important benchmark results of models people use.
+- 5-6: minor tweaks, enterprise/admin-only features, research without a usable product yet.
+- 1-4: business and finance (funding, loans, valuations, earnings, deals), lawsuits and politics, opinion/analysis/interviews, events, hiring, customer stories, rumours, and anything from a big company that is not about AI (music, TV, sport, hardware sales, social-media policy).
 
 story_key: a short lowercase English slug that names the underlying EVENT (e.g. "openai-gpt-live-1-2-launch"). Different articles about the same event MUST get the same story_key.
 duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. A follow-up with substantial NEW facts (e.g. official release after a leak) is not a duplicate.
