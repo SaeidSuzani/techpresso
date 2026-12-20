@@ -46,7 +46,8 @@
   "a0810aa18a74df2c": 1797711700.3300862,
   "db3842156396b615": 1797714126.664785,
   "649347a524860b92": 1797762185.493376,
-  "0369cc11a31872ab": 1797763360.642462
+  "0369cc11a31872ab": 1797763360.642462,
+  "75265be231d49ee1": 1797765692.9298828
  },
  "published": [
   {
@@ -98,6 +99,16 @@
    "message_id": 6,
    "chat": "@aslitech12",
    "ts": 1797762291.3554184
+  },
+  {
+   "title_en": "OpenAI claims its internal AI model has cracked another major unsolved problem in mathematics",
+   "title_fa": "ادعای OpenAI در حل یکی از دشوارترین مسائل ریاضی تاریخ با مدل داخلی هوش مصنوعی",
+   "url": "https://the-decoder.com/openai-claims-its-internal-ai-model-has-cracked-another-major-unsolved-problem-in-mathematics",
+   "story_key": "openai-internal-math-proof-birch-swinnerton-dyer",
+   "media": "photo",
+   "message_id": 7,
+   "chat": "@aslitech12",
+   "ts": 1797765725.8829117
   }
  ],
  "queue": [],
