@@ -56,7 +56,7 @@ PERSIAN STYLE
 - RIGHT-TO-LEFT: the title and EVERY paragraph must START with a Persian word, never with a Latin name, number or symbol (write «شرکت Google ...» or «مدل Gemini Live 1 ...», not «Google ...»).
 - Short, clear sentences. Use the Persian half-space (‌) where standard (می‌شود، مدل‌ها، هوش مصنوعی).
 - Keep brand, company, product, model and person names in their original Latin script (OpenAI, Gemini 4, Sam Altman). Never transliterate them.
-- In ordinary Persian prose use Persian digits (۳۱ درصد، ۲ برابر). Inside names, versions, sizes and technical specs keep Latin characters (GPT-5, 30B, 1M token, 4-bit, v5.1, Apache 2.0).
+- Write EVERY number with English digits 0-9, never Persian digits: 31 درصد، 2 برابر، 4K، 2026، GPT-5, 30B, 1M token, v5.1, Apache 2.0.
 - Common technical terms can stay English when Persian readers use them that way (API، open-weight، benchmark، agent) — but explain nothing in brackets.
 - LENGTH: title + summary + highlight + caveat together must be at most {budget} characters. Be dense; remove anything secondary.
 
@@ -134,18 +134,26 @@ def source_label(url, fallback):
 RLM = "\u200f"  # right-to-left mark: makes Telegram align Persian paragraphs to the right
 
 
+_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٫٬٪", "01234567890123456789.,%")
+
+
+def _latin(text):
+    """All numbers in English digits (the channel style), even if the model wrote Persian ones."""
+    return (text or "").translate(_DIGITS)
+
+
 def _rtl(text):
     return "\n".join(RLM + line for line in text.split("\n"))
 
 
 def build_caption(post, source_name, signature):
-    parts = [_rtl(f"📌 <b>{esc(post['title'].strip())}</b>")]
+    parts = [_rtl(f"📌 <b>{esc(_latin(post['title'].strip()))}</b>")]
     for k in ("summary", "highlight"):
         if post.get(k, "").strip():
-            parts.append(_rtl(esc(post[k].strip())))
+            parts.append(_rtl(esc(_latin(post[k].strip()))))
     cav = re.sub(r"^\s*فقط (یک|یه) نکته\s*[:：]\s*", "", post.get("caveat", "") or "").strip()
     if cav:
-        parts.append(_rtl("فقط یه نکته: " + esc(cav)))
+        parts.append(_rtl("فقط یه نکته: " + esc(_latin(cav))))
     url = post["source_url"].replace('"', "%22")
     parts.append(f'📰 <a href="{esc(url)}">Source</a>\n{esc(signature)}')
     return "\n\n".join(parts)
