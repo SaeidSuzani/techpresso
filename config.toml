@@ -93,6 +93,41 @@ url = "https://cursor.com/changelog/rss.xml"
 kind = "lab"
 
 [[feeds]]
+name = "OpenAI Release Notes"
+url = "https://openai.com/products/release-notes/rss.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Gemini App"
+url = "https://blog.google/innovation-and-ai/products/gemini-app/rss/"
+kind = "lab"
+
+[[feeds]]
+name = "Meta"
+url = "https://about.fb.com/news/feed/"
+kind = "lab"
+
+[[feeds]]
+name = "Microsoft"
+url = "https://blogs.microsoft.com/feed/"
+kind = "lab"
+
+[[feeds]]
+name = "Apple"
+url = "https://www.apple.com/newsroom/rss-feed.rss"
+kind = "lab"
+
+[[feeds]]
+name = "ElevenLabs"
+url = "https://elevenlabs.io/blog/rss.xml"
+kind = "lab"
+
+[[feeds]]
+name = "Spotify"
+url = "https://newsroom.spotify.com/feed/"
+kind = "lab"
+
+[[feeds]]
 name = "The Decoder"
 url = "https://the-decoder.com/feed/"
 kind = "news"
