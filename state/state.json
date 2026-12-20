@@ -114,26 +114,19 @@
    "message_id": 7,
    "chat": "@aslitech12",
    "ts": 1797765725.8829117
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "09001d9677189f6e",
-    "url": "https://the-decoder.com/openai-shows-the-ai-self-optimization-potential-anthropic-warned-about",
-    "raw_url": "https://the-decoder.com/openai-shows-the-ai-self-optimization-potential-anthropic-warned-about/",
-    "title": "OpenAI shows the AI self-optimization potential Anthropic warned about",
-    "snippet": "In 28 hours, OpenAI's models wrote inference code for Etched chips whose architecture wasn't in their training data. For a single operation, the code reached 97 percent of the estimated performance ceiling. With Deepseek-V3.1, output generation sped up by as much as 116 percent. The results illustrate the AI feedback loop Anthropic warns about. The article OpenAI shows the AI self-optimization potential Anthropic warned about appeared first on The Decoder .",
-    "source": "The Decoder",
-    "kind": "news",
-    "ts": 1797775085
-   },
-   "score": 8,
+   "title_en": "OpenAI shows the AI self-optimization potential Anthropic warned about",
+   "title_fa": "بهینه‌سازی تراشه‌های هوش مصنوعی توسط مدل‌های OpenAI در چند ساعت",
+   "url": "https://the-decoder.com/openai-shows-the-ai-self-optimization-potential-anthropic-warned-about",
    "story_key": "openai-self-optimization-etched-chips",
-   "alts": [],
-   "queued_at": 1797775403.0327258
+   "media": "photo",
+   "message_id": 8,
+   "chat": "@aslitech12",
+   "ts": 1797780186.707886
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5
