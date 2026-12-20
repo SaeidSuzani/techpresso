@@ -78,7 +78,7 @@ def _extract_json(text):
 def ask_json(model, system, user, temperature=0.3, max_tokens=4096):
     """model can be one name or a list: if a model is overloaded or failing, the next one is used."""
     models = model if isinstance(model, list) else [model]
-    last = None
+    last = temp = None
     for m in models:
         for attempt in range(3):
             try:
@@ -91,10 +91,13 @@ def ask_json(model, system, user, temperature=0.3, max_tokens=4096):
                 last = e
                 msg = str(e)
                 log.warning("LLM %s attempt %d failed: %s", m, attempt + 1, msg[:200])
+                if any(c in msg for c in ("HTTP 503", "HTTP 429", "HTTP 500", "overloaded", "high demand", "timed out")):
+                    temp = e  # remember: at least one model was only temporarily unavailable
                 if any(c in msg for c in ("HTTP 503", "HTTP 500", "HTTP 404", "Read timed out", "overloaded")):
                     break  # overloaded/unavailable -> go straight to the next model
                 time.sleep(20 * (attempt + 1) if "429" in msg else 5)
-    raise last
+    # if any model was just overloaded, report that (so the item waits and retries) rather than e.g. a 404
+    raise temp or last
 
 
 def _gemini(model, system, user, temperature, max_tokens):
