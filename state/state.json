@@ -85,7 +85,10 @@
   "9b3f7dfde53bb8f4": 1797875207.0395827,
   "d7185ea5b9e127b4": 1797875207.0396106,
   "20c8fe844bd16de6": 1797875207.039634,
-  "a7fd19e4be73dc84": 1797875468.6873968
+  "a7fd19e4be73dc84": 1797875468.6873968,
+  "054103a3449e6684": 1797877311.1570203,
+  "a1a890e0b687450f": 1797877311.1571152,
+  "4c66e0b85ebe4730": 1797877311.1571345
  },
  "published": [
   {
@@ -197,6 +200,26 @@
    "message_id": 1790,
    "chat": "@Techpressoo",
    "ts": 1797875330.072352
+  },
+  {
+   "title_en": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
+   "title_fa": "شرکت Liquid AI مدل‌های LFM3-DFlash2 را برای افزایش سرعت مدل‌های LFM3 روی موبایل و لپ‌تاپ منتشر کرد",
+   "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+   "story_key": "lfm3-dflash2-update",
+   "media": "photo",
+   "message_id": 1791,
+   "chat": "@Techpressoo",
+   "ts": 1797877314.0691595
+  },
+  {
+   "title_en": "OpenAI wants partners for GPT-Ada, a powerful unreleased AI model",
+   "title_fa": "شرکت OpenAI برنامه Voyager و مدل پیشرفته GPT-Ada را معرفی کرد",
+   "url": "https://techcrunch.com/2026/12/21/openai-wants-partners-for-gpt-ada-a-powerful-unreleased-ai-model",
+   "story_key": "openai-gpt-ada-testing",
+   "media": "photo",
+   "message_id": 1792,
+   "chat": "@Techpressoo",
+   "ts": 1797877479.5369027
   }
  ],
  "queue": [],
