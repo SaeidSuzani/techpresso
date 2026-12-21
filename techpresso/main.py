@@ -34,6 +34,14 @@ def watermarked(url):
     return bool(m and m.group(1).lower() in WATERMARK_X_ACCOUNTS)
 
 
+def clean_embed(url):
+    """An official video embedded in a page (another account's X post, YouTube, Vimeo): no watermark."""
+    h = host_of(url)
+    if re.search(r"(?:x|twitter)\.com/[^/?#]+/status/\d+", url or "", re.I):
+        return not watermarked(url)
+    return any(h == d or h.endswith("." + d) for d in ("youtube.com", "youtu.be", "vimeo.com"))
+
+
 def load_config(path="config.toml"):
     with open(path, "rb") as f:
         return tomllib.load(f)
@@ -73,6 +81,10 @@ def gather_pages(entry):
         for m in page["media"]:
             k = m["url"].split("?")[0]
             if k in seen or watermarked(m["url"]):
+                continue
+            # a watermarking site's own pictures/videos often sit on a shared CDN (e.g. storage.ghost.io),
+            # so from such a page keep only official embeds
+            if watermarked(page.get("url", "")) and not clean_embed(m["url"]):
                 continue
             seen.add(k)
             m = dict(m, page=role)
