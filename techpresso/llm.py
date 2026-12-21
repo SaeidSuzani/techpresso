@@ -79,6 +79,23 @@ def ask_json(model, system, user, temperature=0.3, max_tokens=4096):
     """model can be one name or a list: if a model is overloaded or failing, the next one is used."""
     models = model if isinstance(model, list) else [model]
     last = temp = None
+    for rnd in range(3):  # if every model is busy, wait a little and go round again
+        if rnd:
+            if not temp:
+                break
+            log.info("all models busy, waiting %ds before trying again", 30 * rnd)
+            time.sleep(30 * rnd)
+            temp = None
+        r = _ask_round(models, system, user, temperature, max_tokens)
+        if r[0] is not None:
+            return r[0]
+        last, temp = r[1], r[2] or None
+    # if any model was just overloaded, report that (so the item waits and retries) rather than e.g. a 404
+    raise temp or last
+
+
+def _ask_round(models, system, user, temperature, max_tokens):
+    last = temp = None
     for m in models:
         for attempt in range(3):
             try:
@@ -86,7 +103,7 @@ def ask_json(model, system, user, temperature=0.3, max_tokens=4096):
                     txt = _claude(m.split(":", 1)[1], system, user, temperature, max_tokens)
                 else:
                     txt = _gemini(m, system, user, temperature, max_tokens)
-                return _extract_json(txt)
+                return _extract_json(txt), None, None
             except Exception as e:  # noqa
                 last = e
                 msg = str(e)
@@ -96,8 +113,7 @@ def ask_json(model, system, user, temperature=0.3, max_tokens=4096):
                 if any(c in msg for c in ("HTTP 503", "HTTP 500", "HTTP 404", "Read timed out", "overloaded")):
                     break  # overloaded/unavailable -> go straight to the next model
                 time.sleep(20 * (attempt + 1) if "429" in msg else 5)
-    # if any model was just overloaded, report that (so the item waits and retries) rather than e.g. a 404
-    raise temp or last
+    return None, last, temp
 
 
 def _gemini(model, system, user, temperature, max_tokens):
