@@ -92,7 +92,11 @@
   "1f03989558a4d52c": 1797879747.5732875,
   "9fc23ffe2d5d6cc7": 1797880880.6896737,
   "353ec62059fd87fd": 1797882090.01835,
-  "34291b687d53b584": 1797882090.018458
+  "34291b687d53b584": 1797882090.018458,
+  "10f7e4f30134d3fe": 1797883286.7944992,
+  "a671af00b8557890": 1797883286.794599,
+  "34ea1fa977bb2bb6": 1797883286.7946284,
+  "eccbada9582622c7": 1797883286.7946615
  },
  "published": [
   {
@@ -234,26 +238,19 @@
    "message_id": 1793,
    "chat": "@Techpressoo",
    "ts": 1797882175.4247367
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "9fc23ffe2d5d6cc7",
-    "url": "https://theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions",
-    "raw_url": "https://www.theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions",
-    "title": "Anthropic debuts new models with controversial restrictions on AI research",
-    "snippet": "On Monday, Anthropic introduced two new models - Claude Opus 5.6 and Claude Sonnet 5.6 - and described them as \"smarter models for everyday coding and professional work.\" But the biggest news about the model releases was arguably announced days before: Anthropic is blocking its models from helping with more forms of AI research than […]",
-    "source": "The Verge",
-    "kind": "news",
-    "ts": 1797879600
-   },
-   "score": 9,
+   "title_en": "Anthropic debuts new models with controversial restrictions on AI research",
+   "title_fa": "شرکت Anthropic محدودیت‌های جدیدی روی پژوهش هوش مصنوعی در Claude وضع کرد",
+   "url": "https://theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions",
    "story_key": "anthropic-claude-opus-sonnet-5.6-launch",
-   "alts": [],
-   "queued_at": 1797880880.6899362
+   "media": "photo",
+   "message_id": 1794,
+   "chat": "@Techpressoo",
+   "ts": 1797883304.5341895
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
