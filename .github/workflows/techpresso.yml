@@ -34,7 +34,15 @@ jobs:
           cache: pip
 
       - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+        timeout-minutes: 8
+        run: |
+          # if the package server is slow, try a few times instead of hanging
+          command -v ffmpeg && exit 0
+          for i in 1 2 3; do
+            timeout 150 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg > /dev/null && exit 0
+            echo "apt attempt $i failed, retrying"; sleep 10
+          done
+          echo "::warning::ffmpeg could not be installed; videos will be skipped this run"
 
       - name: Install packages
         run: pip install -q -r requirements.txt && pip install -q -U yt-dlp
