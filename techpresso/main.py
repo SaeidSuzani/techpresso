@@ -139,6 +139,18 @@ def process(entry, cfg, st, writer_model, chat):
                                  os.path.join(media.TMP, "cover.jpg"))
         except Exception as e:  # noqa
             log.warning("cover failed: %s", e)
+    review = cfg["channel"].get("review_chat")
+    if (not m or m.get("kind") == "cover") and cfg["media"].get("no_media", "review") == "review" \
+            and review and chat != review:
+        # no clean photo/video: don't publish; send it to the draft channel and tell the admin
+        res = telegram.send_post(review, caption, m, preview=False)
+        telegram.notify("🖼 این خبر عکس یا ویدیوی تمیز نداشت، برای همین منتشر نشد و رفت کانال پیش‌نویس "
+                        f"({review}). اگه رسانه‌ی مناسب پیدا کردی، خودت منتشرش کن.\n\n"
+                        f"📌 {post['title']}\nمنبع: {post['source_url']}")
+        st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
+                          "story_key": entry["story_key"], "media": "review",
+                          "message_id": res.get("message_id"), "chat": review})
+        return "sent to the draft channel for review (no clean media)"
     try:
         # no clean media: don't let Telegram show the watermarked link preview of the source either
         res = telegram.send_post(chat, caption, m, preview=not watermarked(post["source_url"]))
