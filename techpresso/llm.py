@@ -110,7 +110,8 @@ def _ask_round(models, system, user, temperature, max_tokens):
                 log.warning("LLM %s attempt %d failed: %s", m, attempt + 1, msg[:200])
                 if any(c in msg for c in ("HTTP 503", "HTTP 429", "HTTP 500", "overloaded", "high demand", "timed out")):
                     temp = e  # remember: at least one model was only temporarily unavailable
-                if any(c in msg for c in ("HTTP 503", "HTTP 500", "HTTP 404", "Read timed out", "overloaded")):
+                if any(c in msg for c in ("HTTP 503", "HTTP 500", "HTTP 404", "Read timed out", "overloaded",
+                                          "exceeded your current quota")):
                     break  # overloaded/unavailable -> go straight to the next model
                 time.sleep(20 * (attempt + 1) if "429" in msg else 5)
     return None, last, temp
