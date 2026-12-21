@@ -104,7 +104,9 @@
   "b2314f97e658b8a5": 1797886923.1337278,
   "996a2b0ffaad8494": 1797886923.1337497,
   "52c1597fe77d0b32": 1797888091.812972,
-  "8abd6144b6f5f694": 1797888091.8130975
+  "8abd6144b6f5f694": 1797888091.8130975,
+  "6d7f51d51a1dc086": 1797889285.316829,
+  "3f8bc6d27cb08699": 1797889285.3169262
  },
  "published": [
   {
@@ -266,6 +268,16 @@
    "message_id": 1795,
    "chat": "@Techpressoo",
    "ts": 1797888157.0397475
+  },
+  {
+   "title_en": "OpenAI is loosening restrictions on its models for cybersecurity pros",
+   "title_fa": "شرکت OpenAI مدل GPT-6.2 Cyber را برای متخصصان امنیت سایبری منتشر کرد",
+   "url": "https://techcrunch.com/2026/12/21/openai-is-loosening-restrictions-on-its-models-for-cybersecurity-pros",
+   "story_key": "openai-cybersecurity-model-release",
+   "media": "photo",
+   "message_id": 1796,
+   "chat": "@Techpressoo",
+   "ts": 1797889288.909544
   }
  ],
  "queue": [],
