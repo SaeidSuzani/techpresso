@@ -39,6 +39,13 @@ jobs:
       - name: Install packages
         run: pip install -q -r requirements.txt && pip install -q -U yt-dlp
 
+      - name: Fonts for cover images
+        run: |
+          mkdir -p fonts
+          for w in Black ExtraBold; do
+            curl -sfL -o fonts/Vazirmatn-$w.ttf https://raw.githubusercontent.com/rastikerdar/vazirmatn/master/fonts/ttf/Vazirmatn-$w.ttf || true
+          done
+
       - name: Run
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
