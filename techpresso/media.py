@@ -10,7 +10,7 @@ import tempfile
 
 from PIL import Image
 
-from .util import get, log, session
+from .util import get, get_with_fallback, log, session
 
 TMP = tempfile.mkdtemp(prefix="tp_")
 DIRECT_EXT = re.compile(r"\.(mp4|webm|mov|m4v)(\?|$)", re.I)
@@ -134,8 +134,7 @@ def get_video(cand, max_seconds, max_mb):
 
 
 def get_image(cand):
-    r = get(cand["url"], timeout=30)
-    r.raise_for_status()
+    r, _ = get_with_fallback(cand["url"], timeout=25)
     im = Image.open(io.BytesIO(r.content))
     im.seek(0)
     w, h = im.size
