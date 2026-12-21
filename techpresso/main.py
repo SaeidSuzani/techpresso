@@ -140,7 +140,7 @@ def process(entry, cfg, st, writer_model, chat):
         except Exception as e:  # noqa
             log.warning("cover failed: %s", e)
     review = cfg["channel"].get("review_chat")
-    if (not m or m.get("kind") == "cover") and cfg["media"].get("no_media", "review") == "review" \
+    if (not m or m.get("source_url") == "cover") and cfg["media"].get("no_media", "review") == "review" \
             and review and chat != review:
         # no clean photo/video: don't publish; send it to the draft channel and tell the admin
         res = telegram.send_post(review, caption, m, preview=False)
