@@ -1,9 +1,10 @@
 import hashlib
 import html
 import logging
+import os
 import re
 import time
-from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode
+from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode, quote
 
 import requests
 
@@ -69,3 +70,28 @@ def get(url, timeout=25, retries=2, **kw):
 
 def fa_digits(s: str) -> str:
     return s.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
+
+# Some news sites sometimes block GitHub's servers. Then we fetch the same page through our
+# own Cloudflare Worker (it only accepts a short list of news sites, see worker code).
+FEED_PROXY = os.environ.get("FEED_PROXY", "https://techpresso-cron.talktosaeid.workers.dev/fetch?url=")
+
+
+def get_via_proxy(url, timeout=40):
+    r = session.get(FEED_PROXY + quote(url, safe=""), timeout=timeout)
+    if r.status_code >= 400:
+        raise RuntimeError(f"proxy HTTP {r.status_code}")
+    return r
+
+
+def get_with_fallback(url, timeout=15):
+    """Direct first (short wait); if the site is blocked/down, try the Cloudflare route."""
+    try:
+        r = get(url, timeout=timeout, retries=1)
+        if r.status_code < 400:
+            return r, False
+        err = f"HTTP {r.status_code}"
+    except Exception as e:  # noqa
+        err = str(e)[:120]
+    log.info("direct fetch failed (%s), trying Cloudflare route: %s", err, url)
+    return get_via_proxy(url), True
