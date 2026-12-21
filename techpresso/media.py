@@ -10,7 +10,7 @@ import tempfile
 
 from PIL import Image
 
-from .util import get, get_with_fallback, log, session
+from .util import X_STATUS, get, get_with_fallback, log, session, x_status
 
 TMP = tempfile.mkdtemp(prefix="tp_")
 DIRECT_EXT = re.compile(r"\.(mp4|webm|mov|m4v)(\?|$)", re.I)
@@ -120,6 +120,13 @@ def _thumb(video):
 
 def get_video(cand, max_seconds, max_mb):
     url = cand["url"]
+    if X_STATUS.match(url):  # a post on X: take its video file directly (more reliable than yt-dlp)
+        tw = x_status(url) or {}
+        vids = [v for v in ((tw.get("media") or {}).get("videos") or []) if v.get("url")]
+        if not vids:
+            raise RuntimeError("post on X has no video")
+        url = vids[0]["url"]
+        cand = dict(cand, origin="raw")
     is_direct = DIRECT_EXT.search(url) and cand["origin"] in ("video-tag", "meta", "raw")
     raw = _download_direct(url) if is_direct else _download_ytdlp(url, max_seconds)
     p = _probe(raw)
