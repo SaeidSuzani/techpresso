@@ -6,7 +6,7 @@ from urllib.parse import urljoin, urlparse, parse_qs
 import trafilatura
 from bs4 import BeautifulSoup
 
-from .util import get, host_of, log, strip_tags
+from .util import get, get_with_fallback, host_of, log, strip_tags
 
 # Official sources: if a news article links to one of these, we also read it
 # (the original demo video is usually on the company's own page or X account).
@@ -50,10 +50,8 @@ def _tweet_from_embed(u):
 
 
 def fetch_page(url):
-    r = get(url, timeout=30)
-    if r.status_code >= 400:
-        raise RuntimeError(f"HTTP {r.status_code}")
-    return r.url, r.text
+    r, proxied = get_with_fallback(url, timeout=25)
+    return (url if proxied else r.url), r.text
 
 
 def analyze(url, html):
