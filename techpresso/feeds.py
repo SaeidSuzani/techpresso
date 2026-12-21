@@ -4,7 +4,7 @@ import time
 
 import feedparser
 
-from .util import get, log, normalize_url, strip_tags, url_key
+from .util import get_via_proxy, get_with_fallback, log, normalize_url, strip_tags, url_key
 
 
 def fetch_all(feeds, max_age_hours):
@@ -12,10 +12,12 @@ def fetch_all(feeds, max_age_hours):
     items = []
     for f in feeds:
         try:
-            r = get(f["url"], timeout=25)
+            r, proxied = get_with_fallback(f["url"])
             parsed = feedparser.parse(r.content)
+            if not parsed.entries and not proxied:  # a block page instead of the feed
+                parsed = feedparser.parse(get_via_proxy(f["url"]).content)
         except Exception as e:
-            log.warning("feed failed %s: %s", f["name"], e)
+            log.warning("feed failed %s (direct and Cloudflare route): %s", f["name"], e)
             continue
         n = 0
         # some feeds are not in date order -> sort newest first before taking the top 30
