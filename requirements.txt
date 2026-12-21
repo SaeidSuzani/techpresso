@@ -5,3 +5,5 @@ lxml>=5.0
 requests>=2.31
 pillow>=11.0
 yt-dlp
+arabic-reshaper
+python-bidi
