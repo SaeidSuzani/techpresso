@@ -67,7 +67,8 @@
   "9bb769ccdc7f40fe": 1797850995.4992545,
   "c016ceb69a44b18d": 1797854513.3306959,
   "8450be55c186203a": 1797858134.0633628,
-  "a7e14f062bcdf901": 1797860653.9595802
+  "a7e14f062bcdf901": 1797860653.9595802,
+  "b720688acb97e81a": 1797861749.9798906
  },
  "published": [
   {
@@ -151,10 +152,28 @@
    "ts": 1797819826.291604
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "b720688acb97e81a",
+    "url": "https://theverge.com/tech/1060096/amazon-shopping-instinct-ai-agent-integration",
+    "raw_url": "https://www.theverge.com/tech/1060096/amazon-shopping-instinct-ai-agent-integration",
+    "title": "Instinct is the first AI agent given access to Amazon listings",
+    "snippet": "Instinct has forged a partnership with Amazon that allows its AI agent to include Amazon listings in product recommendations. That makes Instinct the first third-party personal AI assistant to offer an approved Amazon shopping integration, after Amazon blocked other agents from shopping on its platform, including Meta's Muse. It's a significant achievement for Instinct, which […]",
+    "source": "The Verge",
+    "kind": "news",
+    "ts": 1797861600
+   },
+   "score": 8,
+   "story_key": "instinct-amazon-integration",
+   "alts": [],
+   "queued_at": 1797861749.9801233
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
-  "09001d9677189f6e": 5
+  "09001d9677189f6e": 5,
+  "b720688acb97e81a": 1
  },
  "last_report": "2026-12-21"
 }
