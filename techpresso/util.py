@@ -84,6 +84,20 @@ def get_via_proxy(url, timeout=40):
     return r
 
 
+X_STATUS = re.compile(r"https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/([^/?#]+)/status/(\d+)", re.I)
+
+
+def x_status(url):
+    """Read a post on X through the public FxTwitter API: text, author, videos (direct mp4) and photos."""
+    m = X_STATUS.match(url or "")
+    if not m:
+        return None
+    r = session.get(f"https://api.fxtwitter.com/{m.group(1)}/status/{m.group(2)}", timeout=20)
+    if r.status_code != 200:
+        raise RuntimeError(f"fxtwitter HTTP {r.status_code}")
+    return (r.json() or {}).get("tweet")
+
+
 def get_with_fallback(url, timeout=15):
     """Direct first (short wait); if the site is blocked/down, try the Cloudflare route."""
     try:
