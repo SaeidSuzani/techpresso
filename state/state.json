@@ -89,7 +89,8 @@
   "054103a3449e6684": 1797877311.1570203,
   "a1a890e0b687450f": 1797877311.1571152,
   "4c66e0b85ebe4730": 1797877311.1571345,
-  "1f03989558a4d52c": 1797879747.5732875
+  "1f03989558a4d52c": 1797879747.5732875,
+  "9fc23ffe2d5d6cc7": 1797880880.6896737
  },
  "published": [
   {
@@ -223,7 +224,24 @@
    "ts": 1797877479.5369027
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "9fc23ffe2d5d6cc7",
+    "url": "https://theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions",
+    "raw_url": "https://www.theverge.com/ai-artificial-intelligence/1060317/claude-opus-sonnet-5-6-ai-restrictions",
+    "title": "Anthropic debuts new models with controversial restrictions on AI research",
+    "snippet": "On Monday, Anthropic introduced two new models - Claude Opus 5.6 and Claude Sonnet 5.6 - and described them as \"smarter models for everyday coding and professional work.\" But the biggest news about the model releases was arguably announced days before: Anthropic is blocking its models from helping with more forms of AI research than […]",
+    "source": "The Verge",
+    "kind": "news",
+    "ts": 1797879600
+   },
+   "score": 9,
+   "story_key": "anthropic-claude-opus-sonnet-5.6-launch",
+   "alts": [],
+   "queued_at": 1797880880.6899362
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
