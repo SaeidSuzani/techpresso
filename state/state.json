@@ -75,7 +75,8 @@
   "bc70442d24cc56c0": 1797864117.7033503,
   "5d71df48acc76e06": 1797865870.7859082,
   "13436536b471b8c3": 1797865872.3455682,
-  "239a2d3d90de44f3": 1797865872.345659
+  "239a2d3d90de44f3": 1797865872.345659,
+  "effc273a97cd00f1": 1797868941.91513
  },
  "published": [
   {
@@ -169,7 +170,24 @@
    "ts": 1797864176.2634597
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "effc273a97cd00f1",
+    "url": "https://elevenlabs.io/blog/elevenlabs-academy",
+    "raw_url": "https://elevenlabs.io/blog/elevenlabs-academy",
+    "title": "ElevenLabs Academy is now open to everyone",
+    "snippet": "Free training on how to design, build, and deploy conversational agents with ElevenLabs Agents. Start with ElevenAgents 101.",
+    "source": "ElevenLabs",
+    "kind": "lab",
+    "ts": 1797854400
+   },
+   "score": 8,
+   "story_key": "elevenlabs-academy-launch",
+   "alts": [],
+   "queued_at": 1797868941.9154513
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
