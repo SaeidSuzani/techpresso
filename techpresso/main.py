@@ -2,6 +2,7 @@
 import logging
 import os
 import re
+import signal
 import sys
 import time
 import tomllib
@@ -87,7 +88,7 @@ def gather_pages(entry):
             if watermarked(page.get("url", "")) and not clean_embed(m["url"]):
                 continue
             seen.add(k)
-            m = dict(m, page=role)
+            m = dict(m, page=role, referer=page.get("url", ""))
             all_media.append(m)
     # official media first so the model sees them early
     all_media.sort(key=lambda m: (m["page"] != "official", not m["type"].startswith("video")))
@@ -184,7 +185,19 @@ def looks_like_recent(title, recent):
 
 
 # ---------------------------------------------------------------- run
+class ItemTooSlow(BaseException):  # not an Exception, so no inner 'except Exception' can swallow it
+    pass
+
+
+def _too_slow(signum, frame):
+    raise ItemTooSlow("this item took longer than 8 minutes (page, AI or video got stuck)")
+
+
+signal.signal(signal.SIGALRM, _too_slow)
+
+
 def run(cfg):
+    started = time.time()
     st = State.load()
     items = fetch_all(cfg["feeds"], cfg["editor"]["max_age_hours"])
     new = [i for i in items if not st.is_seen(i["key"])]
@@ -257,6 +270,8 @@ def run(cfg):
         st.d["queue"].remove(q)
         telegram.notify(f"⚠️ این خبر ۱۸ ساعت در صف ماند و منتشر نشد:\n{q['item']['title']}\n{q['item']['raw_url']}")
 
+    st.save()  # keep what was found even if the run is stopped later
+
     # ---- publish from the queue
     chat = cfg["channel"]["publish_chat"] if cfg["channel"]["mode"] == "auto" else cfg["channel"]["review_chat"]
     budget = min(cfg["editor"]["max_posts_per_run"],
@@ -266,8 +281,17 @@ def run(cfg):
     for entry in list(st.d["queue"]):
         if done >= budget:
             break
+        if time.time() - started > 14 * 60:  # leave time to save; the rest waits for the next run
+            log.info("run time budget used up; remaining items wait for the next run")
+            break
         try:
-            result = process(entry, cfg, st, writer_model, chat)
+            signal.alarm(8 * 60)  # one item may take at most 8 minutes
+            try:
+                result = process(entry, cfg, st, writer_model, chat)
+            except ItemTooSlow as e:
+                raise RuntimeError(str(e)) from None  # counted as a real failure below
+            finally:
+                signal.alarm(0)
             log.info("-> %s", result)
             st.d["queue"].remove(entry)
             if result.startswith("published"):
