@@ -3,12 +3,12 @@
 
 [channel]
 # کانال اصلی که پست‌ها در آن منتشر می‌شوند
-publish_chat = "@aslitech12"
+publish_chat = "@Techpressoo"
 # کانال چرک‌نویس (برای حالت review و برای تست یک لینک)
-review_chat = "@farei12334v"
+review_chat = "@Techpressomg"
 # "auto"   = انتشار مستقیم در کانال اصلی
 # "review" = پست کامل (با ویدیو) به کانال چرک‌نویس می‌رود تا خودتان فوروارد کنید
-mode = "auto"
+mode = "review"
 # امضای آخر هر پست
 signature = "📬 @Techpressoo"
 
