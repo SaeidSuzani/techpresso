@@ -78,8 +78,12 @@ Return the indices in media_order (may be empty).
 SOURCE LINK
 source_url: choose the best link for readers among the given URLs — the official announcement if it is among them, otherwise the article URL.
 
+COVER (only used when no clean photo/video exists)
+- cover_title: the product, model or company name in Latin script, at most 3 words (e.g. "ChatGPT Plus", "Grok 5", "Mistral Medium 4").
+- status: "testing" if not released yet, "new" for a new launch, "update" for a new feature/version of an existing product, "privacy" for a privacy/data change, "research" for research.
+
 Return JSON only:
-{"publish":true|false,"reason":"<short English reason>","emoji":"...","title":"...","summary":"...","highlight":"...","caveat":"...","media_order":[...],"source_url":"..."}"""
+{"publish":true|false,"reason":"<short English reason>","emoji":"...","title":"...","summary":"...","highlight":"...","caveat":"...","media_order":[...],"source_url":"...","cover_title":"...","status":"testing|new|update|privacy|research"}"""
 
 
 def _media_list(media):
