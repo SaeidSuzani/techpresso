@@ -101,7 +101,8 @@ def process(entry, cfg, st, writer_model, chat):
     item = entry["item"]
     log.info("== writing: [%s] %s", item["source"], item["title"])
     article, pages, cands = gather_pages(entry)
-    if len(article["text"]) < 200 and not any(len(p["text"]) > 400 for p in pages):
+    min_len = 40 if article.get("is_x") else 200
+    if len(article["text"]) < min_len and not any(len(p["text"]) > 400 for p in pages):
         telegram.notify(f"ℹ️ متن این خبر قابل خواندن نبود و منتشر نشد:\n{item['title']}\n{item['raw_url']}")
         return "skipped: article text unavailable"
 
@@ -322,7 +323,12 @@ def main():
         elif cmd == "check":
             sys.exit(0 if check(cfg) else 1)
         elif cmd == "test-url":
-            test_url(cfg, sys.argv[2])
+            for u in re.split(r"[\s,]+", " ".join(sys.argv[2:]).strip()):
+                if u:
+                    try:
+                        test_url(cfg, u)
+                    except Exception as e:  # keep testing the other links
+                        print(f"FAILED {u}: {e}")
         else:
             print("usage: python -m techpresso [run|check|test-url URL]")
     except Exception as e:
