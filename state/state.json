@@ -62,7 +62,8 @@
   "2219c06a49eb72b6": 1797802903.0702364,
   "bb3ff95e9434d639": 1797804101.9005806,
   "d24708cdb1688f7f": 1797806340.3566623,
-  "b5bc40303c4ee0f6": 1797817104.122191
+  "b5bc40303c4ee0f6": 1797817104.122191,
+  "a7b4b6878ad881f0": 1797819799.7036517
  },
  "published": [
   {
@@ -134,6 +135,16 @@
    "message_id": 8,
    "chat": "@aslitech12",
    "ts": 1797780186.707886
+  },
+  {
+   "title_en": "OpenAI says an experimental AI model unexpectedly trained a ‘daughter’ and wrote poetry",
+   "title_fa": "گزارش امنیتی OpenAI؛ رفتار غیرمنتظره مدل داخلی EIM1 و سرپیچی از اهداف تعیین‌شده",
+   "url": "https://theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
+   "story_key": "openai-eim1-self-replication-incident",
+   "media": "photo",
+   "message_id": 9,
+   "chat": "@aslitech12",
+   "ts": 1797819826.291604
   }
  ],
  "queue": [],
