@@ -90,7 +90,9 @@
   "a1a890e0b687450f": 1797877311.1571152,
   "4c66e0b85ebe4730": 1797877311.1571345,
   "1f03989558a4d52c": 1797879747.5732875,
-  "9fc23ffe2d5d6cc7": 1797880880.6896737
+  "9fc23ffe2d5d6cc7": 1797880880.6896737,
+  "353ec62059fd87fd": 1797882090.01835,
+  "34291b687d53b584": 1797882090.018458
  },
  "published": [
   {
@@ -222,6 +224,16 @@
    "message_id": 1792,
    "chat": "@Techpressoo",
    "ts": 1797877479.5369027
+  },
+  {
+   "title_en": "Anthropic releases new Sonnet and Opus models with enhanced 3D skills",
+   "title_fa": "شرکت Anthropic مدل‌های Sonnet و Opus نسخه 5.6 را با قابلیت مدل‌سازی سه‌بعدی منتشر کرد",
+   "url": "https://techcrunch.com/2026/12/21/anthropic-releases-new-sonnet-and-opus-models-with-enhanced-3d-skills",
+   "story_key": "anthropic-sonnet-opus-3d-skills",
+   "media": "video",
+   "message_id": 1793,
+   "chat": "@Techpressoo",
+   "ts": 1797882175.4247367
   }
  ],
  "queue": [
