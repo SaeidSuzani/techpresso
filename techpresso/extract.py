@@ -6,7 +6,7 @@ from urllib.parse import urljoin, urlparse, parse_qs
 import trafilatura
 from bs4 import BeautifulSoup
 
-from .util import get, get_with_fallback, host_of, log, strip_tags
+from .util import X_STATUS, get, get_with_fallback, host_of, log, strip_tags, x_status
 
 # Official sources: if a news article links to one of these, we also read it
 # (the original demo video is usually on the company's own page or X account).
@@ -164,7 +164,41 @@ def analyze(url, html):
     }
 
 
+def read_x_post(url):
+    """A post on X as the source: its text, its official video/photos and the links it points to."""
+    tw = x_status(url)
+    if not tw:
+        raise RuntimeError("post on X not found")
+    texts = [tw.get("text") or ""]
+    if tw.get("quote"):
+        texts.append("Quoted post: " + (tw["quote"].get("text") or ""))
+    text = "\n\n".join(t for t in texts if t)
+    author = (tw.get("author") or {}).get("name") or ""
+    media = []
+    for src in (tw, tw.get("quote") or {}):
+        for v in ((src.get("media") or {}).get("videos") or []):
+            if v.get("url"):
+                media.append({"type": "video", "url": v["url"], "origin": "raw",
+                              "context": f"official video in the post ({int(v.get('duration') or 0)}s)"})
+        for ph in ((src.get("media") or {}).get("photos") or []):
+            if ph.get("url"):
+                media.append({"type": "image", "url": ph["url"], "origin": "img", "context": "photo in the post"})
+    links = []
+    for u in re.findall(r"https?://[^\s)]+|(?<![@\w])[a-z0-9.-]+\.[a-z]{2,}/[^\s)]+", text, re.I):
+        u = u if u.startswith("http") else "https://" + u
+        if "t.co/" not in u and not X_STATUS.match(u) and u not in links:
+            links.append(u.rstrip(".,"))
+    card = (tw.get("card") or {}).get("url") or ""
+    if card.startswith("http") and card not in links:
+        links.append(card)
+    log.info("post on X by %s: %d chars, %d media, %d links", author, len(text), len(media), len(links))
+    return {"title": f"{author}: {text.splitlines()[0][:120]}" if text else author, "text": text,
+            "description": "", "media": media, "primary_links": links[:4], "url": url, "is_x": True}
+
+
 def read_article(url):
+    if X_STATUS.match(url or ""):
+        return read_x_post(url)
     final, html = fetch_page(url)
     data = analyze(final, html)
     data["url"] = final
