@@ -20,6 +20,18 @@ for noisy in ("urllib3", "trafilatura", "charset_normalizer"):
 
 CAPTION_LIMIT = 1024
 LOW_VALUE_PRIMARY = ("github.com", "arxiv.org", "huggingface.co")
+# Sites that stamp their own logo on screenshots/videos: we use their TEXT, never their own media.
+# Official videos they embed (a company's X post or YouTube video) are kept - those carry no watermark.
+WATERMARK_SITES = ("testingcatalog.com",)
+WATERMARK_X_ACCOUNTS = ("testingcatalog",)
+
+
+def watermarked(url):
+    h = host_of(url)
+    if any(h == d or h.endswith("." + d) for d in WATERMARK_SITES):
+        return True
+    m = re.search(r"(?:x|twitter)\.com/([^/?#]+)/status", url or "", re.I)
+    return bool(m and m.group(1).lower() in WATERMARK_X_ACCOUNTS)
 
 
 def load_config(path="config.toml"):
@@ -60,7 +72,7 @@ def gather_pages(entry):
     for page, role in [(article, "article")] + [(p, p["role"]) for p in pages]:
         for m in page["media"]:
             k = m["url"].split("?")[0]
-            if k in seen:
+            if k in seen or watermarked(m["url"]):
                 continue
             seen.add(k)
             m = dict(m, page=role)
@@ -109,7 +121,8 @@ def process(entry, cfg, st, writer_model, chat):
     m = media.pick_one(cands, post.get("media_order") or [], cfg["media"]["max_video_seconds"],
                        cfg["media"]["max_video_mb"])
     try:
-        res = telegram.send_post(chat, caption, m)
+        # no clean media: don't let Telegram show the watermarked link preview of the source either
+        res = telegram.send_post(chat, caption, m, preview=not watermarked(post["source_url"]))
     except Exception as e:
         if not m:
             raise
