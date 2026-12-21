@@ -102,7 +102,9 @@
   "67015297eae3fd37": 1797885680.117789,
   "e42c428b36cf1a19": 1797886923.1336381,
   "b2314f97e658b8a5": 1797886923.1337278,
-  "996a2b0ffaad8494": 1797886923.1337497
+  "996a2b0ffaad8494": 1797886923.1337497,
+  "52c1597fe77d0b32": 1797888091.812972,
+  "8abd6144b6f5f694": 1797888091.8130975
  },
  "published": [
   {
@@ -254,6 +256,16 @@
    "message_id": 1794,
    "chat": "@Techpressoo",
    "ts": 1797883304.5341895
+  },
+  {
+   "title_en": "Mistral launches Voxtral 3.1 transcription and voice models",
+   "title_fa": "شرکت Mistral مدل‌های تبدیل صوت به متن و تولید صدای Voxtral 3.1 را منتشر کرد",
+   "url": "https://testingcatalog.com/mistral-launches-voxtral-3-1-transcription-and-voice-models",
+   "story_key": "mistral-voxtral-3-1-release",
+   "media": "video",
+   "message_id": 1795,
+   "chat": "@Techpressoo",
+   "ts": 1797888157.0397475
   }
  ],
  "queue": [],
