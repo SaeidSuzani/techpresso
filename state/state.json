@@ -168,26 +168,19 @@
    "message_id": 1788,
    "chat": "@Techpressoo",
    "ts": 1797864176.2634597
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "effc273a97cd00f1",
-    "url": "https://elevenlabs.io/blog/elevenlabs-academy",
-    "raw_url": "https://elevenlabs.io/blog/elevenlabs-academy",
-    "title": "ElevenLabs Academy is now open to everyone",
-    "snippet": "Free training on how to design, build, and deploy conversational agents with ElevenLabs Agents. Start with ElevenAgents 101.",
-    "source": "ElevenLabs",
-    "kind": "lab",
-    "ts": 1797854400
-   },
-   "score": 8,
+   "title_en": "ElevenLabs Academy is now open to everyone",
+   "title_fa": "شرکت ElevenLabs آکادمی آموزشی خود را برای عموم کاربران آزاد کرد",
+   "url": "https://elevenlabs.io/blog/elevenlabs-academy",
    "story_key": "elevenlabs-academy-launch",
-   "alts": [],
-   "queued_at": 1797868941.9154513
+   "media": "video",
+   "message_id": 1789,
+   "chat": "@Techpressoo",
+   "ts": 1797870607.2949917
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
