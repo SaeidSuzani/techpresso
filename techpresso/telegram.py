@@ -32,7 +32,7 @@ def _api(method, data=None, files=None):
     raise RuntimeError(f"Telegram {method} failed after retries")
 
 
-def send_post(chat, caption_html, media):
+def send_post(chat, caption_html, media, preview=True):
     if media and media["kind"] == "video":
         data = {"chat_id": chat, "caption": caption_html, "parse_mode": "HTML", "supports_streaming": "true",
                 "width": media["width"], "height": media["height"], "duration": media["duration"]}
@@ -41,7 +41,7 @@ def send_post(chat, caption_html, media):
         data = {"chat_id": chat, "caption": caption_html, "parse_mode": "HTML"}
         return _api("sendPhoto", data, {"photo": media["path"]})
     return _api("sendMessage", {"chat_id": chat, "text": caption_html, "parse_mode": "HTML",
-                                "link_preview_options": '{"prefer_large_media": true}'})
+                                "link_preview_options": '{"prefer_large_media": true}' if preview else '{"is_disabled": true}'})
 
 
 def notify(text):
