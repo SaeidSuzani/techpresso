@@ -8,7 +8,7 @@ import tomllib
 import traceback
 from datetime import datetime, timezone
 
-from . import editor, extract, media, telegram
+from . import cover, editor, extract, media, telegram
 from .feeds import fetch_all, junk_reason
 from .llm import resolve_all
 from .state import State
@@ -120,6 +120,12 @@ def process(entry, cfg, st, writer_model, chat):
 
     m = media.pick_one(cands, post.get("media_order") or [], cfg["media"]["max_video_seconds"],
                        cfg["media"]["max_video_mb"])
+    if not m and cfg["media"].get("cover"):
+        try:  # no clean photo/video -> Tech Presso branded cover
+            m = cover.make_cover(post.get("cover_title") or item["source"], post.get("status") or "new",
+                                 os.path.join(media.TMP, "cover.jpg"))
+        except Exception as e:  # noqa
+            log.warning("cover failed: %s", e)
     try:
         # no clean media: don't let Telegram show the watermarked link preview of the source either
         res = telegram.send_post(chat, caption, m, preview=not watermarked(post["source_url"]))
