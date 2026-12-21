@@ -28,9 +28,14 @@ def _probe(path):
             "duration": dur, "size": os.path.getsize(path)}
 
 
-def _download_direct(url, max_bytes=400 * 1024 * 1024):
+def _download_direct(url, max_bytes=400 * 1024 * 1024, referer=""):
     path = os.path.join(TMP, f"direct_{abs(hash(url))}.bin")
-    with session.get(url, stream=True, timeout=60) as r:
+    headers = {}
+    if referer:  # some players (e.g. Vimeo on openai.com) only hand out the file to their own page
+        from urllib.parse import urlsplit
+        u = urlsplit(referer)
+        headers = {"Referer": referer, "Origin": f"{u.scheme}://{u.netloc}"}
+    with session.get(url, stream=True, timeout=60, headers=headers) as r:
         r.raise_for_status()
         ctype = r.headers.get("content-type", "")
         if "text/html" in ctype:
@@ -45,10 +50,11 @@ def _download_direct(url, max_bytes=400 * 1024 * 1024):
     return path
 
 
-def _download_ytdlp(url, max_seconds):
+def _download_ytdlp(url, max_seconds, referer=""):
     import yt_dlp
     outtmpl = os.path.join(TMP, "yt_%(id)s.%(ext)s")
     opts = {
+        "http_headers": {"Referer": referer} if referer else {},
         "outtmpl": outtmpl, "quiet": True, "no_warnings": True, "noplaylist": True,
         "format": "bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/bv*[height<=720]+ba/b[height<=720]/b",
         "merge_output_format": "mp4", "socket_timeout": 30, "retries": 2,
@@ -128,7 +134,22 @@ def get_video(cand, max_seconds, max_mb):
         url = vids[0]["url"]
         cand = dict(cand, origin="raw")
     is_direct = DIRECT_EXT.search(url) and cand["origin"] in ("video-tag", "meta", "raw")
-    raw = _download_direct(url) if is_direct else _download_ytdlp(url, max_seconds)
+    ref = cand.get("referer", "")
+    if is_direct:
+        try:
+            raw = _download_direct(url)
+        except Exception as e:  # noqa
+            if not ref or "403" not in str(e):
+                raise
+            try:  # protected file: ask again "from" the page it is embedded in
+                raw = _download_direct(url, referer=ref)
+            except Exception:  # noqa
+                vm = re.search(r"vimeo\.com/(?:progressive_redirect/playback|video)/(\d+)", url)
+                if not vm:
+                    raise
+                raw = _download_ytdlp(f"https://player.vimeo.com/video/{vm.group(1)}", max_seconds, ref)
+    else:
+        raw = _download_ytdlp(url, max_seconds, ref)
     p = _probe(raw)
     if p["duration"] and p["duration"] > max_seconds:
         raise RuntimeError(f"too long ({int(p['duration'])}s)")
@@ -161,8 +182,12 @@ def pick_one(candidates, order, max_seconds, max_mb):
     """Try the editor's preferred order first, then the remaining images."""
     ordered = [candidates[i] for i in order if 0 <= i < len(candidates)]
     rest = [c for c in candidates if c not in ordered]
-    # videos the editor did not choose are probably unrelated (sidebar, ads) -> only fall back to images
-    plan = ordered + [c for c in rest if c["type"] == "image"]
+    # videos the editor did not choose are usually unrelated (sidebar, ads) - except on the official
+    # announcement page itself, where every clip is about the news: try those before falling back to images
+    # a good official video presents the news best, so every chosen/official video comes before any photo
+    vids = [c for c in ordered if c["type"].startswith("video")]
+    vids += [c for c in rest if c["type"].startswith("video") and c.get("page") == "official"]
+    plan = vids + [c for c in ordered if c["type"] == "image"] + [c for c in rest if c["type"] == "image"]
     tried_videos = 0
     for c in plan:
         try:
