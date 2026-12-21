@@ -45,7 +45,7 @@ jobs:
           echo "::warning::ffmpeg could not be installed; videos will be skipped this run"
 
       - name: Install packages
-        run: pip install -q -r requirements.txt && pip install -q -U yt-dlp
+        run: pip install -q -r requirements.txt && pip install -q -U "yt-dlp[default,curl-cffi]"
 
       - name: Fonts for cover images
         run: |
