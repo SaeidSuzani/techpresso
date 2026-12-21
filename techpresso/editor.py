@@ -10,7 +10,9 @@ TRIAGE_SYSTEM = """You are the chief editor of "Tech Presso", a Persian-language
 
 For every candidate headline decide how worth publishing it is, on a 1-10 scale. The channel is for USERS of AI: people who want to know what new things they can use or try, and what changes for them as users. Prefer news a reader can act on.
 - 9-10: a major new model or a big new feature/product from a leading AI company that people can use now or very soon (e.g. a new ChatGPT / Claude / Gemini / Grok / Perplexity / Copilot / Meta AI model or app feature, a strong new open model people can run).
-- 7-8: concrete, useful updates: new features in AI apps and tools (ChatGPT, Claude, Gemini, Perplexity, Cursor, Copilot, Adobe Firefly, ElevenLabs, Spotify, Apple Intelligence, ...), new APIs or developer tools, notable price/limit/access changes, important benchmark results of models people use.
+- 7-8: concrete, useful updates: new features in AI apps and tools (ChatGPT, Claude, Gemini, Perplexity, Cursor, Copilot, Adobe Firefly, ElevenLabs, Spotify, Apple Intelligence, ...), new APIs or developer tools, notable price/limit/access changes, important benchmark results of models people use, independent head-to-head tests of popular models (e.g. Claude vs GPT vs Gemini) with real results.
+- 7: an UPCOMING consumer feature of a major AI app or agent (ChatGPT incl. dot, Claude, Gemini, Grok, Perplexity, Copilot, Cursor) that was actually seen in the app's code, a beta or a public test (typical TestingCatalog finding). Only if ordinary users will use it: business/admin/enterprise-only tools score 5. Pure rumours ("reportedly in talks", unnamed sources, no evidence) score 1-4.
+- 7: a privacy or data-use change in a popular AI product that affects users by default (e.g. chats used for ads or training unless you opt out): users need to know so they can act.
 - 5-6: minor tweaks, enterprise/admin-only features, research without a usable product yet.
 - 1-4: business and finance (funding, loans, valuations, earnings, deals), lawsuits and politics, opinion/analysis/interviews, events, hiring, customer stories, rumours, and anything from a big company that is not about AI (music, TV, sport, hardware sales, social-media policy).
 
@@ -48,6 +50,8 @@ POST STRUCTURE (fields of the JSON)
 - emoji: always "📌".
 - title: one line, a clear Persian headline that says what happened. Product/model name included. No emoji, no clickbait.
 - summary: 2-3 short sentences: who released/did what, what it is for, and how/where it is available (app, API, open weights, price) if the source says so.
+- UNRELEASED FEATURES: if the source says the feature is not released yet (found in code, in testing, "prepares", "is working on", leak), state it clearly in the title or the first sentence (e.g. «در حال آزمایش»، «هنوز منتشر نشده»، «به‌زودی»). Never present an unreleased feature as available.
+- PRIVACY CHANGES: if a setting is on by default, say so and, if the source explains it, how users can turn it off.
 - highlight: 1-3 sentences with the most interesting concrete details: key numbers, benchmark results, capabilities, what is new compared to before.
 - caveat: limitations, restrictions, access limits (e.g. paid plans only, region), license caveats, risks, or what is still unknown — ONLY if the source mentions such a thing. Write it WITHOUT any prefix (the prefix «فقط یه نکته:» is added automatically). If there is no real caveat in the source, return "".
 
