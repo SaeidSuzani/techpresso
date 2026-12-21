@@ -15,6 +15,12 @@ def _api(method, data=None, files=None):
             if files:
                 opened = {k: open(v, "rb") for k, v in files.items() if v}
             r = requests.post(url, data=data, files=opened or None, timeout=300)
+        except requests.exceptions.ConnectionError as e:  # short network drop: wait and try again
+            if attempt == 3:
+                raise
+            log.warning("Telegram %s connection problem (%s), retrying", method, str(e)[:120])
+            time.sleep(5 * (attempt + 1))
+            continue
         finally:
             for f in opened.values():
                 f.close()
