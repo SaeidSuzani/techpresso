@@ -77,7 +77,14 @@
   "13436536b471b8c3": 1797865872.3455682,
   "239a2d3d90de44f3": 1797865872.345659,
   "effc273a97cd00f1": 1797868941.91513,
-  "83ded02c4e455fb5": 1797872480.6977947
+  "83ded02c4e455fb5": 1797872480.6977947,
+  "65784780250b6f00": 1797875207.0393987,
+  "5c9f69a453474689": 1797875207.0395,
+  "e08a47024c59ff3c": 1797875207.039533,
+  "5ca7d6176fb66def": 1797875207.0395596,
+  "9b3f7dfde53bb8f4": 1797875207.0395827,
+  "d7185ea5b9e127b4": 1797875207.0396106,
+  "20c8fe844bd16de6": 1797875207.039634
  },
  "published": [
   {
@@ -179,6 +186,16 @@
    "message_id": 1789,
    "chat": "@Techpressoo",
    "ts": 1797870607.2949917
+  },
+  {
+   "title_en": "Proton takes on Google Translate with a privacy-focused translation service",
+   "title_fa": "شرکت Proton سرویس ترجمه آنلاین Proton Translate را با تمرکز بر حریم خصوصی منتشر کرد",
+   "url": "https://techcrunch.com/2026/12/21/proton-takes-on-google-translate-with-a-privacy-focused-translation-service",
+   "story_key": "proton-privacy-ai-translator",
+   "media": "photo",
+   "message_id": 1790,
+   "chat": "@Techpressoo",
+   "ts": 1797875330.072352
   }
  ],
  "queue": [],
