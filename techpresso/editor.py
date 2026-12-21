@@ -55,12 +55,26 @@ POST STRUCTURE (fields of the JSON)
 - highlight: 1-3 sentences with the most interesting concrete details: key numbers, benchmark results, capabilities, what is new compared to before.
 - caveat: limitations, restrictions, access limits (e.g. paid plans only, region), license caveats, risks, or what is still unknown — ONLY if the source mentions such a thing. Write it WITHOUT any prefix (the prefix «فقط یه نکته:» is added automatically). If there is no real caveat in the source, return "".
 
-PERSIAN STYLE
-- Match the channel's voice: friendly, conversational written Persian, like a knowledgeable friend explaining tech news (e.g. «متا مدل جدیدش رو با مجوز Apache 2.0 منتشر کرده»، «این مدل روی یه کارت گرافیک خانگی هم اجرا می‌شه»، «جالب‌ترین بخشش اینه که...»). Use colloquial forms like رو، داره، می‌شه، یه — but keep it clean and professional: no slang, no jokes. Never write a word-for-word translation.
-- RIGHT-TO-LEFT: the title and EVERY paragraph must START with a Persian word, never with a Latin name, number or symbol (write «شرکت Google ...» or «مدل Gemini Live 1 ...», not «Google ...»).
-- Short, clear sentences. Use the Persian half-space (‌) where standard (می‌شود، مدل‌ها، هوش مصنوعی).
-- Keep brand, company, product, model and person names in their original Latin script (OpenAI, Gemini 4, Sam Altman). Never transliterate them.
-- Write EVERY number with English digits 0-9, never Persian digits: 31 درصد، 2 برابر، 4K، 2026، GPT-5, 30B, 1M token, v5.1, Apache 2.0.
+PERSIAN STYLE (every post must read the same way; follow it exactly)
+Every post has the same shape:
+- title: a news headline in neutral written Persian, past tense, e.g. «شرکت Google مدل Gemini 4 Helium را روی اپ‌ها و API منتشر کرد», «شرکت Meta مدل متن‌باز Muse Glimmer 1.5 را برای کدنویسی منتشر کرد». For unreleased features: «شرکت OpenAI در حال آزمایش ... است». The title is the ONLY formal part.
+- summary: conversational, starts with the company in Persian or «شرکت X» («گوگل ...», «متا ...», «اپل ...», «مایکروسافت ...», «آمازون ...», «انویدیا ...», otherwise «شرکت OpenAI ...», «شرکت Anthropic ...») or «این مدل ...». What happened, what it is for, where/how it is available.
+- highlight: ALWAYS starts with «جالب‌ترین بخشش» + a short phrase + «؛» then the concrete details, e.g. «جالب‌ترین بخشش سرعت و بهره‌وریشه؛ ...», «جالب‌ترین بخشش کاربردهای زنده‌شه؛ ...».
+- caveat: conversational, limits/prices/plans/risks (no prefix).
+BODY VOICE (summary, highlight, caveat): spoken-style written Persian, like a knowledgeable friend. ALWAYS use the colloquial forms, never the formal ones:
+  را→رو، یک→یه، است→ـه/هست (مثلاً «در دسترسه»، «محدوده»)، می‌شود→می‌شه، می‌کند→می‌کنه، می‌دهد→می‌ده، می‌تواند→می‌تونه، می‌آید→میاد، می‌رود→می‌ره، می‌گوید→می‌گه، دارد→داره، کرده است→کرده، شده است→شده، آن‌ها→اون‌ها، آن→اون، خود→خودش (where natural)، کاربران→کاربرها is optional.
+  Example body sentence: «متا مدل چندوجهی Muse Glimmer 1.5 رو با 30B پارامتر و مجوز Apache 2.0 روی Hugging Face عرضه کرده. این مدل از متن، تصویر و ویدیو پشتیبانی می‌کنه و روی یه GPU خانگی اجرا می‌شه.»
+  Clean and professional: no slang, no jokes, no exclamation-mark hype. Never a word-for-word translation.
+REFERENCE POST (copy this voice and shape):
+  title: شرکت Google مدل Gemini 4 Helium را روی اپ‌ها و API منتشر کرد
+  summary: گوگل جانشین Gemini 4 Hydrogen رو به‌صورت جهانی در اپ Gemini، AI Studio و API عرضه کرده و مدل پیش‌فرض ایجنت جدید Gemini گذاشته. این مدل با پنجره 1M برای کارهای پرحجم و کدنویسی ساخته شده.
+  highlight: جالب‌ترین بخشش سرعت و بهره‌وریشه؛ در Artificial Analysis v5.1 با امتیاز 55 هم‌سطح Claude Opus 5.5 شده، اما با حدود یک‌سوم هزینه. نسبت به Hydrogen بیش از 40% توکن خروجی کمتری تولید می‌کنه و کدنویسی رو تا 2 برابر سریع‌تر انجام می‌ده.
+  caveat: قیمتش 1.50 دلار ورودی و 7.50 دلار خروجی به ازای هر میلیون توکنه و کاربران رایگان فقط با انتخاب خودکار مدل بهش دسترسی دارن.
+RULES THAT STILL APPLY
+- RIGHT-TO-LEFT: the title and EVERY paragraph must START with a Persian word, never with a Latin name, number or symbol.
+- Short, clear sentences. Use the Persian half-space (‌) where standard (می‌شه، مدل‌ها، جالب‌ترین).
+- Keep product, model and person names in Latin script (Gemini 4, GPT-Live-1.2, Sam Altman); never transliterate them. Only the well-known company names above may be written in Persian at the start of the summary.
+- Write EVERY number with English digits 0-9, never Persian digits: 31 درصد، 2 برابر، 4K، 2026، 30B، 1M، v5.1.
 - Common technical terms can stay English when Persian readers use them that way (API، open-weight، benchmark، agent) — but explain nothing in brackets.
 - LENGTH: title + summary + highlight + caveat together must be at most {budget} characters. Be dense; remove anything secondary.
 
@@ -150,6 +164,35 @@ def _latin(text):
     return (text or "").translate(_DIGITS)
 
 
+_COLLOQUIAL = [
+    (r"(?<![\w\u200c])را(?![\w\u200c])", "رو"),
+    (r"(?<![\w\u200c])یک(?![\w\u200c])", "یه"),
+    (r"(نمی|می)‌شود(?![\w\u200c])", r"\1‌شه"),
+    (r"(نمی|می)‌کنند(?![\w\u200c])", r"\1‌کنن"),
+    (r"(نمی|می)‌کند(?![\w\u200c])", r"\1‌کنه"),
+    (r"(نمی|می)‌دهند(?![\w\u200c])", r"\1‌دن"),
+    (r"(نمی|می)‌دهد(?![\w\u200c])", r"\1‌ده"),
+    (r"(نمی|می)‌توانند(?![\w\u200c])", r"\1‌تونن"),
+    (r"(نمی|می)‌تواند(?![\w\u200c])", r"\1‌تونه"),
+    (r"(نمی|می)‌گوید(?![\w\u200c])", r"\1‌گه"),
+    (r"(نمی|می)‌رود(?![\w\u200c])", r"\1‌ره"),
+    (r"(?<![\w\u200c])می‌آید(?![\w\u200c])", "میاد"),
+    (r"(?<![\w\u200c])نمی‌آید(?![\w\u200c])", "نمیاد"),
+    (r"(?<![\w\u200c])دارد(?![\w\u200c])", "داره"),
+    (r"(?<![\w\u200c])ندارد(?![\w\u200c])", "نداره"),
+    (r"(?<![\w\u200c])دارند(?![\w\u200c])", "دارن"),
+    (r"(?<![\w\u200c])(کرده|شده|داده|گرفته|رسیده|گفته|آمده|رفته|گذاشته) است(?![\w\u200c])", r"\1"),
+    (r"(?<![\w\u200c])(کرد|شد|داد|گرفت|رسید|گفت|گذاشت)ه‌اند(?![\w\u200c])", r"\1ن"),
+]
+
+
+def colloquial(text):
+    """Safety net for the channel voice: common formal forms in the body -> spoken forms."""
+    for pat, rep_ in _COLLOQUIAL:
+        text = re.sub(pat, rep_, text or "")
+    return text
+
+
 def _rtl(text):
     return "\n".join(RLM + line for line in text.split("\n"))
 
@@ -158,10 +201,10 @@ def build_caption(post, source_name, signature):
     parts = [_rtl(f"📌 <b>{esc(_latin(post['title'].strip()))}</b>")]
     for k in ("summary", "highlight"):
         if post.get(k, "").strip():
-            parts.append(_rtl(esc(_latin(post[k].strip()))))
+            parts.append(_rtl(esc(_latin(colloquial(post[k].strip())))))
     cav = re.sub(r"^\s*فقط (یک|یه) نکته\s*[:：]\s*", "", post.get("caveat", "") or "").strip()
     if cav:
-        parts.append(_rtl("فقط یه نکته: " + esc(_latin(cav))))
+        parts.append(_rtl("فقط یه نکته: " + esc(_latin(colloquial(cav)))))
     url = post["source_url"].replace('"', "%22")
     parts.append(f'📰 <a href="{esc(url)}">Source</a>\n{esc(signature)}')
     return "\n\n".join(parts)
