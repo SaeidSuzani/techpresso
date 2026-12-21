@@ -8,7 +8,7 @@ publish_chat = "@Techpressoo"
 review_chat = "@Techpressomg"
 # "auto"   = انتشار مستقیم در کانال اصلی
 # "review" = پست کامل (با ویدیو) به کانال چرک‌نویس می‌رود تا خودتان فوروارد کنید
-mode = "review"
+mode = "auto"
 # امضای آخر هر پست
 signature = "📬 @Techpressoo"
 
