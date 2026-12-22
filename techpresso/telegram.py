@@ -4,10 +4,20 @@ import time
 
 import requests
 
-from .util import log
+from .util import log, redact
 
 
-def _api(method, data=None, files=None):
+class MaybeSent(Exception):
+    """The connection broke after the post was handed over: it may already be in the channel."""
+
+
+def _surely_not_sent(e):
+    if isinstance(e, requests.exceptions.ConnectTimeout):
+        return True
+    return any(c in str(e) for c in ("Max retries exceeded", "NewConnectionError", "write operation timed out"))
+
+
+def _api(method, data=None, files=None, once=False):
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     url = f"https://api.telegram.org/bot{token}/{method}"
     for attempt in range(4):
@@ -15,11 +25,13 @@ def _api(method, data=None, files=None):
         try:
             if files:
                 opened = {k: open(v, "rb") for k, v in files.items() if v}
-            r = requests.post(url, data=data, files=opened or None, timeout=300)
-        except requests.exceptions.ConnectionError as e:  # short network drop: wait and try again
-            if attempt == 3:
-                raise
-            log.warning("Telegram %s connection problem (%s), retrying", method, str(e)[:120])
+            r = requests.post(url, data=data, files=opened or None, timeout=(15, 180))
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
+            if once and not _surely_not_sent(e):
+                raise MaybeSent(redact(e)[:200]) from None
+            if attempt == 3:  # short network drop: wait and try again
+                raise RuntimeError(f"Telegram {method} connection failed: {redact(e)[:200]}") from None
+            log.warning("Telegram %s connection problem (%s), retrying", method, redact(e)[:120])
             time.sleep(5 * (attempt + 1))
             continue
         finally:
@@ -32,6 +44,8 @@ def _api(method, data=None, files=None):
         if retry:
             time.sleep(int(retry) + 1)
             continue
+        if once and r.status_code in (502, 504):
+            raise MaybeSent(f"HTTP {r.status_code}")
         if r.status_code >= 500:
             time.sleep(5 * (attempt + 1))
             continue
@@ -43,12 +57,12 @@ def send_post(chat, caption_html, media, preview=True):
     if media and media["kind"] == "video":
         data = {"chat_id": chat, "caption": caption_html, "parse_mode": "HTML", "supports_streaming": "true",
                 "width": media["width"], "height": media["height"], "duration": media["duration"]}
-        return _api("sendVideo", data, {"video": media["path"], "thumbnail": media.get("thumb")})
+        return _api("sendVideo", data, {"video": media["path"], "thumbnail": media.get("thumb")}, once=True)
     if media and media["kind"] == "photo":
         data = {"chat_id": chat, "caption": caption_html, "parse_mode": "HTML"}
-        return _api("sendPhoto", data, {"photo": media["path"]})
+        return _api("sendPhoto", data, {"photo": media["path"]}, once=True)
     return _api("sendMessage", {"chat_id": chat, "text": caption_html, "parse_mode": "HTML",
-                                "link_preview_options": '{"prefer_large_media": true}' if preview else '{"is_disabled": true}'})
+                                "link_preview_options": '{"prefer_large_media": true}' if preview else '{"is_disabled": true}'}, once=True)
 
 
 def send_album(chat, caption_html, items):
@@ -66,7 +80,7 @@ def send_album(chat, caption_html, items):
         if i == 0:
             e.update(caption=caption_html, parse_mode="HTML")
         group.append(e)
-    res = _api("sendMediaGroup", {"chat_id": chat, "media": json.dumps(group, ensure_ascii=False)}, files)
+    res = _api("sendMediaGroup", {"chat_id": chat, "media": json.dumps(group, ensure_ascii=False)}, files, once=True)
     return res[0] if isinstance(res, list) and res else res
 
 
@@ -76,6 +90,6 @@ def notify(text):
     if not chat:
         return
     try:
-        _api("sendMessage", {"chat_id": chat, "text": text[:4000], "disable_web_page_preview": "true"})
+        _api("sendMessage", {"chat_id": chat, "text": redact(text)[:4000], "disable_web_page_preview": "true"})
     except Exception as e:  # noqa
-        log.warning("admin notify failed: %s", e)
+        log.warning("admin notify failed: %s", redact(e))
