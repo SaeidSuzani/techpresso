@@ -19,7 +19,7 @@ For every candidate headline decide how worth publishing it is, on a 1-10 scale.
 - 1-4: business and finance (funding, loans, valuations, earnings, deals), lawsuits and politics, opinion/analysis/interviews, events, hiring, customer stories, rumours, and anything from a big company that is not about AI (music, TV, sport, hardware sales, social-media policy).
 
 story_key: a short lowercase English slug that names the underlying EVENT (e.g. "openai-gpt-live-1-2-launch"). Different articles about the same event MUST get the same story_key.
-duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, a demo or test that shows what it can do, reactions to it) within a few days IS a duplicate, and gets the same story_key - even when its headline does not mention the launch. Not a duplicate: an official release after a leak, or something separate that readers can newly use (a new guide, a new feature, a new app).
+duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, reactions to it) within a few days IS a duplicate, and gets the same story_key. Not a duplicate: an official release after a leak, or something separate that readers can newly use (a new guide, a new feature, a new app).
 
 Return JSON: {"items":[{"id":<int>,"score":<int>,"story_key":"...","duplicate_of":<int|null>,"reason":"<max 12 words>"}]} with one entry per candidate."""
 
