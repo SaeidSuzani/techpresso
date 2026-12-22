@@ -372,5 +372,15 @@
   "09001d9677189f6e": 5,
   "b720688acb97e81a": 1
  },
- "last_report": "2026-12-22"
+ "last_report": "2026-12-22",
+ "bad_feeds": {
+  "xAI": [
+   1797956362.75467,
+   "no news for 62 days"
+  ],
+  "Qwen": [
+   1797956362.7546718,
+   "no news for 456 days"
+  ]
+ }
 }
