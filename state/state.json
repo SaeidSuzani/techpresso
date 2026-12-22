@@ -142,7 +142,8 @@
   "c0efd3bb69fc754a": 1797968511.9950771,
   "a9332cfb44adea5b": 1797969731.0342555,
   "e4e87d03088ce314": 1797972589.7042198,
-  "41bdf147202ec167": 1797974472.709786
+  "41bdf147202ec167": 1797974472.709786,
+  "5327cff4b0774e66": 1797978080.4210355
  },
  "published": [
   {
@@ -407,6 +408,17 @@
    "chat": "@Techpressoo",
    "media_check": "checked, better option chosen",
    "ts": 1797967528.5065167
+  },
+  {
+   "title_en": "Mistral launches $74.99 Vibe Max plan with 5x Pro usage",
+   "title_fa": "شرکت Mistral پلن اشتراکی Vibe Max را با قیمت 74.99 دلار منتشر کرد",
+   "url": "https://testingcatalog.com/mistral-launches-74-99-vibe-max-plan-with-5x-pro-usage",
+   "story_key": "mistral-vibe-max-plan",
+   "media": "review",
+   "message_id": 63,
+   "chat": "@Techpressomg",
+   "ts": 1797978101.948798,
+   "text": "شرکت Mistral پلن اشتراکی Vibe Max را با قیمت 74.99 دلار منتشر کرد\nشرکت Mistral پلن جدید Vibe Max رو با قیمت 74.99 دلار در ماه برای کارهای سنگین و تمام‌وقت کدنویسی و ایجنت معرفی کرده. این پلن بالاتر از پلن Pro قرار می‌گیره و 5 برابر سهمیه مصرف Pro رو توی Vibe و API در اختیار کاربرها می‌ذاره.\nجالب‌ترین بخشش ساختار اعتباریشه؛ این پلن حدود 1500 دلار مصرف معادل API توی Mistral Vibe به همراه 75 دلار اعتبار مستقل API در ماه رو پوشش میده و از مدل‌های Mistral 5 Flash و Nano استفاده می‌کنه.\nسهمیه Vibe محدودیت هفتگی داره و با پُ شدن سهمیه، کاربرها می‌تونن اعتبارات پیش‌پرداخت رو فعال کنن."
   }
  ],
  "queue": [],
