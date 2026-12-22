@@ -359,8 +359,8 @@ def daily_report(st):
         return
     st.d["last_report"] = today
     pub = st.recent_published(24)
-    vids = sum(1 for p in pub if p.get("media") == "video")
-    imgs = sum(1 for p in pub if p.get("media") == "photo")
+    vids = sum(1 for p in pub if str(p.get("media", "")).startswith(("video", "album (video")))
+    imgs = sum(1 for p in pub if str(p.get("media", "")).startswith(("photo", "album (photo")))
     lines = [f"💚 گزارش روزانه تک‌پرسو", f"منتشرشده در ۲۴ ساعت: {len(pub)} (ویدیو {vids}، عکس {imgs})",
              f"در صف: {len(st.d['queue'])}"]
     lines += [f"• {p['title_fa']}" for p in pub[-15:]]
