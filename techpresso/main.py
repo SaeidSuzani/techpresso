@@ -471,6 +471,16 @@ def is_duplicate(value, n_recent):
     return bool(m) and int(m.group(1)) < n_recent
 
 
+def confirmed_repeat(models, cand, recent):
+    """The first filter only sees headlines and sometimes calls a new story a duplicate. Before anything is dropped,
+    the closer check must agree. If the AI is busy the story stays: it is checked again when the post is written."""
+    try:
+        return bool(editor.find_repeat(models, {"title": cand["title"], "summary": cand.get("snippet", "")}, recent))
+    except Exception as e:  # noqa
+        log.info("closer look not possible now (%s), keeping the story", redact(e)[:80])
+        return False
+
+
 def _words(t):
     return {w for w in re.findall(r"[a-z0-9][a-z0-9.\-]+", (t or "").lower()) if len(w) > 2}
 
@@ -555,10 +565,7 @@ def run(cfg):
                 log.info("triage %2s %-40s %s", s.get("score"), s.get("story_key", "")[:40], c["title"][:80])
                 groups.setdefault(s.get("story_key") or c["key"], []).append((c, s))
             for key, members in groups.items():
-                if key in recent_keys or key in queued_keys:
-                    continue
-                if any(is_duplicate(s.get("duplicate_of"), len(recent)) for _, s in members):
-                    log.info("skip (duplicate of a recent post): %s", members[0][0]["title"])
+                if key in queued_keys:
                     continue
                 similar = looks_like_recent(members[0][0]["title"], recent)
                 if similar:
@@ -567,6 +574,11 @@ def run(cfg):
                 best = max(int(s.get("score") or 0) for _, s in members)
                 if best < cfg["editor"]["min_score"]:
                     continue
+                if key in recent_keys or any(is_duplicate(s.get("duplicate_of"), len(recent)) for _, s in members):
+                    if confirmed_repeat(_look_models(cfg), members[0][0], recent):
+                        log.info("skip (duplicate of a recent post): %s", members[0][0]["title"])
+                        continue
+                    log.info("not a duplicate after a closer look: %s", members[0][0]["title"])
                 # prefer the official source, then the highest score
                 members.sort(key=lambda cs: (cs[0]["kind"] != "lab", -int(cs[1].get("score") or 0)))
                 lead = members[0][0]
