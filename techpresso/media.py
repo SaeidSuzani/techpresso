@@ -179,15 +179,24 @@ def get_image(cand):
 
 
 def _fingerprint(path):
-    """Tiny picture hash: the same chart saved twice (other size/format) gets the same print."""
-    im = Image.open(path).convert("L").resize((16, 16))
-    px = list(im.getdata())
+    """Tiny picture print: the same chart saved twice (other size/format) gets the same print."""
+    im = Image.open(path).convert("RGB")
+    g = im.convert("L").resize((16, 16))
+    px = list(g.getdata())
     avg = sum(px) / len(px)
-    return sum(1 << i for i, v in enumerate(px) if v > avg)
+    shape = sum(1 << i for i, v in enumerate(px) if v > avg)
+    colors = list(im.resize((8, 8)).getdata())
+    return shape, colors
 
 
 def _same(a, b):
-    return bin(a ^ b).count("1") <= 10
+    """Same picture only if both the shape AND the colours match (two different charts made from
+    one template have a similar shape, but their bars/lines/colours differ)."""
+    (sa, ca), (sb, cb) = a, b
+    if bin(sa ^ sb).count("1") > 10:
+        return False
+    diff = sum(abs(x - y) for p, q in zip(ca, cb) for x, y in zip(p, q)) / (len(ca) * 3)
+    return diff < 12
 
 
 def get_album(candidates, indices, main=None, max_items=5):
