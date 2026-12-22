@@ -260,6 +260,49 @@ def fix_numbers(model, post, source, wrong):
 SHORTEN_SYSTEM = """You shorten a Persian news post. Keep the same JSON fields (emoji,title,summary,highlight,caveat), keep all key facts and numbers, keep the style, remove secondary details. Total characters of title+summary+highlight+caveat must be at most {budget}. Return JSON only."""
 
 
+PROOF_SYSTEM = """You are the last proofreader of a Persian Telegram channel about AI news. Read the POST word by word, slowly, and compare it with the SOURCE.
+Report ONLY real mistakes:
+1. "typo": a misspelled, broken or wrong Persian word, a word that makes no sense in its sentence (a wrong letter often makes another real word: «جلسات صوتی زرده» must be «زنده»; «یک‌ششادم» must be «یک‌ششم»), a missing or repeated word, a sentence that is broken.
+2. "fact": the sentence says something the SOURCE does not say or says differently: free/paid mixed up, wrong plan, country, date, comparison direction, who did what, planned things presented as available, or the opposite.
+NOT mistakes, never report them: the spoken style (رو، یه، می‌شه، می‌تونه، اون‌ها، «در دسترسه»، «بخشش سرعتشه؛») , style preferences, synonyms, half-spaces, punctuation, English product names, details left out for brevity.
+For each mistake copy the wrong words EXACTLY as they stand in the field (as few words as possible, but enough to be found only once) and give the replacement in the same spoken style. For a "fact", the replacement must say what the SOURCE says. Use English digits. Never add new information.
+Most posts have no mistake: then return an empty list.
+Return JSON only: {"edits":[{"field":"title|summary|highlight|caveat","wrong":"...","right":"...","kind":"typo|fact","why":"<short English reason>"}]}"""
+
+
+def apply_edits(post, edits, source):
+    """Apply the proofreader's corrections one by one. An edit that is not exact, or that would bring in a number
+    or an English name found neither in the post nor in the source, is refused. Returns (post, applied, refused)."""
+    names = lambda t: set(re.findall(r"[a-z][a-z0-9]{2,}", t.lower()))  # noqa: E731
+    known = names(source) | names(" ".join(str(post.get(k) or "") for k in ("title", "summary", "highlight", "caveat")))
+    applied, refused = [], []
+    for e in (edits if isinstance(edits, list) else [])[:10]:
+        if not isinstance(e, dict):
+            continue
+        k, wrong, right = e.get("field"), str(e.get("wrong") or ""), str(e.get("right") or "").strip()
+        old = post.get(k) or "" if k in ("title", "summary", "highlight", "caveat") else ""
+        ok = wrong.strip() and right and wrong != right and old.count(wrong) == 1 and len(right) <= len(wrong) + 160
+        if ok and e.get("kind") != "fact":  # a typo is a small repair, not a rewrite
+            ok = len(right) <= 2 * len(wrong) + 15 and _numbers(right) == _numbers(wrong)
+        if ok:
+            new = dict(post, **{k: old.replace(wrong, right)})
+            ok = names(right) <= known and set(unsupported_numbers(new, source)) <= set(unsupported_numbers(post, source))
+        if ok:
+            post = new
+            applied.append(e)
+        else:
+            refused.append(e)
+    return post, applied, refused
+
+
+def proofread(model, post, source):
+    fields = {k: _latin(post.get(k) or "") for k in ("title", "summary", "highlight", "caveat")}
+    post = dict(post, **fields)
+    out = ask_json(model, PROOF_SYSTEM, f"POST:\n{json.dumps(fields, ensure_ascii=False, indent=1)}\n\nSOURCE:\n{source[:20000]}",
+                   temperature=0.1)
+    return apply_edits(post, out.get("edits") if isinstance(out, dict) else out, source)
+
+
 def shorten(model, post, budget):
     fields = {k: post.get(k, "") for k in ("emoji", "title", "summary", "highlight", "caveat")}
     out = ask_json(model, SHORTEN_SYSTEM.replace("{budget}", str(budget)),
