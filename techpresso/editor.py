@@ -399,9 +399,21 @@ _COLLOQUIAL = [
 
 def colloquial(text):
     """Safety net for the channel voice: common formal forms in the body -> spoken forms."""
+    text = no_kashida(text)
     for pat, rep_ in _COLLOQUIAL:
-        text = re.sub(pat, rep_, text or "")
+        text = re.sub(pat, rep_, text)
     return text
+
+
+def no_kashida(text):
+    """The AI sometimes copies the stretched ending from its instructions: «رایگانه‌ـه» -> «رایگانه», «محدودـه» -> «محدوده»."""
+    text = re.sub("ه\u200c?ـ+ه(?![\\w\u200c])", "ه", text or "")
+    return re.sub("\u200c?ـ+", "", text)
+
+
+def formal_title(text):
+    """The headline is the one formal line of a post: «رو» as object marker becomes «را»."""
+    return re.sub(r"(?<![\w\u200c])رو(?![\w\u200c])", "را", no_kashida(text))
 
 
 def _rtl(text):
@@ -409,7 +421,7 @@ def _rtl(text):
 
 
 def build_caption(post, source_name, signature):
-    parts = [_rtl(f"📌 <b>{esc(_latin(post['title'].strip()))}</b>")]
+    parts = [_rtl(f"📌 <b>{esc(_latin(formal_title(post['title'].strip())))}</b>")]
     for k in ("summary", "highlight"):
         if post.get(k, "").strip():
             parts.append(_rtl(esc(_latin(colloquial(post[k].strip())))))
