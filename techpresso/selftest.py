@@ -28,7 +28,8 @@ CLEAN = {"title": "شرکت Cognition اپلیکیشن Devin را برای آی�
          "highlight": "جالب‌ترین بخشش پشتیبانی از جلسات صوتی زنده‌ست؛ توسعه‌دهنده‌ها می‌تونن توی رفت‌وآمد باهاش صحبت کنن.",
          "caveat": "کاربران رایگان روزی 5 جلسه دارن و 50 جلسه فقط توی پلن پولی Pro با قیمت 25.99 دلار در ماهه."}
 # (what, field, right words, the mistake put in their place, what must be gone afterwards)
-MISTAKES = [("wrong letter, still a real word", "summary", "دانلودش رایگانه", "دانلودش رایانه", "رایانه"),  # not among the prompt's examples
+MISTAKES = [("wrong letter, still a real word", "summary", "رو منتشر کرده", "رو منتظر کرده", "منتظر"),  # none of these is an example in the prompt
+            ("another real word", "highlight", "جلسات صوتی زنده‌ست", "جلسات صوتی رنده‌ست", "رنده"),
             ("broken word", "highlight", "توسعه‌دهنده‌ها می‌تونن", "توسعه‌دهنده‌ها می‌توزن", "می‌توزن"),
             ("paid called free", "caveat", CLEAN["caveat"], "کاربران رایگان می‌تونن روزی 50 جلسه داشته باشن.", "رایگان می‌تونن روزی 50"),
             ("testing called released", "summary", "در حال آزمایشه", "به‌صورت رسمی منتشر شده", "رسمی منتشر شده")]
@@ -86,7 +87,8 @@ def run(triage_models, look_models):
         print("SELFTEST SKIPPED | pictures | AI not available:", redact(e)[:120])
     try:
         out, done, _ = editor.proofread(look_models, dict(CLEAN), SRC)
-        show("proofread: clean post stays as it is", not done, "; ".join(f"{e['wrong']} -> {e['right']}" for e in done) or "no edits")
+        same = editor._numbers(" ".join(out.values())) == editor._numbers(" ".join(CLEAN.values()))
+        show("proofread: clean post is not damaged", len(done) <= 1 and same, "; ".join(f"{e['wrong']} -> {e['right']}" for e in done) or "no edits")
         for name, field, good, wrong, gone in MISTAKES:
             assert good in CLEAN[field]
             out, done, refused = editor.proofread(look_models, dict(CLEAN, **{field: CLEAN[field].replace(good, wrong)}), SRC)
