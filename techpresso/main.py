@@ -44,6 +44,20 @@ def clean_embed(url):
     return any(h == d or h.endswith("." + d) for d in ("youtube.com", "youtu.be", "vimeo.com"))
 
 
+def trusted_x_account(handle, followers, *titles):
+    """X media is used only from the company's/product's own account (its name is in the news title)
+    or from a big well-known account. Random personal accounts and leakers often watermark or mislabel."""
+    h = re.sub(r"[^a-z0-9]", "", (handle or "").lower())
+    if not h or watermarked(f"https://x.com/{handle}/status/1"):
+        return False
+    words = {w for t in titles for w in re.findall(r"[a-z0-9]{3,}", (t or "").lower())}
+    words -= {"the", "and", "for", "with", "new", "launches", "launch", "testing", "ahead", "model", "models",
+              "app", "now", "its", "from", "into", "you", "your", "can", "via", "will", "more", "this"}
+    if any(w in h or (len(h) >= 4 and h in w) for w in words):
+        return True
+    return int(followers or 0) >= 50_000
+
+
 def load_config(path="config.toml"):
     with open(path, "rb") as f:
         return tomllib.load(f)
@@ -101,6 +115,11 @@ def gather_pages(entry):
             log.info("X post not readable (%s): %s", str(e)[:60], xm["url"])
             continue
         who = (tw.get("author") or {}).get("screen_name") or ""
+        if not trusted_x_account(who, (tw.get("author") or {}).get("followers"), item["title"],
+                                 article.get("title", "")):
+            log.info("X post skipped (not an official or well-known account): @%s", who)
+            xm["type"] = "image-post"  # drop it as a media candidate, and take none of its photos
+            continue
         if not (tw.get("media") or {}).get("videos"):
             xm["type"] = "image-post"  # no video in it: don't offer it as a video
         else:  # tell the writer whose video it is (company account or a random person?)
