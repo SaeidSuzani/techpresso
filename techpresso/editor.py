@@ -89,6 +89,12 @@ You get a numbered list of media found on the article page and on the official s
 - "video?" means a social post that MAY contain a video.
 Return the indices in media_order (may be empty).
 
+ALBUM (charts and numbers)
+Only when this news is a NEW or UPDATED important AI model or product (a model launch, a major version, a big feature with measured results):
+list in "album" the indices of IMAGES that carry real data — benchmark charts, comparison tables, pricing tables, performance or speed graphs, evaluation results — best first, at most 5.
+Never include: logos, photos of people, generic hero/key-visual art, UI screenshots without numbers, the same chart twice in another size.
+For every other kind of news, or when no such image exists, return [].
+
 SOURCE LINK
 source_url: choose the best link for readers among the given URLs — the official announcement if it is among them, otherwise the article URL.
 
@@ -97,7 +103,7 @@ COVER (only used when no clean photo/video exists)
 - status: "testing" if not released yet, "new" for a new launch, "update" for a new feature/version of an existing product, "privacy" for a privacy/data change, "research" for research.
 
 Return JSON only:
-{"publish":true|false,"reason":"<short English reason>","emoji":"...","title":"...","summary":"...","highlight":"...","caveat":"...","media_order":[...],"source_url":"...","cover_title":"...","status":"testing|new|update|privacy|research"}"""
+{"publish":true|false,"reason":"<short English reason>","emoji":"...","title":"...","summary":"...","highlight":"...","caveat":"...","media_order":[...],"album":[...],"source_url":"...","cover_title":"...","status":"testing|new|update|privacy|research"}"""
 
 
 def _media_list(media):
