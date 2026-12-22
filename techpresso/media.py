@@ -174,8 +174,50 @@ def get_image(cand):
     if max(w, h) > 2560:
         im.thumbnail((2560, 2560))
     path = os.path.join(TMP, f"img_{abs(hash(cand['url']))}.jpg")
-    im.save(path, "JPEG", quality=90)
+    im.save(path, "JPEG", quality=95)
     return {"kind": "photo", "path": path, "width": im.size[0], "height": im.size[1], "source_url": cand["url"]}
+
+
+def _fingerprint(path):
+    """Tiny picture hash: the same chart saved twice (other size/format) gets the same print."""
+    im = Image.open(path).convert("L").resize((16, 16))
+    px = list(im.getdata())
+    avg = sum(px) / len(px)
+    return sum(1 << i for i, v in enumerate(px) if v > avg)
+
+
+def _same(a, b):
+    return bin(a ^ b).count("1") <= 10
+
+
+def get_album(candidates, indices, main=None, max_items=5):
+    """Charts / benchmark tables the editor picked, downloaded at full quality, no repeats."""
+    out, prints = [], []
+    if main and main.get("kind") == "photo":
+        try:
+            prints.append(_fingerprint(main["path"]))
+        except Exception:  # noqa
+            pass
+    for i in indices:
+        if len(out) >= max_items:
+            break
+        if not isinstance(i, int) or not 0 <= i < len(candidates):
+            continue
+        c = candidates[i]
+        if c["type"] != "image" or (main and c["url"] == main.get("source_url")):
+            continue
+        try:
+            m = get_image(c)
+            fp = _fingerprint(m["path"])
+            if any(_same(fp, p) for p in prints):
+                log.info("album: same picture as one already chosen, skipped: %s", c["url"][:100])
+                continue
+            prints.append(fp)
+            out.append(m)
+        except Exception as e:  # noqa
+            log.info("album picture skipped (%s): %s", str(e)[:80], c["url"][:100])
+    log.info("album: %d chart/table pictures", len(out))
+    return out
 
 
 def pick_one(candidates, order, max_seconds, max_mb):
