@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # the newest memory at the moment this run STARTS (not when it was queued)
 
       - uses: actions/setup-python@v5
         with:
@@ -39,7 +41,7 @@ jobs:
           command -v ffmpeg && exit 0
           # fast path: a ready-made ffmpeg build (the Ubuntu package server is often very slow)
           if curl -fsSL --max-time 120 -o /tmp/ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz \
-             && mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1 \
+             && sha256sum /tmp/ff.tar.xz && mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1 \
              && sudo cp /tmp/ff/ffmpeg /tmp/ff/ffprobe /usr/local/bin/ && ffmpeg -version | head -1 && ffprobe -version | head -1; then
             exit 0
           fi
@@ -79,11 +81,27 @@ jobs:
 
       - name: Save memory (state)
         if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
         run: |
+          [ -f state/state.json ] || exit 0
+          if git ls-files --error-unmatch state/state.json >/dev/null 2>&1 && git diff --quiet HEAD -- state/state.json; then
+            echo "memory unchanged"; exit 0
+          fi
+          python -c "import json; json.load(open('state/state.json'))"
+          cp state/state.json /tmp/state.new
           git config user.name "techpresso-bot"
           git config user.email "techpresso-bot@users.noreply.github.com"
-          mkdir -p state && git add state/
-          if ! git diff --cached --quiet; then
-            git commit -q -m "update state [skip ci]"
-            for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
-          fi
+          for i in 1 2 3 4 5 6; do
+            # newest code from GitHub + this run's memory (runs never overlap, so ours is the newest memory)
+            if git fetch -q origin main && git reset -q --hard origin/main; then
+              mkdir -p state && cp /tmp/state.new state/state.json && git add state/state.json
+              git diff --cached --quiet && exit 0
+              git commit -q -m "update state [skip ci]"
+              git push -q origin HEAD:main && { echo "memory saved"; exit 0; }
+            fi
+            echo "saving attempt $i failed"; sleep $((i * 5))
+          done
+          python -m techpresso alert "🚨 حافظه‌ی ربات روی GitHub ذخیره نشد. اجرای بعدی قبل از هر ارسال خود کانال را چک می‌کند تا پست تکراری نشود." || true
+          echo "::error::memory could not be saved"; exit 1
