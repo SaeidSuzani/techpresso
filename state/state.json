@@ -134,7 +134,9 @@
   "6c04f1d75921f796": 1797955498.0185263,
   "a69e19d160c2a3d8": 1797958880.3433638,
   "89ef39eb0c8b2861": 1797958880.3434994,
-  "a09cd57067c4fb2b": 1797960420.530346
+  "a09cd57067c4fb2b": 1797960420.530346,
+  "5434e0b997cd22d1": 1797967341.5364635,
+  "aeb6ccc70b9b6bc6": 1797967341.5365639
  },
  "published": [
   {
@@ -388,6 +390,17 @@
    "message_id": 60,
    "chat": "@Techpressomg",
    "ts": 1797962735.1300452
+  },
+  {
+   "title_en": "\"Vibe hacking\" let GPT-6.2 Cyber crack a router's firmware with almost no human help",
+   "title_fa": "شرکت OpenAI مدل GPT-6.2 Cyber را برای تحلیل باگ‌ها و فریم‌ورها منتشر کرد",
+   "url": "https://the-decoder.com/vibe-hacking-let-gpt-6-2-cyber-crack-a-routers-firmware-with-almost-no-human-help",
+   "story_key": "openai-gpt-6-2-cyber-exploitbench",
+   "media": "photo",
+   "message_id": 1808,
+   "chat": "@Techpressoo",
+   "media_check": "checked, better option chosen",
+   "ts": 1797967528.5065167
   }
  ],
  "queue": [],
