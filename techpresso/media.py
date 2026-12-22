@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 
 from PIL import Image
 
@@ -251,6 +252,39 @@ def get_album(candidates, indices, main=None, max_items=5):
             log.info("album picture skipped (%s): %s", str(e)[:80], c["url"][:100])
     log.info("album: %d chart/table pictures", len(out))
     return out
+
+
+def _plan(candidates, order):
+    ordered = [candidates[i] for i in order if isinstance(i, int) and 0 <= i < len(candidates)]
+    rest = [c for c in candidates if c not in ordered]
+    vids = [c for c in ordered if c["type"].startswith("video")]
+    vids += [c for c in rest if c["type"].startswith("video") and c.get("page") == "official"]
+    return vids + [c for c in ordered if c["type"] == "image"] + [c for c in rest if c["type"] == "image"]
+
+
+def prepare_candidates(candidates, order, max_seconds, max_mb, skip=(), limit=3, max_videos=2,
+                       max_video_tries=4, budget_s=240):
+    """Download the best few candidates (videos first, then pictures) so they can be compared.
+    Returns [(media, candidate), ...]. Bounded in number and time, never raises."""
+    ready, video_ok, video_tries, t0 = [], 0, 0, time.time()
+    for c in _plan(candidates, order):
+        if len(ready) >= limit or time.time() - t0 > budget_s:
+            break
+        if c["url"] in skip:
+            continue
+        try:
+            if c["type"].startswith("video"):
+                if video_ok >= max_videos or video_tries >= max_video_tries:
+                    continue
+                video_tries += 1
+                m = get_video(c, max_seconds, max_mb)
+                video_ok += 1
+            else:
+                m = get_image(c)
+            ready.append((m, c))
+        except Exception as e:  # noqa
+            log.info("media skipped (%s): %s", str(e)[:120], c["url"][:120])
+    return ready
 
 
 def pick_one(candidates, order, max_seconds, max_mb, accept=None):
