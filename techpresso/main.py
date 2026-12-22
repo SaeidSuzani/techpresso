@@ -275,6 +275,7 @@ def _process(entry, cfg, st, writer_model, chat, done):
     item = entry["item"]
     log.info("== writing: [%s] %s", item["source"], item["title"])
     article, pages, cands = gather_pages(entry)
+    item["title"] = item["title"] or article.get("title", "")  # a hand-given link has no feed title
     min_len = 40 if article.get("is_x") else 200
     if len(article["text"]) < min_len and not any(len(p["text"]) > 400 for p in pages):
         telegram.notify(f"ℹ️ متن این خبر قابل خواندن نبود و منتشر نشد:\n{item['title']}\n{item['raw_url']}")
@@ -282,6 +283,11 @@ def _process(entry, cfg, st, writer_model, chat, done):
 
     recent = st.recent_published(cfg["editor"]["dedupe_window_hours"])
     post = editor.write_post(writer_model, item, article, pages, cands, recent)
+    strange = editor.foreign_names(post, item, article) if pages and len(article["text"]) >= 400 else []
+    if post.get("publish") and strange:
+        log.warning("headline names %s are not in the main article - writing again without the linked pages", strange)
+        pages, cands = [], [c for c in cands if c.get("page") == "article"]
+        post = editor.write_post(writer_model, item, article, pages, cands, recent)
     if not post.get("publish"):
         telegram.notify(f"ℹ️ نویسنده این خبر را منتشر نکرد ({post.get('reason', '')}):\n{item['title']}\n{item['raw_url']}")
         return "skipped by writer: " + str(post.get("reason", ""))
