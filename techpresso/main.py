@@ -10,7 +10,7 @@ import traceback
 from datetime import datetime, timezone
 
 from . import cover, editor, extract, media, telegram
-from .feeds import fetch_all, junk_reason
+from .feeds import HEALTH, fetch_all, junk_reason
 from .llm import resolve_all
 from .state import State
 from .util import X_STATUS, host_of, log, normalize_url, redact, url_key, x_status
@@ -126,6 +126,7 @@ def gather_pages(entry):
             xm["type"] = "image-post"  # no video in it: don't offer it as a video
         else:  # tell the writer whose video it is (company account or a random person?)
             fol = (tw.get("author") or {}).get("followers") or 0
+            xm["trusted"] = True
             xm["context"] = f"video in @{who} post ({fol} followers): {(tw.get('text') or '')[:110]}"
         for ph in ((tw.get("media") or {}).get("photos") or [])[:4]:
             u = ph.get("url") or ""
@@ -160,6 +161,11 @@ def fit_caption(writer_model, post, source_name, signature):
     return cap
 
 
+def _look_models(cfg):
+    """Every model that can look at pictures (each has its own free quota)."""
+    return list(dict.fromkeys(resolve_all(cfg["models"]["triage"]) + resolve_all(cfg["models"]["writer"])))
+
+
 def _describe(mm, cand):
     where = {"official": "the company's own page/account", "article": "the news article",
              "other article": "another news article"}.get(cand.get("page", ""), cand.get("page", ""))
@@ -184,12 +190,15 @@ def choose_media(cfg, post, item, cands):
             return m, "unchecked (check off)"
         try:
             options = [(media.preview_frames(m, n=2), _describe(m, c)) for m, c in ready]
-            best = editor.pick_best_media(resolve_all(cfg["models"]["triage"]), post, item["title"], options)
+            best = editor.pick_best_media(_look_models(cfg), post, item["title"], options)
         except Exception as e:  # noqa
-            # the AI could not look (busy/quota): keep the old behaviour, but never an unchecked photo
-            # from somebody's X post (it may carry their watermark) when there is anything else
-            safe = [(mm, cc) for mm, cc in ready if cc.get("origin") != "x-photo"]
-            m, c = (safe or ready)[0]
+            # the AI could not look (busy/quota): official media first, then the article's own share image
+            def risk(mc):
+                cc = mc[1]
+                if cc.get("page") == "official" or cc.get("trusted"):
+                    return 0
+                return {"og-image": 1, "x-photo": 3}.get(cc.get("origin"), 2)
+            m, c = min(ready, key=risk)
             log.info("media check unavailable (%s) - using first choice", str(e)[:80])
             log.info("media chosen: %s %s", m["kind"], c["url"][:120])
             return m, "unchecked"
@@ -204,12 +213,22 @@ def choose_media(cfg, post, item, cands):
 def process(entry, cfg, st, writer_model, chat):
     done = {}
     try:
-        return _process(entry, cfg, st, writer_model, chat, done)
+        result = _process(entry, cfg, st, writer_model, chat, done)
+        if done.get("numbers") and result.startswith("published"):
+            telegram.notify("🔢 این عددها رو تو متن منبع پیدا نکردم، لطفاً یه نگاه بندازید: "
+                            + "، ".join(f"{n:g}" for n in done["numbers"])
+                            + f"\n📌 {done.get('title', '')}\n{entry['item']['raw_url']}")
+        return result
     except telegram.MaybeSent as e:
         # better one post to check by hand than the same post twice in the channel
         item = entry["item"]
+        time.sleep(8)
+        seen = telegram.in_channel(chat, done.get("links") or [item["url"]])
         st.add_published({"title_en": item["title"], "title_fa": done.get("title", item["title"]), "url": item["url"],
-                          "story_key": entry["story_key"], "media": "unconfirmed", "message_id": None, "chat": chat})
+                          "story_key": entry["story_key"], "media": "confirmed later" if seen else "unconfirmed",
+                          "message_id": None, "chat": chat})
+        if seen:
+            return "published (connection broke, but the post is in the channel)"
         telegram.notify("⚠️ موقع ارسال این پست ارتباط با تلگرام قطع شد. احتمالاً منتشر شده، ولی مطمئن نیستم. "
                         "برای اینکه تکراری نشود دوباره نمی‌فرستم؛ لطفاً کانال را نگاه کنید:\n"
                         f"📌 {done.get('title', item['title'])}\n{item['raw_url']}")
@@ -233,6 +252,21 @@ def _process(entry, cfg, st, writer_model, chat, done):
     if not post.get("title") or not post.get("summary"):
         raise RuntimeError("writer returned an empty post")
 
+    source_text = "\n".join([item["title"], item.get("snippet", ""), article.get("title", ""), article["text"]]
+                            + [p.get("title", "") + "\n" + p["text"] for p in pages])
+    wrong = editor.unsupported_numbers(post, source_text)
+    if wrong:
+        log.info("numbers not found in the source: %s", wrong)
+        try:
+            fixed = editor.fix_numbers(writer_model, post, source_text, wrong)
+            left = editor.unsupported_numbers(fixed, source_text)
+            if len(left) < len(wrong):
+                post, wrong = fixed, left
+        except Exception as e:  # noqa
+            log.info("number correction unavailable: %s", redact(e)[:100])
+        log.info("numbers still unconfirmed: %s", wrong or "none")
+        done["numbers"] = wrong
+
     if post["source_url"].startswith("https://"):
         post["source_url"] = normalize_url(post["source_url"])  # drop utm_* tracking
     source_name = editor.source_label(post["source_url"], item["source"])
@@ -249,7 +283,7 @@ def _process(entry, cfg, st, writer_model, chat, done):
             log.warning("album pictures failed: %s", e)
         if charts:
             try:  # look at them: only real data charts/tables about this news, nobody else's watermark
-                keep = editor.filter_album(resolve_all(cfg["models"]["triage"]), post, item["title"],
+                keep = editor.filter_album(_look_models(cfg), post, item["title"],
                                            [media.preview_frames(c, n=1)[0] for c in charts])
                 charts = [c for i, c in enumerate(charts) if i in keep]
             except Exception as e:  # noqa
@@ -264,6 +298,12 @@ def _process(entry, cfg, st, writer_model, chat, done):
                                  os.path.join(media.TMP, "cover.jpg"))
         except Exception as e:  # noqa
             log.warning("cover failed: %s", e)
+    done["links"] = [item["url"], post["source_url"]]
+    if chat != cfg["channel"].get("review_chat") and telegram.in_channel(chat, done["links"]):
+        log.warning("already in the channel (memory did not know it): %s", item["title"])
+        st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
+                          "story_key": entry["story_key"], "media": "already there", "message_id": None, "chat": chat})
+        return "skipped: this story is already in the channel"
     signal.alarm(0)  # from here on we send: never interrupt a post half-way (sending has its own time limits)
     review = cfg["channel"].get("review_chat")
     if (not m or m.get("source_url") == "cover") and cfg["media"].get("no_media", "review") == "review" \
@@ -346,6 +386,12 @@ def run(cfg):
     started = time.time()
     st = State.load()
     items = fetch_all(cfg["feeds"], cfg["editor"]["max_age_hours"])
+    bad = st.d.setdefault("bad_feeds", {})  # name -> [since when, what]
+    for name, what in HEALTH.items():
+        if what:
+            bad[name] = [bad.get(name, [time.time()])[0], what]
+        else:
+            bad.pop(name, None)
     new = [i for i in items if not st.is_seen(i["key"])]
     log.info("%d fresh items, %d new", len(items), len(new))
 
@@ -478,6 +524,10 @@ def daily_report(st):
     lines = [f"💚 گزارش روزانه تک‌پرسو", f"منتشرشده در ۲۴ ساعت: {len(pub)} (ویدیو {vids}، عکس {imgs})",
              f"در صف: {len(st.d['queue'])}",
              f"بررسی تصویر: {better} بار گزینه‌ی بهتری جایگزین شد، {unchecked} پست بدون بررسی (Gemini شلوغ بود)"]
+    down = [f"{n} ({w[1]})" for n, w in st.d.get("bad_feeds", {}).items()
+            if time.time() - w[0] > 86400 or w[1] != "error"]  # one failed fetch is not news
+    if down:
+        lines.append("📡 منابعی که خبر نمی‌دن: " + "، ".join(down))
     lines += [f"• {p['title_fa']}" for p in pub[-15:]]
     if not pub:
         lines.append("⚠️ در ۲۴ ساعت گذشته هیچ پستی منتشر نشده؛ لاگ GitHub Actions را ببینید.")
@@ -513,6 +563,10 @@ def check(cfg):
             ok = False
     items = fetch_all(cfg["feeds"], cfg["editor"]["max_age_hours"])
     print(f"feeds OK, {len(items)} fresh items")
+    print("feeds with a problem:", {k: v for k, v in HEALTH.items() if v} or "none")
+    print("channel page readable:", telegram.in_channel(cfg["channel"]["publish_chat"], ["https://example.com/nothing"]) is False)
+    from . import selftest
+    print("SELFTEST failures:", selftest.run(resolve_all(cfg["models"]["triage"]), _look_models(cfg)))
     return ok
 
 
@@ -522,6 +576,8 @@ def main():
     try:
         if cmd == "run":
             run(cfg)
+        elif cmd == "alert":
+            telegram.notify(" ".join(sys.argv[2:]))
         elif cmd == "check":
             sys.exit(0 if check(cfg) else 1)
         elif cmd == "test-url":
