@@ -258,7 +258,7 @@ def _plan(candidates, order):
     ordered = [candidates[i] for i in order if isinstance(i, int) and 0 <= i < len(candidates)]
     rest = [c for c in candidates if c not in ordered]
     vids = [c for c in ordered if c["type"].startswith("video")]
-    vids += [c for c in rest if c["type"].startswith("video") and c.get("page") == "official"]
+    vids += [c for c in rest if c["type"].startswith("video") and (c.get("page") == "official" or c.get("trusted"))]
     return vids + [c for c in ordered if c["type"] == "image"] + [c for c in rest if c["type"] == "image"]
 
 
