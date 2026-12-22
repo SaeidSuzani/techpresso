@@ -13,7 +13,7 @@ from . import cover, editor, extract, media, telegram
 from .feeds import fetch_all, junk_reason
 from .llm import resolve_all
 from .state import State
-from .util import X_STATUS, host_of, log, normalize_url, url_key, x_status
+from .util import X_STATUS, host_of, log, normalize_url, redact, url_key, x_status
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
 for noisy in ("urllib3", "trafilatura", "charset_normalizer"):
@@ -44,18 +44,21 @@ def clean_embed(url):
     return any(h == d or h.endswith("." + d) for d in ("youtube.com", "youtu.be", "vimeo.com"))
 
 
-def trusted_x_account(handle, followers, *titles):
-    """X media is used only from the company's/product's own account (its name is in the news title)
-    or from a big well-known account. Random personal accounts and leakers often watermark or mislabel."""
-    h = re.sub(r"[^a-z0-9]", "", (handle or "").lower())
-    if not h or watermarked(f"https://x.com/{handle}/status/1"):
+OFFICIAL_X = {"openai", "openaidevs", "chatgptapp", "anthropicai", "claudeai", "google", "googleai", "googledeepmind",
+              "googleaistudio", "geminiapp", "antigravity", "meta", "aiatmeta", "mistralai", "xai", "grok",
+              "perplexity_ai", "cursor_ai", "alibaba_qwen", "kimi_moonshot", "deepseek_ai", "elevenlabsio",
+              "huggingface", "microsoft", "nvidia", "nvidiaai", "github", "apple", "adobe", "spotify", "runwayml",
+              "thinkymachines", "artificialanlys", "arena"}
+
+
+def trusted_x_account(author):
+    """X media is used only from a known official account or one that X verified as an organisation.
+    Personal accounts are never used, however many followers: they often watermark or mislabel."""
+    handle = (author or {}).get("screen_name") or ""
+    if not handle or watermarked(f"https://x.com/{handle}/status/1"):
         return False
-    words = {w for t in titles for w in re.findall(r"[a-z0-9]{3,}", (t or "").lower())}
-    words -= {"the", "and", "for", "with", "new", "launches", "launch", "testing", "ahead", "model", "models",
-              "app", "now", "its", "from", "into", "you", "your", "can", "via", "will", "more", "this"}
-    if any(w in h or (len(h) >= 4 and h in w) for w in words):
-        return True
-    return int(followers or 0) >= 50_000
+    kind = str(((author or {}).get("verification") or {}).get("type") or "").lower()
+    return handle.lower() in OFFICIAL_X or kind in ("organization", "business", "government")
 
 
 def load_config(path="config.toml"):
@@ -115,9 +118,8 @@ def gather_pages(entry):
             log.info("X post not readable (%s): %s", str(e)[:60], xm["url"])
             continue
         who = (tw.get("author") or {}).get("screen_name") or ""
-        if not trusted_x_account(who, (tw.get("author") or {}).get("followers"), item["title"],
-                                 article.get("title", "")):
-            log.info("X post skipped (not an official or well-known account): @%s", who)
+        if not trusted_x_account(tw.get("author")):
+            log.info("X post skipped (not an official account): @%s", who)
             xm["type"] = "image-post"  # drop it as a media candidate, and take none of its photos
             continue
         if not (tw.get("media") or {}).get("videos"):
@@ -146,12 +148,15 @@ def fit_caption(writer_model, post, source_name, signature):
         return cap
     post = editor.shorten(writer_model, post, 650)
     cap = editor.build_caption(post, source_name, signature)
-    # last resort: drop sentences from the highlight, then the summary
-    for field in ("highlight", "summary"):
+    # last resort: drop sentences from the highlight, then the caveat, then the summary
+    for field in ("highlight", "caveat", "summary"):
         while editor.visible_len(cap) > CAPTION_LIMIT and post.get(field):
             sentences = re.split(r"(?<=[.!؟?])\s+", post[field].strip())
             post[field] = " ".join(sentences[:-1])
             cap = editor.build_caption(post, source_name, signature)
+    if editor.visible_len(cap) > CAPTION_LIMIT:
+        post["title"] = post["title"][:200]
+        cap = editor.build_caption(post, source_name, signature)
     return cap
 
 
@@ -197,6 +202,21 @@ def choose_media(cfg, post, item, cands):
 
 
 def process(entry, cfg, st, writer_model, chat):
+    done = {}
+    try:
+        return _process(entry, cfg, st, writer_model, chat, done)
+    except telegram.MaybeSent as e:
+        # better one post to check by hand than the same post twice in the channel
+        item = entry["item"]
+        st.add_published({"title_en": item["title"], "title_fa": done.get("title", item["title"]), "url": item["url"],
+                          "story_key": entry["story_key"], "media": "unconfirmed", "message_id": None, "chat": chat})
+        telegram.notify("⚠️ موقع ارسال این پست ارتباط با تلگرام قطع شد. احتمالاً منتشر شده، ولی مطمئن نیستم. "
+                        "برای اینکه تکراری نشود دوباره نمی‌فرستم؛ لطفاً کانال را نگاه کنید:\n"
+                        f"📌 {done.get('title', item['title'])}\n{item['raw_url']}")
+        return f"published (unconfirmed: {e})"
+
+
+def _process(entry, cfg, st, writer_model, chat, done):
     item = entry["item"]
     log.info("== writing: [%s] %s", item["source"], item["title"])
     article, pages, cands = gather_pages(entry)
@@ -218,6 +238,7 @@ def process(entry, cfg, st, writer_model, chat):
     source_name = editor.source_label(post["source_url"], item["source"])
     caption = fit_caption(writer_model, post, source_name, cfg["channel"]["signature"])
 
+    done["title"] = post["title"]
     m, media_check = choose_media(cfg, post, item, cands)
     charts = []
     if (cfg["media"].get("album", True) and post.get("album") and post.get("status") in ("new", "update")
@@ -243,6 +264,7 @@ def process(entry, cfg, st, writer_model, chat):
                                  os.path.join(media.TMP, "cover.jpg"))
         except Exception as e:  # noqa
             log.warning("cover failed: %s", e)
+    signal.alarm(0)  # from here on we send: never interrupt a post half-way (sending has its own time limits)
     review = cfg["channel"].get("review_chat")
     if (not m or m.get("source_url") == "cover") and cfg["media"].get("no_media", "review") == "review" \
             and review and chat != review:
@@ -262,11 +284,15 @@ def process(entry, cfg, st, writer_model, chat):
                               "story_key": entry["story_key"], "media": f"album ({m['kind']} + {len(charts)} charts)",
                               "message_id": res.get("message_id"), "chat": chat, "media_check": media_check})
             return f"published (album: {m['kind']} + {len(charts)} charts)"
+        except telegram.MaybeSent:
+            raise
         except Exception as e:  # noqa
             log.warning("album send failed (%s); sending the main media only", e)
     try:
         # no clean media: don't let Telegram show the watermarked link preview of the source either
         res = telegram.send_post(chat, caption, m, preview=not watermarked(post["source_url"]))
+    except telegram.MaybeSent:
+        raise
     except Exception as e:
         if not m:
             raise
@@ -280,6 +306,14 @@ def process(entry, cfg, st, writer_model, chat):
                       "story_key": entry["story_key"], "media": m["kind"] if m else "none",
                       "message_id": res.get("message_id"), "chat": chat, "media_check": media_check})
     return f"published ({m['kind'] if m else 'text'})"
+
+
+def is_duplicate(value, n_recent):
+    """True only for a real post number from the list; "none", -1, "N/A"... mean: not a duplicate."""
+    if isinstance(value, bool) or value is None:
+        return False
+    m = re.fullmatch(r"\s*#?(\d+)\.?\s*", str(value))
+    return bool(m) and int(m.group(1)) < n_recent
 
 
 def _words(t):
@@ -345,7 +379,10 @@ def run(cfg):
         try:
             scores = editor.triage(triage_model, cands, recent)
         except Exception as e:
-            telegram.notify(f"⚠️ مرحله دسته‌بندی خطا داد (دوباره امتحان می‌شود): {str(e)[:300]}")
+            log.warning("triage failed, trying again next run: %s", redact(e)[:300])
+            if time.time() - st.d.get("triage_notice", 0) > 6 * 3600:  # at most one notice in 6 hours
+                st.d["triage_notice"] = time.time()
+                telegram.notify(f"⚠️ مرحله دسته‌بندی خطا داد (دوباره امتحان می‌شود): {redact(e)[:300]}")
             scores = None
         if scores is not None:
             groups = {}
@@ -359,7 +396,8 @@ def run(cfg):
             for key, members in groups.items():
                 if key in recent_keys or key in queued_keys:
                     continue
-                if any(s.get("duplicate_of") not in (None, "", "null") for _, s in members):
+                if any(is_duplicate(s.get("duplicate_of"), len(recent)) for _, s in members):
+                    log.info("skip (duplicate of a recent post): %s", members[0][0]["title"])
                     continue
                 similar = looks_like_recent(members[0][0]["title"], recent)
                 if similar:
@@ -411,7 +449,8 @@ def run(cfg):
         except Exception as e:
             # AI overload / rate limits are temporary: they never count, the item simply waits for the next run
             temporary = any(c in str(e) for c in ("HTTP 503", "HTTP 429", "HTTP 500", "overloaded",
-                                                  "high demand", "timed out", "Max retries"))
+                                                  "high demand", "timed out", "Max retries",
+                                                  "took longer than 8 minutes"))
             n = st.d["failures"].get(entry["item"]["key"], 0) if temporary else st.fail(entry["item"]["key"])
             log.error("failed (%d%s): %s\n%s", n, ", temporary - retry next run" if temporary else "", e,
                       traceback.format_exc())
