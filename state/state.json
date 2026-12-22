@@ -297,25 +297,19 @@
    "message_id": 1797,
    "chat": "@Techpressoo",
    "ts": 1797929313.1326094
+  },
+  {
+   "title_en": "Around 9,100 malicious skills trick AI agents into installing malware",
+   "title_fa": "شرکت JFrog حدود 9,100 مهارت مخرب در skills.sh برای فریب ایجنت‌ها را شناسایی کرد",
+   "url": "https://the-decoder.com/around-9100-malicious-skills-trick-ai-agents-into-installing-malware",
+   "story_key": "ai-agents-malware-campaign-skills-sh",
+   "media": "photo",
+   "message_id": 1798,
+   "chat": "@Techpressoo",
+   "ts": 1797930111.9308574
   }
  ],
  "queue": [
-  {
-   "item": {
-    "key": "4fe5b42968931202",
-    "url": "https://the-decoder.com/around-9100-malicious-skills-trick-ai-agents-into-installing-malware",
-    "raw_url": "https://the-decoder.com/around-9100-malicious-skills-trick-ai-agents-into-installing-malware/",
-    "title": "Around 9,100 malicious skills trick AI agents into installing malware",
-    "snippet": "A large-scale malware campaign has infiltrated skills.sh, a directory of skills for AI agents. According to JFrog, attackers have planted around 9,100 malicious skills and used fake install counts to push them onto the trending lists. Install one, and Windows malware goes after your browser passwords, cookies, and crypto wallet data. The platform's security checks failed to stop the attack. The article Around 9,100 malicious skills trick AI agents into installing malware appeared first on The Decoder .",
-    "source": "The Decoder",
-    "kind": "news",
-    "ts": 1797928343
-   },
-   "score": 8,
-   "story_key": "ai-agents-malware-campaign-skills-sh",
-   "alts": [],
-   "queued_at": 1797928964.9919105
-  },
   {
    "item": {
     "key": "e1e046a1167fdb18",
