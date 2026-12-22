@@ -39,6 +39,8 @@ max_video_seconds = 240
 max_video_mb = 48
 # وقتی خبر عکس یا ویدیوی تمیز (بدون واترمارک) ندارد، کاور اختصاصی تک‌پرسو ساخته شود
 cover = true
+# album of charts for big model launches (temporarily off while the watermark filter is improved)
+album = false
 # وقتی خبر عکس یا ویدیوی تمیز ندارد: review = منتشر نشود، با کاور به کانال پیش‌نویس برود و به ادمین خبر بدهد
 # cover = با کاور تک‌پرسو مستقیم منتشر شود
 no_media = "review"
