@@ -120,7 +120,9 @@
   "936530825d2ea610": 1797936120.9753776,
   "0fb05fe4c4ecc4aa": 1797937406.1039345,
   "3c5a7f975da668c5": 1797939720.787233,
-  "dfcd266b5033cdba": 1797940922.8357751
+  "dfcd266b5033cdba": 1797940922.8357751,
+  "568d67e6a0a608d7": 1797946360.3469346,
+  "82b35415dc8f3036": 1797946360.3470454
  },
  "published": [
   {
@@ -344,7 +346,24 @@
    "ts": 1797941081.2809393
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "82b35415dc8f3036",
+    "url": "https://testingcatalog.com/spacexsi-testing-connected-bots-for-grok-bot-ahead-of-grok-4-8",
+    "raw_url": "https://www.testingcatalog.com/spacexsi-testing-connected-bots-for-grok-bot-ahead-of-grok-4-8/",
+    "title": "SpaceXSI testing Connected Bots for Grok Bot ahead of Grok 4.8",
+    "snippet": "Leaks show Grok Bot testing Connected Bots, meeting account links, live computer views and place calling as SpaceXSI prepares Grok 4.8.",
+    "source": "TestingCatalog",
+    "kind": "news",
+    "ts": 1797944778
+   },
+   "score": 7,
+   "story_key": "grok-connected-bots-grok-4-8-leak",
+   "alts": [],
+   "queued_at": 1797946360.3476942
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
