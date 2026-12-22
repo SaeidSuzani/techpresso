@@ -18,7 +18,8 @@ def _gemini_models():
         key = os.environ["GEMINI_API_KEY"]
         names, token = [], ""
         for _ in range(5):
-            r = requests.get(f"{GEMINI}/models", params={"key": key, "pageSize": 200, "pageToken": token}, timeout=30)
+            r = requests.get(f"{GEMINI}/models", params={"pageSize": 200, "pageToken": token},
+                             headers={"x-goog-api-key": key}, timeout=30)
             r.raise_for_status()
             js = r.json()
             names += [m["name"].removeprefix("models/") for m in js.get("models", [])
@@ -158,7 +159,7 @@ def _gemini(model, system, user, temperature, max_tokens, images=None):
                              "responseMimeType": "application/json"},
     }
     r = _post_hard_limit(f"{GEMINI}/models/{model}:generateContent", 150,
-                         params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=(15, 120))
+                         headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=(15, 120))
     if r.status_code != 200:
         raise RuntimeError(f"Gemini HTTP {r.status_code}: {r.text[:300]}")
     js = r.json()
