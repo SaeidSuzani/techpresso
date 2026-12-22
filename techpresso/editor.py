@@ -261,12 +261,12 @@ SHORTEN_SYSTEM = """You shorten a Persian news post. Keep the same JSON fields (
 
 
 PROOF_SYSTEM = """You are the last proofreader of a Persian Telegram channel about AI news. Work in this order.
-STEP 1 "check": go through the POST sentence by sentence (title too). For each one write: "s" = its first 4 words, "source" = the few words of the SOURCE it is based on (copied, English; "none" if there are none), "ok" = false if the sentence says it differently from the source. Compare especially: free or paid, which plan, which number belongs to what, already released or only in testing/planned/waitlist, which country, which date, who did it, better or worse than what.
+STEP 1 "check": go through the POST sentence by sentence (title too). For each one write: "s" = its first 4 words, "en" = a literal word-for-word English translation of exactly what is written, even if it is nonsense (do not silently repair it: «دانلودش رایانه» is "its download is computer"), "source" = the few words of the SOURCE it is based on (copied, English; "none" if there are none), "ok" = false if "en" contains a word that makes no sense there, or says it differently from the source. Compare especially: free or paid, which plan, which number belongs to what, already released or only in testing/planned/waitlist, which country, which date, who did it, better or worse than what.
 STEP 2 "words": for EVERY word listed under UNKNOWN WORDS decide: "right" = the correct word if it is a misspelling, or "" if the word is fine (a name, a technical or borrowed word, a normal spoken form).
-STEP 3 "edits": every real mistake found in step 1, plus words that exist but make no sense in their sentence (a wrong letter often makes another real word: «جلسات صوتی زرده» must be «زنده»), missing or repeated words, broken sentences.
+STEP 3 "edits": one edit for every sentence with ok=false in step 1 (a wrong letter often makes another real word: «جلسات صوتی زرده» must be «زنده»), plus missing or repeated words, broken sentences.
 NOT mistakes: the spoken style (رو، یه، می‌شه، می‌تونه، اون‌ها، «در دسترسه»، «بخشش سرعتشه؛»), style preferences, synonyms, half-spaces, punctuation, English product names, details left out for brevity.
 In an edit copy the wrong words EXACTLY as they stand in the field (as few words as possible, but enough to be found only once) and give the replacement in the same spoken style. For a "fact" the replacement says what the SOURCE says. Use English digits. Never add new information. No mistake: empty list.
-Return JSON only: {"check":[{"s":"...","source":"...","ok":true}],"words":[{"word":"...","right":""}],"edits":[{"field":"title|summary|highlight|caveat","wrong":"...","right":"...","kind":"typo|fact","why":"<short English reason>"}]}"""
+Return JSON only: {"check":[{"s":"...","en":"...","source":"...","ok":true}],"words":[{"word":"...","right":""}],"edits":[{"field":"title|summary|highlight|caveat","wrong":"...","right":"...","kind":"typo|fact","why":"<short English reason>"}]}"""
 
 _FA_SUFFIX = ("ها", "های", "هایی", "هاش", "هاشون", "ان", "ات", "ترین", "تر", "شون", "ش", "شه", "ست", "ه", "ی", "ای", "یی", "ن", "م", "ت")
 
