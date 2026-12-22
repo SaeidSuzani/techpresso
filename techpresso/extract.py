@@ -49,6 +49,41 @@ def _tweet_from_embed(u):
     return u
 
 
+def _srcset_best(srcset):
+    """Largest picture in a srcset ("a.png 400w, b.png 1200w"). Commas inside URLs are kept."""
+    best, best_w = "", -1
+    for part in re.split(r",\s+", srcset or ""):
+        bits = part.strip().split()
+        if not bits:
+            continue
+        w = 0
+        if len(bits) > 1 and re.fullmatch(r"\d+(w|x)", bits[1]):
+            w = int(bits[1][:-1]) * (1000 if bits[1].endswith("x") else 1)
+        if w >= best_w:
+            best, best_w = bits[0], w
+    return best
+
+
+def _full_size(u):
+    """Undo CDN resizing where it is safe (Ghost: /content/images/size/w600/format/webp/... -> original)."""
+    return re.sub(r"/content/images/size/w\d+(?:h\d+)?/(?:format/\w+/)?", "/content/images/", u)
+
+
+def _best_img(base, im):
+    srcs = [im.get("srcset"), im.get("data-srcset")]
+    pic = im.find_parent("picture")
+    if pic:
+        srcs += [s.get("srcset") for s in pic.find_all("source")]
+    best = ""
+    for s in srcs:
+        if s:
+            best = _srcset_best(s) or best
+            if best:
+                break
+    best = best or im.get("data-src") or im.get("data-lazy-src") or im.get("data-original") or im.get("src") or ""
+    return _full_size(_abs(base, best))
+
+
 def fetch_page(url):
     r, proxied = get_with_fallback(url, timeout=25)
     return (url if proxied else r.url), r.text
@@ -134,16 +169,17 @@ def analyze(url, html):
     if og:
         add("image", _abs(url, og), "og-image", meta("og:image:alt", "og:title"))
     for im in main.find_all("img"):
-        s = im.get("src") or im.get("data-src") or ""
-        if not s and im.get("srcset"):
-            s = im["srcset"].split(",")[-1].strip().split(" ")[0]
-        s = _abs(url, s)
-        if not s or s.endswith(".svg") or BAD_IMG.search(s):
+        s = _best_img(url, im)
+        if not s or s.split("?")[0].endswith(".svg") or BAD_IMG.search(s):
             continue
         w = im.get("width") or ""
-        if w.isdigit() and int(w) < 400:
+        if w.isdigit() and int(w) < 400 and not (im.get("srcset") or im.get("data-srcset")):
             continue
-        add("image", s, "img", im.get("alt", ""))
+        cap = ""
+        fig = im.find_parent("figure")
+        if fig and fig.find("figcaption"):
+            cap = fig.find("figcaption").get_text(" ", strip=True)
+        add("image", s, "img", " | ".join(x for x in (im.get("alt", ""), cap) if x))
 
     # official sources linked from the article
     primary, host = [], host_of(url)
@@ -159,7 +195,7 @@ def analyze(url, html):
         "title": meta("og:title") or (soup.title.get_text(strip=True) if soup.title else ""),
         "text": text[:15000],
         "description": description,
-        "media": media[:25],
+        "media": media[:40],
         "primary_links": primary[:8],
     }
 
