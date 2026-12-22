@@ -325,6 +325,9 @@ def odd_words(text):
     for w in dict.fromkeys(re.findall(r"[\u0621-\u063a\u0641-\u06cc\u200c]+", text)):
         w = w.strip("\u200c")
         parts = [p for p in w.split("\u200c") if p]
+        if len(re.sub("[\u064b-\u0652]", "", w)) == 1 and w != "و" and re.search(rf"(?<!\S){w}(?!\S)", text):
+            out.append(w)  # a lonely letter is a broken word: «با پُ شدن سهمیه»
+            continue
         if not parts or known(w) or known("".join(parts)):
             continue
         if len(parts) > 1 and parts[0] in ("می", "نمی"):
