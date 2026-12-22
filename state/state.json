@@ -126,7 +126,10 @@
   "8623c0de10b7b597": 1797946887.7746575,
   "9165cb53e2179cee": 1797949325.590534,
   "14df431030da7813": 1797949325.590619,
-  "05b4320b4b5f3f7d": 1797949325.590654
+  "05b4320b4b5f3f7d": 1797949325.590654,
+  "520c04e3cccbb486": 1797951773.1399248,
+  "be9ae078c43e3d95": 1797951773.1400132,
+  "28d968d7b7b008c0": 1797951773.1400452
  },
  "published": [
   {
@@ -348,26 +351,20 @@
    "message_id": 1802,
    "chat": "@Techpressoo",
    "ts": 1797941081.2809393
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "82b35415dc8f3036",
-    "url": "https://testingcatalog.com/spacexsi-testing-connected-bots-for-grok-bot-ahead-of-grok-4-8",
-    "raw_url": "https://www.testingcatalog.com/spacexsi-testing-connected-bots-for-grok-bot-ahead-of-grok-4-8/",
-    "title": "SpaceXSI testing Connected Bots for Grok Bot ahead of Grok 4.8",
-    "snippet": "Leaks show Grok Bot testing Connected Bots, meeting account links, live computer views and place calling as SpaceXSI prepares Grok 4.8.",
-    "source": "TestingCatalog",
-    "kind": "news",
-    "ts": 1797944778
-   },
-   "score": 7,
+   "title_en": "SpaceXSI testing Connected Bots for Grok Bot ahead of Grok 4.8",
+   "title_fa": "شرکت SpaceXSI در حال آزمایش قابلیت Connected Bots برای دستیار هوش مصنوعی Grok Bot است",
+   "url": "https://testingcatalog.com/spacexsi-testing-connected-bots-for-grok-bot-ahead-of-grok-4-8",
    "story_key": "grok-connected-bots-grok-4-8-leak",
-   "alts": [],
-   "queued_at": 1797946360.3476942
+   "media": "album (photo + 2 charts)",
+   "message_id": 1803,
+   "chat": "@Techpressoo",
+   "media_check": "checked, better option chosen",
+   "ts": 1797951883.8664722
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
