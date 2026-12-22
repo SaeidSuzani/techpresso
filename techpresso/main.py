@@ -248,8 +248,40 @@ def choose_media(cfg, post, item, cands):
     return None, "none fit"
 
 
+def recent_posts(cfg, st):
+    """Everything posted in the last days: the bot's memory plus the channel page (posts by the admins, edited texts)."""
+    hours = cfg["editor"]["dedupe_window_hours"]
+    recent = [dict(p) for p in st.recent_published(hours)]
+    main_chat = cfg["channel"]["publish_chat"]
+    by_id = {p.get("message_id"): p for p in recent if p.get("chat") == main_chat and p.get("message_id")}
+    for c in telegram.channel_posts(main_chat):
+        if c["message_id"] in by_id:
+            by_id[c["message_id"]].update(text=c["text"], title_fa=c["title_fa"])
+        elif time.time() - c["ts"] < hours * 3600:
+            recent.append(dict(c, title_en="", chat=main_chat))
+    return recent
+
+
+def _wait_or_go(entry, cfg, chat, what, error):
+    """The AI is busy at a last check: let the post wait a few runs in the queue. Returns when it has waited enough."""
+    waits = entry.get("proof_waits", 0)
+    if waits < PROOF_WAITS and chat != cfg["channel"].get("review_chat"):
+        entry["proof_waits"] = waits + 1  # kept in the queue: a later post is better than one with mistakes
+        raise RuntimeError(f"{what} had to wait, AI overloaded ({redact(error)[:120]})") from None
+    log.warning("published without %s: %s", what, redact(error)[:120])
+
+
 def process(entry, cfg, st, writer_model, chat):
     done = {}
+    try:
+        return _guarded(entry, cfg, st, writer_model, chat, done)
+    finally:  # remember the text too: the next stories are compared with it
+        last = st.d["published"][-1] if st.d["published"] else {}
+        if done.get("text") and last.get("url") == entry["item"]["url"]:
+            last["text"] = done["text"][:900]
+
+
+def _guarded(entry, cfg, st, writer_model, chat, done):
     try:
         result = _process(entry, cfg, st, writer_model, chat, done)
         if done.get("numbers") and result.startswith("published"):
@@ -286,7 +318,8 @@ def _process(entry, cfg, st, writer_model, chat, done):
         telegram.notify(f"ℹ️ متن این خبر قابل خواندن نبود و منتشر نشد:\n{item['title']}\n{item['raw_url']}")
         return "skipped: article text unavailable"
 
-    recent = st.recent_published(cfg["editor"]["dedupe_window_hours"])
+    testing = chat == cfg["channel"].get("review_chat")  # a hand-given test link is never a repeat
+    recent = st.recent_published(cfg["editor"]["dedupe_window_hours"]) if testing else recent_posts(cfg, st)
     post = editor.write_post(writer_model, item, article, pages, cands, recent)
     strange = editor.foreign_names(post, item, article) if pages and len(article["text"]) >= 400 else []
     if post.get("publish") and strange:
@@ -298,6 +331,18 @@ def _process(entry, cfg, st, writer_model, chat, done):
         return "skipped by writer: " + str(post.get("reason", ""))
     if not post.get("title") or not post.get("summary"):
         raise RuntimeError("writer returned an empty post")
+
+    if chat != cfg["channel"].get("review_chat"):  # the finished text against the earlier posts, not only the headlines
+        try:
+            old = editor.find_repeat(_look_models(cfg), post, recent)
+        except Exception as e:  # noqa
+            _wait_or_go(entry, cfg, chat, "the repeat check", e)
+            old = None
+        if old:
+            link = f"\nhttps://t.me/{chat.lstrip('@')}/{old['message_id']}" if old.get("chat") == chat and old.get("message_id") else ""
+            telegram.notify("♻️ این خبر تکراری بود و منتشر نشد:\n"
+                            f"📌 {post['title']}\n{item['raw_url']}\n\nقبلاً گفته بودیم:\n{old.get('title_fa') or old.get('title_en')}{link}")
+            return f"skipped: repeats an earlier post ({old.get('title_en') or old.get('title_fa')})"
 
     source_text = "\n".join([item["title"], item.get("snippet", ""), article.get("title", ""), article["text"]]
                             + [p.get("title", "") + "\n" + p["text"] for p in pages])
@@ -327,14 +372,11 @@ def _process(entry, cfg, st, writer_model, chat, done):
         log.info("proofread: %d corrections", len(fixed))
         caption = fit_caption(writer_model, post, source_name, cfg["channel"]["signature"])
     except Exception as e:  # noqa
-        waits = entry.get("proof_waits", 0)
-        if waits < PROOF_WAITS and chat != cfg["channel"].get("review_chat"):
-            entry["proof_waits"] = waits + 1  # kept in the queue: a later post is better than one with mistakes
-            raise RuntimeError(f"proofreading had to wait, AI overloaded ({redact(e)[:120]})") from None
-        log.warning("published without proofreading: %s", redact(e)[:120])
+        _wait_or_go(entry, cfg, chat, "proofreading", e)
         done["unread"] = True
 
     done["title"] = post["title"]
+    done["text"] = "\n".join(str(post.get(k) or "") for k in ("title", "summary", "highlight", "caveat"))
     m, media_check = choose_media(cfg, post, item, cands)
     charts = []
     if (cfg["media"].get("album", True) and post.get("album") and post.get("status") in ("new", "update")
@@ -490,7 +532,7 @@ def run(cfg):
     writer_model = resolve_all(cfg["models"]["writer"])
     log.info("models: triage=%s writer=%s", triage_model, writer_model)
 
-    recent = st.recent_published(cfg["editor"]["dedupe_window_hours"])
+    recent = recent_posts(cfg, st)
     recent_keys = {p.get("story_key") for p in recent}
     queued_keys = {q["story_key"] for q in st.d["queue"]}
 
@@ -638,6 +680,8 @@ def check(cfg):
     print(f"feeds OK, {len(items)} fresh items")
     print("feeds with a problem:", {k: v for k, v in HEALTH.items() if v} or "none")
     print("channel page readable:", telegram.in_channel(cfg["channel"]["publish_chat"], ["https://example.com/nothing"]) is False)
+    posts = telegram.channel_posts(cfg["channel"]["publish_chat"])
+    print("channel posts read:", len(posts), "| newest:", max(posts, key=lambda c: c["message_id"])["title_fa"][:80] if posts else "-")
     from . import selftest
     print("SELFTEST failures:", selftest.run(resolve_all(cfg["models"]["triage"]), _look_models(cfg)))
     return ok
