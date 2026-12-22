@@ -148,6 +148,16 @@ def analyze(url, html):
         elif "twitter.com/embed" in s or "x.com/embed" in s:
             add("video", _tweet_from_embed(s), "x", "")
 
+    # YouTube players that are not iframes (Google's own blogs, "lite" players) and the page's video data
+    for el in main.find_all(lambda t: "youtube" in t.name or "youtube" in str(t.get("module-name", "")).lower()):
+        vid = el.get("video-id") or el.get("videoid") or el.get("data-video-id") or ""
+        if re.fullmatch(r"[\w-]{11}", vid):
+            add("video", f"https://www.youtube.com/watch?v={vid}", "youtube",
+                el.get("title") or el.get("thumbnail-alt") or el.get("playlabel") or "")
+    for sc in main.find_all("script", type="application/ld+json"):
+        for vid in re.findall(r"youtube\.com\\?/(?:embed\\?/|watch\?v=)([\w-]{11})", sc.get_text())[:4]:
+            add("video", f"https://www.youtube.com/watch?v={vid}", "youtube", "")
+
     # 4) embedded tweets / links to videos in the article text
     for bq in main.find_all("blockquote"):
         for a in bq.find_all("a", href=True):
