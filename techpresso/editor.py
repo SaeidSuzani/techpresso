@@ -3,7 +3,7 @@ import json
 import re
 
 from .llm import ask_json
-from .util import esc, strip_tags
+from .util import esc, log, strip_tags
 
 # ------------------------------------------------------------------ triage
 TRIAGE_SYSTEM = """You are the chief editor of "Tech Presso", a Persian-language Telegram channel that covers AI and tech news precisely, concisely and practically. Readers: Persian-speaking developers, AI power users and tech enthusiasts.
@@ -125,6 +125,36 @@ match = false when it shows something else: another product, model or story (eve
 an unrelated demo, generic stock footage, random people, an ad, a podcast/interview set, or decoration that has nothing to do with the post.
 If the frames are too dark/blank to judge, or it is the official announcement image of this news, answer true.
 Return JSON only."""
+
+
+PICK_MEDIA_SYSTEM = """You choose the picture or video for a news post on a Telegram channel.
+You get the post's headline and summary, and up to 3 candidates labelled A, B, C. The images that follow
+belong to the candidates in the order the text lists them (a video has 2 frames, a picture has 1).
+Pick the ONE candidate that best illustrates THIS specific story - not just the same company or product in general:
+  best:   a demo/visual of exactly what the post is about (the feature, the guide's subject, the result, the chart of this news)
+  good:   the official announcement graphic / key visual of this news
+  weaker: a general visual of the same product or company
+When two are about equally good, prefer the one from the company's own page or account over a news site's copy.
+Answer "none" only if EVERY candidate shows something else (another product or story, stock footage, random people, an ad).
+Return {"best": "A"|"B"|"C"|"none", "reason": "<short English reason>"} - JSON only."""
+
+
+def pick_best_media(model, post, item_title, options):
+    """options: [(frames, description)]. Returns the index of the best one, or None if none fits."""
+    letters = "ABC"
+    lines, images = [], []
+    for i, (frames, desc) in enumerate(options[:3]):
+        lines.append(f"Candidate {letters[i]}: {desc} - {len(frames)} image(s)")
+        images += frames
+    user = (f"POST HEADLINE: {post.get('title', '')}\nPOST SUMMARY: {post.get('summary', '')}\n"
+            f"ORIGINAL TITLE: {item_title}\n\nCANDIDATES (their images follow in this order):\n" + "\n".join(lines))
+    out = ask_json(model, PICK_MEDIA_SYSTEM, user, temperature=0.0, max_tokens=300, images=images,
+                   rounds=1)  # a quick look only: never wait long for it
+    best = str(out.get("best", "A")).strip().upper()[:4]
+    log.info("media pick: %s (%s)", best, str(out.get("reason", ""))[:120])
+    if best == "NONE":
+        return None
+    return letters.index(best) if best in letters[:len(options)] else 0
 
 
 def media_matches(model, post, item_title, frames, context):
