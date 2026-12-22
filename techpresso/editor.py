@@ -46,6 +46,7 @@ WRITER_SYSTEM = """You are the senior writer of "Tech Presso | تک‌پرِسو
 ACCURACY (most important)
 - Use ONLY facts stated in the SOURCE TEXT. Never invent numbers, dates, prices, names, capabilities or quotes. If a detail is unclear, leave it out.
 - Keep every number exactly as in the source.
+- Write about THE STORY named at the top, and nothing else. Linked official pages are only extra detail: if such a page is about a different product, study or announcement, ignore it completely.
 - Do not exaggerate. No hype words (انقلابی، شگفت‌انگیز، باورنکردنی) unless the source itself is quoting someone.
 
 POST STRUCTURE (fields of the JSON)
@@ -197,11 +198,12 @@ def _media_list(media):
 
 def write_post(model, item, article, primary_pages, media, recent, budget=820):
     rec = "\n".join(f"- {p.get('title_en','')} | {p.get('title_fa','')}" for p in recent) or "(none)"
-    blocks = [f"ARTICLE ({item['source']}): {article.get('url', item['url'])}\nTITLE: {item['title']}\n\n{article['text'][:9000]}"]
+    title = item["title"] or article.get("title", "")
+    blocks = [f"MAIN ARTICLE ({item['source']}): {article.get('url', item['url'])}\nTITLE: {title}\n\n{article['text'][:9000]}"]
     for pp in primary_pages:
-        blocks.append(f"OFFICIAL SOURCE PAGE: {pp['url']}\nTITLE: {pp.get('title','')}\n\n{pp['text'][:6000]}")
+        blocks.append(f"LINKED OFFICIAL PAGE (use only if it is about THE STORY): {pp['url']}\nTITLE: {pp.get('title','')}\n\n{pp['text'][:6000]}")
     urls = [article.get("url", item["url"])] + [p["url"] for p in primary_pages]
-    user = ("RECENTLY PUBLISHED POSTS:\n" + rec +
+    user = (f"THE STORY: {title}\n\nRECENTLY PUBLISHED POSTS:\n" + rec +
             "\n\n=== SOURCE TEXT ===\n" + "\n\n---\n\n".join(blocks) +
             "\n\n=== MEDIA ===\n" + _media_list(media) +
             "\n\n=== CANDIDATE SOURCE URLS ===\n" + "\n".join(urls))
@@ -210,6 +212,15 @@ def write_post(model, item, article, primary_pages, media, recent, budget=820):
     if post.get("source_url") not in urls:
         post["source_url"] = urls[0]
     return post
+
+
+def foreign_names(post, item, article):
+    """Product/company names in the headline that the main article's own title and opening never mention:
+    a sign that the writer drifted to another story (a page that the article only links to)."""
+    lead = " ".join([item["title"], article.get("title", ""), article.get("description", ""), article["text"][:2500]])
+    lead = re.sub(r"[^a-z0-9]", "", lead.lower())
+    names = re.findall(r"[A-Za-z][A-Za-z0-9]{3,}", post.get("title") or "")
+    return [n for n in names if n.lower() not in lead]
 
 
 _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
