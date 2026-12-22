@@ -13,7 +13,7 @@ from . import cover, editor, extract, media, telegram
 from .feeds import HEALTH, fetch_all, junk_reason
 from .llm import resolve_all
 from .state import State
-from .util import X_STATUS, host_of, log, normalize_url, redact, url_key, x_status
+from .util import X_STATUS, host_of, log, normalize_url, redact, session, url_key, x_status
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
 for noisy in ("urllib3", "trafilatura", "charset_normalizer"):
@@ -59,6 +59,31 @@ def trusted_x_account(author):
         return False
     kind = str(((author or {}).get("verification") or {}).get("type") or "").lower()
     return handle.lower() in OFFICIAL_X or kind in ("organization", "business", "government")
+
+
+def youtube_info(url):
+    """Title and channel of a YouTube video (YouTube's public info address, no download)."""
+    r = session.get("https://www.youtube.com/oembed", params={"url": url, "format": "json"}, timeout=15)
+    r.raise_for_status()
+    return r.json()
+
+
+def is_youtube(url):
+    h = host_of(url)
+    return any(h == d or h.endswith("." + d) for d in ("youtube.com", "youtu.be"))
+
+
+def official_channel(info):
+    names = [info.get("author_name") or "", (info.get("author_url") or "").rsplit("@", 1)[-1]]
+    return any(re.sub(r"[^a-z0-9_]", "", n.lower()) in OFFICIAL_X for n in names if n)
+
+
+def official_youtube(post, cands):
+    """The company's own YouTube video about this story (the writer must have chosen it), or None."""
+    for i in post.get("media_order") or []:
+        if isinstance(i, int) and 0 <= i < len(cands) and cands[i].get("yt_official"):
+            return cands[i]
+    return None
 
 
 def load_config(path="config.toml"):
@@ -138,6 +163,17 @@ def gather_pages(entry):
             all_media.append({"type": "image", "url": u, "origin": "x-photo", "page": xm["page"],
                               "referer": "", "context": f"photo in @{who} post: {(tw.get('text') or '')[:110]}"})
     all_media = [m for m in all_media if m["type"] != "image-post"]
+    # YouTube blocks downloads from GitHub, but its title/channel is readable: the writer can then judge the video
+    for ym in [m for m in all_media if m["type"].startswith("video") and is_youtube(m["url"])][:4]:
+        own_page = ym["page"] == "official" or item["kind"] == "lab"
+        try:
+            info = youtube_info(ym["url"])
+            ym["yt_official"] = own_page or official_channel(info)
+            ym["context"] = (f"{'official ' if ym['yt_official'] else ''}YouTube video by {info.get('author_name')}: "
+                             f"{(info.get('title') or '')[:110]}")
+        except Exception as e:  # noqa
+            log.info("YouTube info not readable (%s): %s", redact(e)[:80], ym["url"])
+            ym["yt_official"] = own_page
     # official media first so the model sees them early
     all_media.sort(key=lambda m: (m["page"] != "official", not m["type"].startswith("video")))
     return article, pages, all_media[:40]
@@ -306,6 +342,17 @@ def _process(entry, cfg, st, writer_model, chat, done):
         return "skipped: this story is already in the channel"
     signal.alarm(0)  # from here on we send: never interrupt a post half-way (sending has its own time limits)
     review = cfg["channel"].get("review_chat")
+    yt = official_youtube(post, cands)
+    if yt and review and not charts and not (m and m["kind"] == "video"):
+        # the company's video exists only on YouTube: the admins download it and publish this post themselves
+        res = telegram.send_post(review, caption, m, preview=False)
+        st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
+                          "story_key": entry["story_key"], "media": "review (YouTube)",
+                          "message_id": res.get("message_id"), "chat": review})
+        telegram.notify("🎬 ویدیوی رسمی این خبر فقط تو یوتیوبه، برای همین تو کانال اصلی منتشر نشد. "
+                        "ویدیو رو دانلود کنید و با متن پست بالا منتشرش کنید.\n\n"
+                        f"📌 {post['title']}\n▶️ {yt['url']}")
+        return "sent to the draft channel for review (official video only on YouTube)"
     if (not m or m.get("source_url") == "cover") and cfg["media"].get("no_media", "review") == "review" \
             and review and chat != review:
         # no clean photo/video: don't publish; send it to the draft channel and tell the admin
