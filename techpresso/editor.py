@@ -70,6 +70,15 @@ REFERENCE POST (copy this voice and shape):
   summary: گوگل جانشین Gemini 4 Hydrogen رو به‌صورت جهانی در اپ Gemini، AI Studio و API عرضه کرده و مدل پیش‌فرض ایجنت جدید Gemini گذاشته. این مدل با پنجره 1M برای کارهای پرحجم و کدنویسی ساخته شده.
   highlight: جالب‌ترین بخشش سرعت و بهره‌وریشه؛ در Artificial Analysis v5.1 با امتیاز 55 هم‌سطح Claude Opus 5.5 شده، اما با حدود یک‌سوم هزینه. نسبت به Hydrogen بیش از 40% توکن خروجی کمتری تولید می‌کنه و کدنویسی رو تا 2 برابر سریع‌تر انجام می‌ده.
   caveat: قیمتش 1.50 دلار ورودی و 7.50 دلار خروجی به ازای هر میلیون توکنه و کاربران رایگان فقط با انتخاب خودکار مدل بهش دسترسی دارن.
+SAY THE CONTENT, NOT THE TABLE OF CONTENTS (very important)
+- Never describe WHAT a guide, report, study, update or announcement "contains", "covers" or "includes" (e.g. «شامل توصیه‌هایی برای مدیریت کارها و تنظیمات API می‌شه» is FORBIDDEN). Write the actual advice, finding or change itself, with its concrete details.
+- For guides, tips, how-tos, best practices, reports and studies: the summary says what it is in ONE short clause and then gives the most useful concrete point; the highlight gives the next most useful concrete points (the exact setting, number, file name, command, price, condition); the caveat gives a concrete limit or condition.
+- Self-check before answering: for every sentence ask "could a reader DO or LEARN something specific from this sentence?" If not, replace it with the specific detail from the source.
+  BAD:  «شرکت Anthropic راهنمای جدیدی برای پرامپت‌نویسی Claude Opus 5.6 منتشر کرده که شامل توصیه‌هایی برای مدیریت کارها، کاهش تست‌های تکراری و تنظیمات API می‌شه.»
+  GOOD: «شرکت Anthropic همزمان با Claude Opus 5.6 یه راهنمای پرامپت‌نویسی منتشر کرده. توصیه اصلیش اینه که کارهای بزرگ‌تر رو یک‌جا به مدل بدین و معیار موفقیت رو مشخص کنین؛ مدل خودش راه رسیدن به هدف رو پیدا می‌کنه.»
+  GOOD highlight: «جالب‌ترین بخشش جلوگیری از تست‌های تکراریه؛ این مدل بیشتر از قبل کارش رو چک می‌کنه، برای همین Anthropic پیشنهاد می‌کنه تو فایل CLAUDE.md قانون بذارین که فقط یه‌بار تغییرات و یه‌بار در انتها کل مجموعه رو تست کنه.»
+- Every number you write must be in the source. If you cannot find a concrete detail for a sentence, drop the sentence instead of writing a vague one.
+
 RULES THAT STILL APPLY
 - RIGHT-TO-LEFT: the title and EVERY paragraph must START with a Persian word, never with a Latin name, number or symbol.
 - Short, clear sentences. Use the Persian half-space (‌) where standard (می‌شه، مدل‌ها، جالب‌ترین).
