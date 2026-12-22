@@ -24,7 +24,8 @@ LOW_VALUE_PRIMARY = ("github.com", "arxiv.org", "huggingface.co")
 # Sites that stamp their own logo on screenshots/videos: we use their TEXT, never their own media.
 # Official videos they embed (a company's X post or YouTube video) are kept - those carry no watermark.
 WATERMARK_SITES = ("testingcatalog.com",)
-WATERMARK_X_ACCOUNTS = ("testingcatalog",)
+WATERMARK_X_ACCOUNTS = ("testingcatalog", "nima_owji", "btibor91", "legit_api", "aibattle_", "m1astra",
+                        "alexalbert__leaks", "testingcatalogai")
 
 
 def watermarked(url):
@@ -161,7 +162,10 @@ def choose_media(cfg, post, item, cands):
             options = [(media.preview_frames(m, n=2), _describe(m, c)) for m, c in ready]
             best = editor.pick_best_media(resolve_all(cfg["models"]["triage"]), post, item["title"], options)
         except Exception as e:  # noqa
-            m, c = ready[0]  # the AI could not look (busy/quota): keep the old behaviour
+            # the AI could not look (busy/quota): keep the old behaviour, but never an unchecked photo
+            # from somebody's X post (it may carry their watermark) when there is anything else
+            safe = [(mm, cc) for mm, cc in ready if cc.get("origin") != "x-photo"]
+            m, c = (safe or ready)[0]
             log.info("media check unavailable (%s) - using first choice", str(e)[:80])
             log.info("media chosen: %s %s", m["kind"], c["url"][:120])
             return m, "unchecked"
@@ -197,11 +201,20 @@ def process(entry, cfg, st, writer_model, chat):
 
     m, media_check = choose_media(cfg, post, item, cands)
     charts = []
-    if cfg["media"].get("album", True) and post.get("album"):
+    if cfg["media"].get("album", True) and post.get("album") and post.get("status") in ("new", "update"):
         try:  # important model news: the charts/tables go out with the post
             charts = media.get_album(cands, post["album"], m, cfg["media"].get("album_max", 5))
         except Exception as e:  # noqa
             log.warning("album pictures failed: %s", e)
+        if charts:
+            try:  # look at them: only real data charts/tables about this news, nobody else's watermark
+                keep = editor.filter_album(resolve_all(cfg["models"]["triage"]), post, item["title"],
+                                           [media.preview_frames(c, n=1)[0] for c in charts])
+                charts = [c for i, c in enumerate(charts) if i in keep]
+            except Exception as e:  # noqa
+                log.info("album check unavailable (%s) - no album this time", str(e)[:80])
+                charts = []
+            log.info("album after check: %d pictures", len(charts))
     if not m and charts:
         m = charts.pop(0)
     if not m and cfg["media"].get("cover"):
