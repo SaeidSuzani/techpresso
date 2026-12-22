@@ -307,25 +307,19 @@
    "message_id": 1798,
    "chat": "@Techpressoo",
    "ts": 1797930111.9308574
+  },
+  {
+   "title_en": "Moonshot AI launches Kimi K3.2 Flash with 1M context",
+   "title_fa": "شرکت Moonshot AI مدل سریع Kimi K3.2 Flash را با پنجره 1M منتشر کرد",
+   "url": "https://testingcatalog.com/moonshot-ai-launches-kimi-k3-2-flash-with-1m-context",
+   "story_key": "moonshot-ai-kimi-k3-2-flash",
+   "media": "video",
+   "message_id": 1799,
+   "chat": "@Techpressoo",
+   "ts": 1797931305.5015104
   }
  ],
  "queue": [
-  {
-   "item": {
-    "key": "e1e046a1167fdb18",
-    "url": "https://testingcatalog.com/moonshot-ai-launches-kimi-k3-2-flash-with-1m-context",
-    "raw_url": "https://www.testingcatalog.com/moonshot-ai-launches-kimi-k3-2-flash-with-1m-context/",
-    "title": "Moonshot AI launches Kimi K3.2 Flash with 1M context",
-    "snippet": "Moonshot AI launches Kimi K3.2 Flash with a 1M context window, image and video inputs, $0.30/$1.20 API pricing, and open weights coming soon.",
-    "source": "TestingCatalog",
-    "kind": "news",
-    "ts": 1797928066
-   },
-   "score": 8,
-   "story_key": "moonshot-ai-kimi-k3-2-flash",
-   "alts": [],
-   "queued_at": 1797928964.9920053
-  },
   {
    "item": {
     "key": "9347fa48f65b5df5",
