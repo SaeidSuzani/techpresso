@@ -317,26 +317,19 @@
    "message_id": 1799,
    "chat": "@Techpressoo",
    "ts": 1797931305.5015104
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "9347fa48f65b5df5",
-    "url": "https://the-decoder.com/your-meta-muse-ai-agent-can-now-talk-directly-to-your-friends-agents-to-sort-out-plans",
-    "raw_url": "https://the-decoder.com/your-meta-muse-ai-agent-can-now-talk-directly-to-your-friends-agents-to-sort-out-plans/",
-    "title": "Your Meta Muse AI agent can now talk directly to your friends' agents to sort out plans",
-    "snippet": "Meta's new Muse Network connects its Muse AI agent with other users' agents for tasks like coordinating schedules and planning trips. A second model checks every outgoing message for information the agent doesn't have permission to share. But the feature also significantly expands the attack surface for an agent that's had several security flaws in recent months. The article Your Meta Muse AI agent can now talk directly to your friends' agents to sort out plans appeared first on The Decoder .",
-    "source": "The Decoder",
-    "kind": "news",
-    "ts": 1797927909
-   },
-   "score": 8,
+   "title_en": "Your Meta Muse AI agent can now talk directly to your friends' agents to sort out plans",
+   "title_fa": "شرکت Meta قابلیت Muse Network و Spaces اشتراکی را برای ایجنت هوش مصنوعی Muse منتشر کرد",
+   "url": "https://the-decoder.com/your-meta-muse-ai-agent-can-now-talk-directly-to-your-friends-agents-to-sort-out-plans",
    "story_key": "meta-muse-network-agent-to-agent",
-   "alts": [],
-   "queued_at": 1797928964.9921057
+   "media": "video",
+   "message_id": 1800,
+   "chat": "@Techpressoo",
+   "ts": 1797932872.5751033
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
