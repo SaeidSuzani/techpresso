@@ -131,7 +131,9 @@
   "be9ae078c43e3d95": 1797951773.1400132,
   "28d968d7b7b008c0": 1797951773.1400452,
   "c46cbcafa878c4ab": 1797955498.0184383,
-  "6c04f1d75921f796": 1797955498.0185263
+  "6c04f1d75921f796": 1797955498.0185263,
+  "a69e19d160c2a3d8": 1797958880.3433638,
+  "89ef39eb0c8b2861": 1797958880.3434994
  },
  "published": [
   {
@@ -364,9 +366,37 @@
    "chat": "@Techpressoo",
    "media_check": "checked, better option chosen",
    "ts": 1797951883.8664722
+  },
+  {
+   "title_en": "Cognition brings its AI coding agent Devin to iPhone and iPad",
+   "title_fa": "شرکت Cognition اپلیکیشن موبایل ایجنت کدنویسی Devin را برای آیفون و آیپد منتشر کرد",
+   "url": "https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad",
+   "story_key": "cognition-devin-iphone-ipad-app",
+   "media": "photo",
+   "message_id": 1807,
+   "chat": "@Techpressoo",
+   "media_check": "checked",
+   "ts": 1797958922.234347
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "89ef39eb0c8b2861",
+    "url": "https://mistral.ai/news/mistral-discovery",
+    "raw_url": "https://mistral.ai/news/mistral-discovery/",
+    "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+    "snippet": "We aspire not to a ‘country of geniuses in a datacenter’, but to bring genius to everyone outside it.",
+    "source": "Mistral AI",
+    "kind": "lab",
+    "ts": 1797897600
+   },
+   "score": 8,
+   "story_key": "mistral-discovery-frontier-ai",
+   "alts": [],
+   "queued_at": 1797958880.344158
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
