@@ -20,6 +20,7 @@ for noisy in ("urllib3", "trafilatura", "charset_normalizer"):
     logging.getLogger(noisy).setLevel(logging.WARNING)
 
 CAPTION_LIMIT = 1024
+PROOF_WAITS = 3  # how many runs (20 minutes each) a post may wait for its proofreading when the AI is busy
 LOW_VALUE_PRIMARY = ("github.com", "arxiv.org", "huggingface.co")
 # Sites that stamp their own logo on screenshots/videos: we use their TEXT, never their own media.
 # Official videos they embed (a company's X post or YouTube video) are kept - those carry no watermark.
@@ -255,6 +256,9 @@ def process(entry, cfg, st, writer_model, chat):
             telegram.notify("🔢 این عددها رو تو متن منبع پیدا نکردم، لطفاً یه نگاه بندازید: "
                             + "، ".join(f"{n:g}" for n in done["numbers"])
                             + f"\n📌 {done.get('title', '')}\n{entry['item']['raw_url']}")
+        if done.get("unread") and result.startswith("published"):
+            telegram.notify("✍️ این پست بدون ویرایش نهایی رفت چون AI شلوغ بود، لطفاً یه نگاه به غلط‌های تایپیش بندازید:\n"
+                            f"📌 {done.get('title', '')}\n{entry['item']['raw_url']}")
         return result
     except telegram.MaybeSent as e:
         # better one post to check by hand than the same post twice in the channel
@@ -314,6 +318,21 @@ def _process(entry, cfg, st, writer_model, chat, done):
         post["source_url"] = normalize_url(post["source_url"])  # drop utm_* tracking
     source_name = editor.source_label(post["source_url"], item["source"])
     caption = fit_caption(writer_model, post, source_name, cfg["channel"]["signature"])
+    try:  # last reading by the AI: typos and sentences that do not match the source
+        post, fixed, refused = editor.proofread(_look_models(cfg), post, source_text)
+        for e in fixed:
+            log.info("proofread %s: «%s» -> «%s» (%s)", e.get("kind"), e["wrong"], e["right"], e.get("why"))
+        for e in refused:
+            log.info("proofread refused: «%s» -> «%s»", e.get("wrong"), e.get("right"))
+        log.info("proofread: %d corrections", len(fixed))
+        caption = fit_caption(writer_model, post, source_name, cfg["channel"]["signature"])
+    except Exception as e:  # noqa
+        waits = entry.get("proof_waits", 0)
+        if waits < PROOF_WAITS and chat != cfg["channel"].get("review_chat"):
+            entry["proof_waits"] = waits + 1  # kept in the queue: a later post is better than one with mistakes
+            raise RuntimeError(f"proofreading had to wait, AI overloaded ({redact(e)[:120]})") from None
+        log.warning("published without proofreading: %s", redact(e)[:120])
+        done["unread"] = True
 
     done["title"] = post["title"]
     m, media_check = choose_media(cfg, post, item, cands)
