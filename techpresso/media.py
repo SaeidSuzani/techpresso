@@ -124,6 +124,30 @@ def _thumb(video):
         return None
 
 
+def preview_frames(m, n=3):
+    """Small JPEGs of what will be posted: 3 frames across a video, or the photo itself."""
+    outs = []
+    base = m["path"].rsplit(".", 1)[0]
+    if m["kind"] == "video":
+        dur = float(m.get("duration") or 0) or 3.0
+        for i, f in enumerate((0.15, 0.5, 0.85)[:n]):
+            out = f"{base}_check{i}.jpg"
+            try:
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{dur * f:.2f}", "-i", m["path"],
+                                "-frames:v", "1", "-vf", "scale='min(512,iw)':-2", "-q:v", "5", out],
+                               check=True, timeout=60)
+                outs.append(out)
+            except Exception:  # noqa
+                pass
+    else:
+        out = f"{base}_check.jpg"
+        im = Image.open(m["path"]).convert("RGB")
+        im.thumbnail((768, 768))
+        im.save(out, "JPEG", quality=80)
+        outs.append(out)
+    return outs
+
+
 def get_video(cand, max_seconds, max_mb):
     url = cand["url"]
     if X_STATUS.match(url):  # a post on X: take its video file directly (more reliable than yt-dlp)
@@ -229,7 +253,7 @@ def get_album(candidates, indices, main=None, max_items=5):
     return out
 
 
-def pick_one(candidates, order, max_seconds, max_mb):
+def pick_one(candidates, order, max_seconds, max_mb, accept=None):
     """Try the editor's preferred order first, then the remaining images."""
     ordered = [candidates[i] for i in order if 0 <= i < len(candidates)]
     rest = [c for c in candidates if c not in ordered]
@@ -249,6 +273,9 @@ def pick_one(candidates, order, max_seconds, max_mb):
                 m = get_video(c, max_seconds, max_mb)
             else:
                 m = get_image(c)
+            if accept is not None and not accept(m, c):
+                log.info("media rejected (does not show this news): %s", c["url"][:120])
+                continue
             log.info("media chosen: %s %s", m["kind"], c["url"][:120])
             return m
         except Exception as e:  # noqa
