@@ -76,11 +76,12 @@ def run(triage_models, look_models):
 
     try:
         cands = [{"title": t, "snippet": s, "source": "test", "kind": "news"} for t, s, _ in NEWS]
-        from .main import is_duplicate
+        from .main import confirmed_repeat, is_duplicate
         res = editor.triage(triage_models, cands, RECENT)
         for i, (t, _, want) in enumerate(NEWS):
             r = res.get(i) or {}
             score, dup = int(r.get("score") or 0), is_duplicate(r.get("duplicate_of"), len(RECENT))
+            dup = dup and confirmed_repeat(look_models, cands[i], RECENT)  # exactly what a real run does
             good = {"reject": score < 7, "accept": score >= 7 and not dup, "duplicate": dup, "new": not dup}[want]
             show(f"news: {want}", bool(r) and good, f"score {score}, duplicate {dup}: {t[:60]}")
     except Exception as e:  # noqa
