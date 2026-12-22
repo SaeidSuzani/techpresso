@@ -35,17 +35,30 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - name: Keep the verified ffmpeg file in GitHub's own cache (its site sometimes sends a web page instead)
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ffcache/ff.tar.xz
+          key: ffmpeg-abda8d77ce83
+
       - name: Install ffmpeg
         timeout-minutes: 8
         run: |
           command -v ffmpeg && exit 0
           # fast path: a ready-made ffmpeg build (the Ubuntu package server is often very slow)
-          if curl -fsSL --max-time 120 -o /tmp/ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz \
-             && echo "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67  /tmp/ff.tar.xz" | sha256sum -c - && mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1 \
+          F=/tmp/ffcache/ff.tar.xz; mkdir -p /tmp/ffcache
+          good() { echo "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67  $F" | sha256sum -c - ; }
+          if [ -f $F ]; then echo "ffmpeg from cache"; else
+            for i in 1 2 3; do
+              curl -fsSL --max-time 60 -o $F https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz && good && break
+              rm -f $F; sleep 5
+            done
+          fi
+          if good && mkdir -p /tmp/ff && tar -xJf $F -C /tmp/ff --strip-components=1 \
              && sudo cp /tmp/ff/ffmpeg /tmp/ff/ffprobe /usr/local/bin/ && ffmpeg -version | head -1 && ffprobe -version | head -1; then
             exit 0
           fi
-          echo "ready-made build not available, using the package server"
+          rm -f $F; echo "ready-made build not available, using the package server"
           # slow path: the package server, a few tries instead of hanging
           for i in 1 2 3; do
             timeout 150 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg > /dev/null && exit 0
