@@ -92,7 +92,7 @@ def gather_pages(entry):
             all_media.append(m)
     # official media first so the model sees them early
     all_media.sort(key=lambda m: (m["page"] != "official", not m["type"].startswith("video")))
-    return article, pages, all_media[:30]
+    return article, pages, all_media[:40]
 
 
 def fit_caption(writer_model, post, source_name, signature):
@@ -134,6 +134,14 @@ def process(entry, cfg, st, writer_model, chat):
 
     m = media.pick_one(cands, post.get("media_order") or [], cfg["media"]["max_video_seconds"],
                        cfg["media"]["max_video_mb"])
+    charts = []
+    if cfg["media"].get("album", True) and post.get("album"):
+        try:  # important model news: the charts/tables go out with the post
+            charts = media.get_album(cands, post["album"], m, cfg["media"].get("album_max", 5))
+        except Exception as e:  # noqa
+            log.warning("album pictures failed: %s", e)
+    if not m and charts:
+        m = charts.pop(0)
     if not m and cfg["media"].get("cover"):
         try:  # no clean photo/video -> Tech Presso branded cover
             m = cover.make_cover(post.get("cover_title") or item["source"], post.get("status") or "new",
@@ -152,6 +160,15 @@ def process(entry, cfg, st, writer_model, chat):
                           "story_key": entry["story_key"], "media": "review",
                           "message_id": res.get("message_id"), "chat": review})
         return "sent to the draft channel for review (no clean media)"
+    if m and charts:
+        try:
+            res = telegram.send_album(chat, caption, [m] + charts)
+            st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
+                              "story_key": entry["story_key"], "media": f"album ({m['kind']} + {len(charts)} charts)",
+                              "message_id": res.get("message_id"), "chat": chat})
+            return f"published (album: {m['kind']} + {len(charts)} charts)"
+        except Exception as e:  # noqa
+            log.warning("album send failed (%s); sending the main media only", e)
     try:
         # no clean media: don't let Telegram show the watermarked link preview of the source either
         res = telegram.send_post(chat, caption, m, preview=not watermarked(post["source_url"]))
