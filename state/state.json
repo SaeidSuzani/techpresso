@@ -378,42 +378,19 @@
    "chat": "@Techpressoo",
    "media_check": "checked",
    "ts": 1797958922.234347
-  }
- ],
- "queue": [
-  {
-   "item": {
-    "key": "89ef39eb0c8b2861",
-    "url": "https://mistral.ai/news/mistral-discovery",
-    "raw_url": "https://mistral.ai/news/mistral-discovery/",
-    "title": "Mistral Discovery: Frontier AI in the hands of scientists",
-    "snippet": "We aspire not to a ‘country of geniuses in a datacenter’, but to bring genius to everyone outside it.",
-    "source": "Mistral AI",
-    "kind": "lab",
-    "ts": 1797897600
-   },
-   "score": 8,
-   "story_key": "mistral-discovery-frontier-ai",
-   "alts": [],
-   "queued_at": 1797958880.344158
   },
   {
-   "item": {
-    "key": "a09cd57067c4fb2b",
-    "url": "https://elevenlabs.io/blog/code-switching-for-mixed-language-speech",
-    "raw_url": "https://elevenlabs.io/blog/code-switching-for-mixed-language-speech",
-    "title": "What is code-switching? Transcribing mixed-language speech",
-    "snippet": "Learn what code-switching is, its main types, and why it trips up speech recognition. See how Scribe transcribes mixed-language audio in batch and live.",
-    "source": "ElevenLabs",
-    "kind": "lab",
-    "ts": 1797940800
-   },
-   "score": 7,
-   "story_key": "elevenlabs-code-switching-scribe",
-   "alts": [],
-   "queued_at": 1797960420.5306516
+   "title_en": "Mistral Discovery: Frontier AI in the hands of scientists",
+   "title_fa": "شرکت Mistral تیم پژوهشی Mistral Discovery را برای توسعه هوش مصنوعی در علم منتشر کرد",
+   "url": "https://mistral.ai/news/mistral-discovery",
+   "story_key": "mistral-discovery-frontier-ai",
+   "media": "review (YouTube)",
+   "message_id": 60,
+   "chat": "@Techpressomg",
+   "ts": 1797962735.1300452
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
