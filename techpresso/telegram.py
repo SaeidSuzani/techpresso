@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+from datetime import datetime
 import time
 
 import requests
@@ -84,6 +85,36 @@ def send_album(chat, caption_html, items):
         group.append(e)
     res = _api("sendMediaGroup", {"chat_id": chat, "media": json.dumps(group, ensure_ascii=False)}, files, once=True)
     return res[0] if isinstance(res, list) and res else res
+
+
+def channel_posts(chat):
+    """The newest posts as they really stand in the public channel (also the ones the admins wrote or edited).
+    [{"message_id", "ts", "title_fa", "text"}, ...]; empty when the page cannot be read."""
+    out = []
+    try:
+        page = f"https://t.me/s/{chat.lstrip('@')}"
+        url = page
+        for _ in range(2):  # about 40 posts
+            r = session.get(url, timeout=20)
+            if r.status_code != 200:
+                break
+            got = []
+            for b in re.split(r'(?=data-post="[^"/]+/\d+")', r.text)[1:]:
+                mid = int(re.match(r'data-post="[^"/]+/(\d+)"', b).group(1))
+                t = re.search(r'tgme_widget_message_text[^>]*>(.*?)</div>', b, re.S)
+                d = re.search(r'<time[^>]*datetime="([^"]+)"', b)
+                if not t or not d:
+                    continue
+                text = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<br\s*/?>", "\n", t.group(1)))).replace("\u200f", "").strip()
+                got.append({"message_id": mid, "ts": datetime.fromisoformat(d.group(1)).timestamp(), "text": text,
+                            "title_fa": text.split("\n")[0].replace("📌", "").strip()})
+            out += got
+            if not got:
+                break
+            url = f"{page}?before={min(g['message_id'] for g in got)}"
+    except Exception as e:  # noqa
+        log.info("channel posts not readable: %s", redact(e)[:100])
+    return out
 
 
 def in_channel(chat, urls):
