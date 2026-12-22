@@ -87,15 +87,22 @@ def get_via_proxy(url, timeout=40):
 X_STATUS = re.compile(r"https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/([^/?#]+)/status/(\d+)", re.I)
 
 
+_X_CACHE = {}
+
+
 def x_status(url):
     """Read a post on X through the public FxTwitter API: text, author, videos (direct mp4) and photos."""
     m = X_STATUS.match(url or "")
     if not m:
         return None
+    if m.group(2) in _X_CACHE:
+        return _X_CACHE[m.group(2)]
     r = session.get(f"https://api.fxtwitter.com/{m.group(1)}/status/{m.group(2)}", timeout=20)
     if r.status_code != 200:
         raise RuntimeError(f"fxtwitter HTTP {r.status_code}")
-    return (r.json() or {}).get("tweet")
+    tw = (r.json() or {}).get("tweet")
+    _X_CACHE[m.group(2)] = tw
+    return tw
 
 
 def get_with_fallback(url, timeout=15):
