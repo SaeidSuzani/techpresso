@@ -262,6 +262,15 @@ def recent_posts(cfg, st):
     return recent
 
 
+def _todo(why, how, link=""):
+    """The note under a post that waits for the admins: what it is, why, and what to do."""
+    return ("✋ این خبر هنوز تو کانال اصلی نرفته و منتظر تصمیم شماست.\n\n"
+            f"چرا؟ {why}\n"
+            f"اگه می‌خواید منتشر بشه: {how}\n"
+            "اگه نمی‌خواید: هر دو پیام رو پاک کنید. ربات دوباره نمی‌فرستدش."
+            + (f"\n\n{link}" if link else ""))
+
+
 def _wait_or_go(entry, cfg, chat, what, error):
     """The AI is busy at a last check: let the post wait a few runs in the queue. Returns when it has waited enough."""
     waits = entry.get("proof_waits", 0)
@@ -327,7 +336,7 @@ def _process(entry, cfg, st, writer_model, chat, done):
         pages, cands = [], [c for c in cands if c.get("page") == "article"]
         post = editor.write_post(writer_model, item, article, pages, cands, recent)
     if not post.get("publish"):
-        telegram.notify(f"ℹ️ نویسنده این خبر را منتشر نکرد ({post.get('reason', '')}):\n{item['title']}\n{item['raw_url']}")
+        telegram.notify(f"ℹ️ این خبر ارزش انتشار نداشت و رد شد. کاری لازم نیست.\n{item['title']}\n{item['raw_url']}")
         return "skipped by writer: " + str(post.get("reason", ""))
     if not post.get("title") or not post.get("summary"):
         raise RuntimeError("writer returned an empty post")
@@ -417,17 +426,17 @@ def _process(entry, cfg, st, writer_model, chat, done):
         st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
                           "story_key": entry["story_key"], "media": "review (YouTube)",
                           "message_id": res.get("message_id"), "chat": review})
-        telegram.notify("🎬 ویدیوی رسمی این خبر فقط تو یوتیوبه، برای همین تو کانال اصلی منتشر نشد. "
-                        "ویدیو رو دانلود کنید و با متن پست بالا منتشرش کنید.\n\n"
-                        f"📌 {post['title']}\n▶️ {yt['url']}")
+        telegram.notify(_todo("ویدیوی رسمیش فقط تو یوتیوبه و ربات نمی‌تونه دانلودش کنه.",
+                              "ویدیو رو دانلود کنید و با متن همین پست تو کانال اصلی بذارید.",
+                              f"▶️ ویدیو: {yt['url']}"), res.get("message_id"))
         return "sent to the draft channel for review (official video only on YouTube)"
     if (not m or m.get("source_url") == "cover") and cfg["media"].get("no_media", "review") == "review" \
             and review and chat != review:
         # no clean photo/video: don't publish; send it to the draft channel and tell the admin
         res = telegram.send_post(review, caption, m, preview=False)
-        telegram.notify("🖼 این خبر عکس یا ویدیوی تمیز نداشت، برای همین منتشر نشد و رفت کانال پیش‌نویس "
-                        f"({review}). اگه رسانه‌ی مناسب پیدا کردی، خودت منتشرش کن.\n\n"
-                        f"📌 {post['title']}\nمنبع: {post['source_url']}")
+        telegram.notify(_todo("عکس یا ویدیوی مرتبط و بدون واترمارک براش پیدا نشد.",
+                              "یه عکس یا ویدیوی مناسب بذارید روش و با همین متن تو کانال اصلی منتشرش کنید.",
+                              f"منبع: {post['source_url']}"), res.get("message_id"))
         st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
                           "story_key": entry["story_key"], "media": "review",
                           "message_id": res.get("message_id"), "chat": review})
@@ -670,6 +679,8 @@ def test_url(cfg, url):
     entry = {"item": item, "story_key": "manual-" + item["key"], "alts": [], "score": 10}
     st.d["published"] = []  # a manual test should not be blocked as a duplicate
     print(process(entry, cfg, st, writer_model, cfg["channel"]["review_chat"]))
+    if st.d["published"]:
+        telegram.notify("🧪 این پست فقط یه تسته. کاری لازم نیست و می‌تونید پاکش کنید.", st.d["published"][-1].get("message_id"))
 
 
 def check(cfg):
