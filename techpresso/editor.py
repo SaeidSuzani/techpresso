@@ -96,6 +96,7 @@ You get a numbered list of media found on the article page and on the official s
 - Then images that carry information: product screenshots, benchmark charts, official key visual of the announcement.
 - EXCLUDE anything unrelated: videos about other stories, "related videos", ads, podcasts, author photos, generic stock images, long keynotes/livestreams.
 - "video?" means a social post that MAY contain a video.
+- A video from a private person's X account (not the company or product account, few followers) is NOT official: choose it only when nothing official exists AND its text shows it is a demo of exactly this product.
 Return the indices in media_order (may be empty).
 
 ALBUM (charts and numbers)
@@ -113,6 +114,25 @@ COVER (only used when no clean photo/video exists)
 
 Return JSON only:
 {"publish":true|false,"reason":"<short English reason>","emoji":"...","title":"...","summary":"...","highlight":"...","caveat":"...","media_order":[...],"album":[...],"source_url":"...","cover_title":"...","status":"testing|new|update|privacy|research"}"""
+
+
+MEDIA_CHECK_SYSTEM = """You check the picture or video that will be published with a news post on a Telegram channel.
+You get the post's headline and summary, where the media came from, and 1-3 frames of it.
+Answer {"match": true|false, "reason": "<short English reason>"}.
+match = true when the media clearly shows THIS news: the product/model/app/feature itself, its demo or UI,
+its official announcement graphic or key visual, its benchmark/pricing chart, or the company and product named in the post.
+match = false when it shows something else: another product, model or story (even from the same company),
+an unrelated demo, generic stock footage, random people, an ad, a podcast/interview set, or decoration that has nothing to do with the post.
+If the frames are too dark/blank to judge, or it is the official announcement image of this news, answer true.
+Return JSON only."""
+
+
+def media_matches(model, post, item_title, frames, context):
+    user = (f"POST HEADLINE: {post.get('title', '')}\nPOST SUMMARY: {post.get('summary', '')}\n"
+            f"ORIGINAL TITLE: {item_title}\nMEDIA SOURCE/CONTEXT: {context}")
+    out = ask_json(model, MEDIA_CHECK_SYSTEM, user, temperature=0.0, max_tokens=300, images=frames,
+                   rounds=1)  # a quick look only: never wait long for it
+    return bool(out.get("match", True)), str(out.get("reason", ""))
 
 
 def _media_list(media):
