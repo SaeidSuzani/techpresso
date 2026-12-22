@@ -260,14 +260,39 @@ def fix_numbers(model, post, source, wrong):
 SHORTEN_SYSTEM = """You shorten a Persian news post. Keep the same JSON fields (emoji,title,summary,highlight,caveat), keep all key facts and numbers, keep the style, remove secondary details. Total characters of title+summary+highlight+caveat must be at most {budget}. Return JSON only."""
 
 
-PROOF_SYSTEM = """You are the last proofreader of a Persian Telegram channel about AI news. Read the POST word by word, slowly, and compare it with the SOURCE.
-Report ONLY real mistakes:
-1. "typo": a misspelled, broken or wrong Persian word, a word that makes no sense in its sentence (a wrong letter often makes another real word: «جلسات صوتی زرده» must be «زنده»; «یک‌ششادم» must be «یک‌ششم»), a missing or repeated word, a sentence that is broken.
-2. "fact": the sentence says something the SOURCE does not say or says differently: free/paid mixed up, wrong plan, country, date, comparison direction, who did what, planned things presented as available, or the opposite.
-NOT mistakes, never report them: the spoken style (رو، یه، می‌شه، می‌تونه، اون‌ها، «در دسترسه»، «بخشش سرعتشه؛») , style preferences, synonyms, half-spaces, punctuation, English product names, details left out for brevity.
-For each mistake copy the wrong words EXACTLY as they stand in the field (as few words as possible, but enough to be found only once) and give the replacement in the same spoken style. For a "fact", the replacement must say what the SOURCE says. Use English digits. Never add new information.
-Most posts have no mistake: then return an empty list.
-Return JSON only: {"edits":[{"field":"title|summary|highlight|caveat","wrong":"...","right":"...","kind":"typo|fact","why":"<short English reason>"}]}"""
+PROOF_SYSTEM = """You are the last proofreader of a Persian Telegram channel about AI news. Work in this order.
+STEP 1 "check": go through the POST sentence by sentence (title too). For each one write: "s" = its first 4 words, "source" = the few words of the SOURCE it is based on (copied, English; "none" if there are none), "ok" = false if the sentence says it differently from the source. Compare especially: free or paid, which plan, which number belongs to what, already released or only in testing/planned/waitlist, which country, which date, who did it, better or worse than what.
+STEP 2 "words": for EVERY word listed under UNKNOWN WORDS decide: "right" = the correct word if it is a misspelling, or "" if the word is fine (a name, a technical or borrowed word, a normal spoken form).
+STEP 3 "edits": every real mistake found in step 1, plus words that exist but make no sense in their sentence (a wrong letter often makes another real word: «جلسات صوتی زرده» must be «زنده»), missing or repeated words, broken sentences.
+NOT mistakes: the spoken style (رو، یه، می‌شه، می‌تونه، اون‌ها، «در دسترسه»، «بخشش سرعتشه؛»), style preferences, synonyms, half-spaces, punctuation, English product names, details left out for brevity.
+In an edit copy the wrong words EXACTLY as they stand in the field (as few words as possible, but enough to be found only once) and give the replacement in the same spoken style. For a "fact" the replacement says what the SOURCE says. Use English digits. Never add new information. No mistake: empty list.
+Return JSON only: {"check":[{"s":"...","source":"...","ok":true}],"words":[{"word":"...","right":""}],"edits":[{"field":"title|summary|highlight|caveat","wrong":"...","right":"...","kind":"typo|fact","why":"<short English reason>"}]}"""
+
+_FA_SUFFIX = ("ها", "های", "هایی", "هاش", "هاشون", "ان", "ات", "ترین", "تر", "شون", "ش", "شه", "ست", "ه", "ی", "ای", "یی", "ن", "م", "ت")
+
+
+def odd_words(text):
+    """Persian words that a frequency dictionary (written and spoken Persian) does not know: likely misspellings.
+    Only a hint for the proofreader, never corrected by itself. Without the dictionary: no hints."""
+    try:
+        from wordfreq import zipf_frequency
+    except ImportError:
+        return []
+    known = lambda w, t=1.5: zipf_frequency(w, "fa") >= t  # noqa: E731
+    with_suffix = lambda p: any(p.endswith(s) and len(p) - len(s) >= 3 and known(p[:-len(s)], 2.5) for s in _FA_SUFFIX)  # noqa: E731
+    out = []
+    for w in dict.fromkeys(re.findall(r"[\u0621-\u063a\u0641-\u06cc\u200c]+", text)):
+        w = w.strip("\u200c")
+        parts = [p for p in w.split("\u200c") if p]
+        if not parts or known(w) or known("".join(parts)):
+            continue
+        if len(parts) > 1 and parts[0] in ("می", "نمی"):
+            bad = not known(parts[0] + parts[1]) and not known(parts[1], 2)
+        else:
+            bad = any(not known(p) and not with_suffix(p) and p not in _FA_SUFFIX for p in parts)
+        if bad:
+            out.append(w)
+    return out
 
 
 def apply_edits(post, edits, source):
@@ -298,9 +323,20 @@ def apply_edits(post, edits, source):
 def proofread(model, post, source):
     fields = {k: _latin(post.get(k) or "") for k in ("title", "summary", "highlight", "caveat")}
     post = dict(post, **fields)
-    out = ask_json(model, PROOF_SYSTEM, f"POST:\n{json.dumps(fields, ensure_ascii=False, indent=1)}\n\nSOURCE:\n{source[:20000]}",
-                   temperature=0.1)
-    return apply_edits(post, out.get("edits") if isinstance(out, dict) else out, source)
+    odd = odd_words(" ".join(fields.values()))
+    out = ask_json(model, PROOF_SYSTEM, f"POST:\n{json.dumps(fields, ensure_ascii=False, indent=1)}\n\nUNKNOWN WORDS: "
+                   f"{'، '.join(odd) or '(none)'}\n\nSOURCE:\n{source[:20000]}", temperature=0.1, max_tokens=8192)
+    out = out if isinstance(out, dict) else {}
+    edits = [e for e in (out.get("edits") or []) if isinstance(e, dict)] if isinstance(out.get("edits"), list) else []
+    for w in out.get("words") if isinstance(out.get("words"), list) else []:
+        word, right = (str(w.get(k) or "").strip() for k in ("word", "right")) if isinstance(w, dict) else ("", "")
+        if word in odd and right and right != word and not any(word in str(e.get("wrong")) for e in edits):
+            edits += [{"field": k, "wrong": word, "right": right, "kind": "typo", "why": "unknown word"}
+                      for k, v in fields.items() if word in v]
+    for c in out.get("check") if isinstance(out.get("check"), list) else []:
+        if isinstance(c, dict) and c.get("ok") is False:
+            log.info("proofread doubts: «%s» | source: %s", str(c.get("s"))[:60], str(c.get("source"))[:90])
+    return apply_edits(post, edits, source)
 
 
 def shorten(model, post, budget):
