@@ -20,6 +20,20 @@ NEWS = [
 ]
 
 
+SRC = ("Devin app supports live voice sessions, so developers can talk to it while commuting. The app is free to download. "
+       "Free users get 5 sessions per day; 50 sessions per day are available only on the paid Pro plan at $25.99 per month. "
+       "It costs about one sixth of similar tools. The Android app is in open testing on Google Play.")
+CLEAN = {"title": "شرکت Cognition اپلیکیشن Devin را برای آیفون منتشر کرد",
+         "summary": "شرکت Cognition اپ Devin رو منتشر کرده و دانلودش رایگانه. نسخه اندرویدش هم در Google Play در حال آزمایشه.",
+         "highlight": "جالب‌ترین بخشش پشتیبانی از جلسات صوتی زنده‌ست؛ توسعه‌دهنده‌ها می‌تونن توی رفت‌وآمد باهاش صحبت کنن.",
+         "caveat": "کاربران رایگان روزی 5 جلسه دارن و 50 جلسه فقط توی پلن پولی Pro با قیمت 25.99 دلار در ماهه."}
+# (what, field, right words, the mistake put in their place, what must be gone afterwards)
+MISTAKES = [("wrong letter, still a real word", "summary", "دانلودش رایگانه", "دانلودش رایانه", "رایانه"),  # not among the prompt's examples
+            ("broken word", "highlight", "توسعه‌دهنده‌ها می‌تونن", "توسعه‌دهنده‌ها می‌توزن", "می‌توزن"),
+            ("paid called free", "caveat", CLEAN["caveat"], "کاربران رایگان می‌تونن روزی 50 جلسه داشته باشن.", "رایگان می‌تونن روزی 50"),
+            ("testing called released", "summary", "در حال آزمایشه", "به‌صورت رسمی منتشر شده", "رسمی منتشر شده")]
+
+
 def _chart(path, stamp=""):
     im = Image.new("RGB", (1000, 600), "white")
     d = ImageDraw.Draw(im)
@@ -70,4 +84,13 @@ def run(triage_models, look_models):
         show("album: keeps only the clean chart", got == {1}, f"kept {sorted(got)}")
     except Exception as e:  # noqa
         print("SELFTEST SKIPPED | pictures | AI not available:", redact(e)[:120])
+    try:
+        out, done, _ = editor.proofread(look_models, dict(CLEAN), SRC)
+        show("proofread: clean post stays as it is", not done, "; ".join(f"{e['wrong']} -> {e['right']}" for e in done) or "no edits")
+        for name, field, good, wrong, gone in MISTAKES:
+            assert good in CLEAN[field]
+            out, done, refused = editor.proofread(look_models, dict(CLEAN, **{field: CLEAN[field].replace(good, wrong)}), SRC)
+            show(f"proofread: {name}", gone not in out[field], f"{out[field]} (refused {len(refused)})")
+    except Exception as e:  # noqa
+        print("SELFTEST SKIPPED | proofread | AI not available:", redact(e)[:120])
     return bad
