@@ -111,10 +111,33 @@ def _ask_round(models, system, user, temperature, max_tokens, images=None):
                 if any(c in msg for c in ("HTTP 503", "HTTP 429", "HTTP 500", "overloaded", "high demand", "timed out")):
                     temp = e  # remember: at least one model was only temporarily unavailable
                 if any(c in msg for c in ("HTTP 503", "HTTP 500", "HTTP 404", "Read timed out", "overloaded",
-                                          "exceeded your current quota")):
+                                          "exceeded your current quota", "AI request timed out")):
                     break  # overloaded/unavailable -> go straight to the next model
                 time.sleep(20 * (attempt + 1) if "429" in msg else 5)
     return None, last, temp
+
+
+def _post_hard_limit(url, limit, **kw):
+    """requests.post with a wall-clock limit: a server that keeps the connection open but never
+    finishes the answer can no longer hold up a run (that is what stuck two runs before)."""
+    import queue
+    import threading
+    box = queue.Queue(maxsize=1)
+
+    def work():
+        try:
+            box.put(("ok", requests.post(url, **kw)))
+        except Exception as e:  # noqa
+            box.put(("err", e))
+
+    threading.Thread(target=work, daemon=True).start()
+    try:
+        kind, val = box.get(timeout=limit)
+    except queue.Empty:
+        raise RuntimeError(f"AI request timed out after {limit}s (no complete answer)") from None
+    if kind == "err":
+        raise val
+    return val
 
 
 def _images_b64(images):
@@ -134,8 +157,8 @@ def _gemini(model, system, user, temperature, max_tokens, images=None):
         "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens,
                              "responseMimeType": "application/json"},
     }
-    r = requests.post(f"{GEMINI}/models/{model}:generateContent",
-                      params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=120)
+    r = _post_hard_limit(f"{GEMINI}/models/{model}:generateContent", 150,
+                         params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=(15, 120))
     if r.status_code != 200:
         raise RuntimeError(f"Gemini HTTP {r.status_code}: {r.text[:300]}")
     js = r.json()
