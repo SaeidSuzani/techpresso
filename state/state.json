@@ -133,7 +133,8 @@
   "c46cbcafa878c4ab": 1797955498.0184383,
   "6c04f1d75921f796": 1797955498.0185263,
   "a69e19d160c2a3d8": 1797958880.3433638,
-  "89ef39eb0c8b2861": 1797958880.3434994
+  "89ef39eb0c8b2861": 1797958880.3434994,
+  "a09cd57067c4fb2b": 1797960420.530346
  },
  "published": [
   {
@@ -395,6 +396,22 @@
    "story_key": "mistral-discovery-frontier-ai",
    "alts": [],
    "queued_at": 1797958880.344158
+  },
+  {
+   "item": {
+    "key": "a09cd57067c4fb2b",
+    "url": "https://elevenlabs.io/blog/code-switching-for-mixed-language-speech",
+    "raw_url": "https://elevenlabs.io/blog/code-switching-for-mixed-language-speech",
+    "title": "What is code-switching? Transcribing mixed-language speech",
+    "snippet": "Learn what code-switching is, its main types, and why it trips up speech recognition. See how Scribe transcribes mixed-language audio in batch and live.",
+    "source": "ElevenLabs",
+    "kind": "lab",
+    "ts": 1797940800
+   },
+   "score": 7,
+   "story_key": "elevenlabs-code-switching-scribe",
+   "alts": [],
+   "queued_at": 1797960420.5306516
   }
  ],
  "failures": {
