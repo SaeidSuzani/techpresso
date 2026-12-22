@@ -135,8 +135,28 @@ Pick the ONE candidate that best illustrates THIS specific story - not just the 
   good:   the official announcement graphic / key visual of this news
   weaker: a general visual of the same product or company
 When two are about equally good, prefer the one from the company's own page or account over a news site's copy.
-Answer "none" only if EVERY candidate shows something else (another product or story, stock footage, random people, an ad).
+NEVER choose a candidate that has a watermark, @handle or logo of a third party (a leaker, a news site, a social
+account) stamped on it - only the company's own branding is fine. Treat such a candidate as unusable.
+Answer "none" only if EVERY candidate shows something else (another product or story, stock footage, random people,
+an ad) or is watermarked by a third party.
 Return {"best": "A"|"B"|"C"|"none", "reason": "<short English reason>"} - JSON only."""
+
+
+FILTER_ALBUM_SYSTEM = """You check pictures that would be published together as an album with a news post.
+Keep a picture ONLY if (1) it carries real data - a benchmark chart, comparison or pricing table, performance graph,
+evaluation results - AND (2) it is about THIS news, AND (3) it has NO watermark, @handle or logo of a third party
+(a leaker, news site or social account; the company's own branding is fine).
+Drop UI screenshots without numbers, photos, decoration, and anything watermarked by someone else.
+The pictures are numbered 0, 1, 2, ... in the order given. Return {"keep": [indices], "reason": "<short>"} - JSON only."""
+
+
+def filter_album(model, post, item_title, pictures):
+    user = (f"POST HEADLINE: {post.get('title', '')}\nPOST SUMMARY: {post.get('summary', '')}\n"
+            f"ORIGINAL TITLE: {item_title}\nPICTURES: {len(pictures)} (numbered 0..{len(pictures) - 1})")
+    out = ask_json(model, FILTER_ALBUM_SYSTEM, user, temperature=0.0, max_tokens=300, images=pictures, rounds=1)
+    keep = {int(i) for i in out.get("keep", []) if str(i).lstrip("-").isdigit()}
+    log.info("album check keeps %s of %d (%s)", sorted(keep), len(pictures), str(out.get("reason", ""))[:100])
+    return keep
 
 
 def pick_best_media(model, post, item_title, options):
