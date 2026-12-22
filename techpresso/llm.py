@@ -75,18 +75,18 @@ def _extract_json(text):
         raise
 
 
-def ask_json(model, system, user, temperature=0.3, max_tokens=4096):
+def ask_json(model, system, user, temperature=0.3, max_tokens=4096, images=None, rounds=3):
     """model can be one name or a list: if a model is overloaded or failing, the next one is used."""
     models = model if isinstance(model, list) else [model]
     last = temp = None
-    for rnd in range(3):  # if every model is busy, wait a little and go round again
+    for rnd in range(rounds):  # if every model is busy, wait a little and go round again
         if rnd:
             if not temp:
                 break
             log.info("all models busy, waiting %ds before trying again", 30 * rnd)
             time.sleep(30 * rnd)
             temp = None
-        r = _ask_round(models, system, user, temperature, max_tokens)
+        r = _ask_round(models, system, user, temperature, max_tokens, images)
         if r[0] is not None:
             return r[0]
         last, temp = r[1], r[2] or None
@@ -94,15 +94,15 @@ def ask_json(model, system, user, temperature=0.3, max_tokens=4096):
     raise temp or last
 
 
-def _ask_round(models, system, user, temperature, max_tokens):
+def _ask_round(models, system, user, temperature, max_tokens, images=None):
     last = temp = None
     for m in models:
         for attempt in range(3):
             try:
                 if m.startswith("claude:"):
-                    txt = _claude(m.split(":", 1)[1], system, user, temperature, max_tokens)
+                    txt = _claude(m.split(":", 1)[1], system, user, temperature, max_tokens, images)
                 else:
-                    txt = _gemini(m, system, user, temperature, max_tokens)
+                    txt = _gemini(m, system, user, temperature, max_tokens, images)
                 return _extract_json(txt), None, None
             except Exception as e:  # noqa
                 last = e
@@ -117,10 +117,20 @@ def _ask_round(models, system, user, temperature, max_tokens):
     return None, last, temp
 
 
-def _gemini(model, system, user, temperature, max_tokens):
+def _images_b64(images):
+    import base64
+    out = []
+    for p in images or []:
+        with open(p, "rb") as f:
+            out.append(base64.b64encode(f.read()).decode())
+    return out
+
+
+def _gemini(model, system, user, temperature, max_tokens, images=None):
+    parts = [{"text": user}] + [{"inline_data": {"mime_type": "image/jpeg", "data": d}} for d in _images_b64(images)]
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
-        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens,
                              "responseMimeType": "application/json"},
     }
@@ -133,12 +143,14 @@ def _gemini(model, system, user, temperature, max_tokens):
     return "".join(p.get("text", "") for p in parts if not p.get("thought"))
 
 
-def _claude(model, system, user, temperature, max_tokens):
+def _claude(model, system, user, temperature, max_tokens, images=None):
+    content = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": d}}
+               for d in _images_b64(images)] + [{"type": "text", "text": user + "\n\nReply with JSON only."}]
     r = requests.post("https://api.anthropic.com/v1/messages", timeout=180, headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01",
         "content-type": "application/json"}, json={
         "model": model, "max_tokens": max_tokens, "temperature": temperature, "system": system,
-        "messages": [{"role": "user", "content": user + "\n\nReply with JSON only."}]})
+        "messages": [{"role": "user", "content": content}]})
     if r.status_code != 200:
         raise RuntimeError(f"Claude HTTP {r.status_code}: {r.text[:300]}")
     return "".join(b.get("text", "") for b in r.json()["content"])
