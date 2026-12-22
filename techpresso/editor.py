@@ -16,6 +16,7 @@ For every candidate headline decide how worth publishing it is, on a 1-10 scale.
   Exception: if the same article ALSO reports an official release or official announcement, score that official part normally.
 - 7: a privacy or data-use change in a popular AI product that affects users by default (e.g. chats used for ads or training unless you opt out): users need to know so they can act.
 - 5-6: minor tweaks, enterprise/admin-only features, research without a usable product yet.
+- 4: a company presents a new team, research lab, partnership, programme or initiative (e.g. "X launches a science lab", "X and Y join forces") and there is nothing a reader can use now.
 - 1-4: business and finance (funding, loans, valuations, earnings, deals), lawsuits and politics, opinion/analysis/interviews, events, hiring, customer stories, rumours, and anything from a big company that is not about AI (music, TV, sport, hardware sales, social-media policy).
 
 story_key: a short lowercase English slug that names the underlying EVENT (e.g. "openai-gpt-live-1-2-launch"). Different articles about the same event MUST get the same story_key.
@@ -33,7 +34,7 @@ def _short(p, n):
 REPEAT_SYSTEM = """You guard a Telegram channel against repeated news. You get a NEW POST that is about to be published and the EARLIER POSTS of the last days.
 First write in one short English sentence what the NEW POST's main news is (its headline event). Then compare that event with every earlier post.
 It is a REPEAT if a reader of the earlier post would say "I already read this here": the same release, launch or announcement of the same product, version, plan or company decision - even if the new post comes from another outlet, has another angle, other numbers, benchmarks, examples, tests or more details.
-It is NOT a repeat if the headline event itself is new: another product or another version; a feature, app, guide or offer that the earlier post does not have; wider availability than before (for example first selected customers, now everybody); an official release after a leak or a "coming soon".
+It is NOT a repeat if the headline event itself is new: another product or another version; a feature, app, guide or offer that the earlier post does not have; wider availability than before, but only if the NEW POST itself says in words that access was opened to more people than before (that it merely does not mention a limit, or lists other customers, is NOT wider availability); an official release after a leak or a "coming soon".
 Two posts about the same company or model are not automatically repeats: the EVENT must be the same.
 Return JSON only: {"main_news":"...","closest":<number of the most similar earlier post or null>,"repeat":true|false,"why":"<max 15 English words>"}"""
 
@@ -101,7 +102,7 @@ POST STRUCTURE (fields of the JSON)
 
 PERSIAN STYLE (every post must read the same way; follow it exactly)
 Every post has the same shape:
-- title: a news headline in neutral written Persian, past tense, e.g. «شرکت Google مدل Gemini 4 Helium را روی اپ‌ها و API منتشر کرد», «شرکت Meta مدل متن‌باز Muse Glimmer 1.5 را برای کدنویسی منتشر کرد». For unreleased features: «شرکت OpenAI در حال آزمایش ... است». The title is the ONLY formal part.
+- title: a news headline in neutral written Persian, past tense, e.g. «شرکت Google مدل Gemini 4 Helium را روی اپ‌ها و API منتشر کرد», «شرکت Meta مدل متن‌باز Muse Glimmer 1.5 را برای کدنویسی منتشر کرد». For unreleased features: «شرکت OpenAI در حال آزمایش ... است». The verb must fit the thing: a model, app or feature «منتشر کرد»; a team, plan, programme or partnership «معرفی کرد» or «راه‌اندازی کرد». The title is the ONLY formal part.
 - summary: conversational, starts with the company in Persian or «شرکت X» («گوگل ...», «متا ...», «اپل ...», «مایکروسافت ...», «آمازون ...», «انویدیا ...», otherwise «شرکت OpenAI ...», «شرکت Anthropic ...») or «این مدل ...». What happened, what it is for, where/how it is available.
 - highlight: ALWAYS starts with «جالب‌ترین بخشش» + a short phrase + «؛» then the concrete details, e.g. «جالب‌ترین بخشش سرعت و بهره‌وریشه؛ ...», «جالب‌ترین بخشش کاربردهای زنده‌شه؛ ...».
 - caveat: conversational, limits/prices/plans/risks (no prefix).
