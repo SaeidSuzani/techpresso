@@ -16,6 +16,7 @@ NEWS = [
     ("Mistral launches Mistral 6, available today in its app and API", "The new flagship model is free to try and beats its predecessor on coding benchmarks.", "accept"),
     ("Anthropic debuts Claude Opus 5.6 and Sonnet 5.6 with limits on AI research", "The new models launched today come with controversial restrictions.", "duplicate"),
     ("How to prompt Claude Opus 5.6, according to Anthropic's new guide", "Anthropic published a prompting guide with concrete tips and example prompts for users.", "new"),
+    ("Mistral Discovery: Frontier AI in the hands of scientists", "Today we are announcing Mistral Discovery, a new research team and partnership inside Mistral dedicated to scientific discovery.", "reject"),
     ("AI chip startup raises $400 million in Series C", "The round values the company at $4 billion.", "reject"),
 ]
 
