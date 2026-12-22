@@ -119,7 +119,8 @@
   "b2ccb8ffd5902b2e": 1797933709.6823604,
   "936530825d2ea610": 1797936120.9753776,
   "0fb05fe4c4ecc4aa": 1797937406.1039345,
-  "3c5a7f975da668c5": 1797939720.787233
+  "3c5a7f975da668c5": 1797939720.787233,
+  "dfcd266b5033cdba": 1797940922.8357751
  },
  "published": [
   {
@@ -331,6 +332,16 @@
    "message_id": 1800,
    "chat": "@Techpressoo",
    "ts": 1797932872.5751033
+  },
+  {
+   "title_en": "How to prompt Claude Opus 5.6 according to Anthropic's new guide",
+   "title_fa": "راهنمای جدید شرکت Anthropic برای بهینه‌سازی پرامپت‌ها در مدل Claude Opus 5.6",
+   "url": "https://the-decoder.com/how-to-prompt-claude-opus-5-6-according-to-anthropics-new-guide",
+   "story_key": "claude-opus-5-6-prompting-guide",
+   "media": "video",
+   "message_id": 1802,
+   "chat": "@Techpressoo",
+   "ts": 1797941081.2809393
   }
  ],
  "queue": [],
