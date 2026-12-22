@@ -165,7 +165,8 @@ def gather_pages(entry):
     all_media = [m for m in all_media if m["type"] != "image-post"]
     # YouTube blocks downloads from GitHub, but its title/channel is readable: the writer can then judge the video
     for ym in [m for m in all_media if m["type"].startswith("video") and is_youtube(m["url"])][:4]:
-        own_page = ym["page"] == "official" or item["kind"] == "lab"
+        h = host_of(ym["referer"] or article.get("url") or item["raw_url"])  # a video on the company's own site is official
+        own_page = item["kind"] == "lab" or any(h == d or h.endswith("." + d) for d in extract.PRIMARY_DOMAINS)
         try:
             info = youtube_info(ym["url"])
             ym["yt_official"] = own_page or official_channel(info)
