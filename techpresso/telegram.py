@@ -1,10 +1,12 @@
+import html
 import json
 import os
+import re
 import time
 
 import requests
 
-from .util import log, redact
+from .util import log, redact, session, url_key
 
 
 class MaybeSent(Exception):
@@ -82,6 +84,21 @@ def send_album(chat, caption_html, items):
         group.append(e)
     res = _api("sendMediaGroup", {"chat_id": chat, "media": json.dumps(group, ensure_ascii=False)}, files, once=True)
     return res[0] if isinstance(res, list) and res else res
+
+
+def in_channel(chat, urls):
+    """Look at the public channel page: is one of these story links already in a recent post?
+    True / False, or None when the page cannot be read (then the bot's own memory decides)."""
+    try:
+        r = session.get(f"https://t.me/s/{chat.lstrip('@')}", timeout=20)
+        if r.status_code != 200 or "tgme_widget_message_text" not in r.text:
+            return None
+        bodies = re.findall(r'tgme_widget_message_text.*?</div>', r.text, re.S)
+        links = {url_key(html.unescape(u)) for b in bodies for u in re.findall(r'href="(https?://[^"]+)"', b)}
+        return any(url_key(u) in links for u in urls if u and len(u.split("/", 3)[-1]) > 5)
+    except Exception as e:  # noqa
+        log.info("channel page not readable: %s", redact(e)[:100])
+        return None
 
 
 def notify(text):
