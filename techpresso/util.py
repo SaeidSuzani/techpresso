@@ -49,6 +49,17 @@ def strip_tags(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def redact(s) -> str:
+    """Remove keys/tokens from any text before it is shown to people (the notice channel is public)."""
+    s = str(s or "")
+    for k in ("TELEGRAM_BOT_TOKEN", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "YTDLP_COOKIES"):
+        v = (os.environ.get(k) or "").strip()
+        if len(v) >= 8:
+            s = s.replace(v, "***").replace(quote(v, safe=""), "***")
+    s = re.sub(r"([?&](?:key|token|api_key)=)[^&\s)'\"]+", r"\1***", s, flags=re.I)
+    return re.sub(r"bot\d+:[\w-]+", "bot***", s)
+
+
 def esc(s: str) -> str:
     """Escape text for Telegram HTML parse mode."""
     return html.escape(s or "", quote=False)
