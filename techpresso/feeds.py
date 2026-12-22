@@ -7,6 +7,9 @@ import feedparser
 from .util import get_via_proxy, get_with_fallback, log, normalize_url, strip_tags, url_key
 
 
+HEALTH = {}  # feed name -> "" (fine) | "error" | "no news for N days"
+
+
 def fetch_all(feeds, max_age_hours):
     now = time.time()
     items = []
@@ -17,6 +20,7 @@ def fetch_all(feeds, max_age_hours):
             if not parsed.entries and not proxied:  # a block page instead of the feed
                 parsed = feedparser.parse(get_via_proxy(f["url"]).content)
         except Exception as e:
+            HEALTH[f["name"]] = "error"
             log.warning("feed failed %s (direct and Cloudflare route): %s", f["name"], e)
             continue
         n = 0
@@ -26,6 +30,8 @@ def fetch_all(feeds, max_age_hours):
                 if e.get(k):
                     return calendar.timegm(e[k])
             return now
+        age = (now - max(map(_ts, parsed.entries))) / 86400 if parsed.entries else None
+        HEALTH[f["name"]] = "error" if age is None else (f"no news for {age:.0f} days" if age > 45 else "")
         for e in sorted(parsed.entries, key=_ts, reverse=True)[:30]:
             link = e.get("link") or e.get("id") or ""
             if not link.startswith("http"):
