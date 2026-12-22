@@ -35,6 +35,20 @@ MISTAKES = [("wrong letter, still a real word", "summary", "رو منتشر کر
             ("testing called released", "summary", "در حال آزمایشه", "به‌صورت رسمی منتشر شده", "رسمی منتشر شده")]
 
 
+# real posts of the channel: (headline, text)
+P_CYBER = ("شرکت OpenAI مدل GPT-6.2 Cyber را برای متخصصان امنیت سایبری منتشر کرد", "شرکت OpenAI مدل جدید GPT-6.2 Cyber رو برای تیم‌های منتخب در برنامه Daybreak Red منتشر کرده و همزمان محدودیت‌های مدل‌هاش رو برای متخصصان امنیت سایبری کاهش داده. جالب‌ترین بخشش عملکردش تو بنچمارک‌هاست؛ تو ExploitBench Plus امتیازی بالاتر از GPT-6.3 Astra کسب کرده.")
+P_CLAUDE = ("شرکت Anthropic مدل‌های Sonnet و Opus نسخه 5.6 را با قابلیت مدل‌سازی سه‌بعدی منتشر کرد", "شرکت Anthropic مدل‌های Claude Opus 5.6 و Sonnet 5.6 رو منتشر کرده که تو ساخت مدل سه‌بعدی و کدنویسی بهتر شدن.")
+P_KIMI = ("شرکت Moonshot AI مدل سریع Kimi K3.2 Flash را با پنجره 1M منتشر کرد", "شرکت Moonshot AI اولین مدل Flash خودش رو برای کارهای روزمره منتشر کرده.")
+# (what, headline, text, is it a repeat?)
+REPEATS = [
+    ("same launch, router-hack angle", "شرکت OpenAI مدل GPT-6.2 Cyber را برای تحلیل باگ‌ها و فریم‌ورها منتشر کرد", "شرکت OpenAI مدل جدید GPT-6.2 Cyber رو برای پیدا کردن و رفع آسیب‌پذیری‌های نرم‌افزاری و فریم‌ور دستگاه‌ها معرفی کرده. تو بنچمارک ExploitBench Plus امتیاز 82.7 درصد رو ثبت کرده و تو تست روتر آسیب‌پذیری رو پیدا کرده.", True),
+    ("same launch, price angle", "قیمت و محدودیت‌های مدل‌های جدید Claude Opus 5.6 و Sonnet 5.6 مشخص شد", "شرکت Anthropic مدل‌های جدید Opus 5.6 و Sonnet 5.6 رو با محدودیت‌هایی برای پژوهش هوش مصنوعی عرضه کرده.", True),
+    ("new guide for the same model", "شرکت Anthropic راهنمای رسمی پرامپت‌نویسی برای Claude Opus 5.6 را منتشر کرد", "این راهنما نمونه پرامپت و نکته‌های عملی برای کار با Opus 5.6 داره.", False),
+    ("next version", "شرکت Moonshot AI مدل Kimi K3.3 Flash را منتشر کرد", "نسخه جدید Kimi K3.3 Flash سریع‌تر از K3.2 Flash شده و از امروز در دسترسه.", False),
+    ("now open to everybody", "دسترسی به GPT-6.2 Cyber برای همه کاربران ChatGPT Plus باز شد", "شرکت OpenAI از امروز مدل GPT-6.2 Cyber رو که قبلاً فقط برای مشتریان منتخب بود، برای همه کاربران Plus فعال کرده.", False),
+    ("other product, same company", "شرکت OpenAI قابلیت ChatGPT Wallet را برای خرید مستقیم منتشر کرد", "کاربرها می‌تونن با ChatGPT Wallet داخل چت خرید کنن.", False)]
+
+
 def _chart(path, stamp=""):
     im = Image.new("RGB", (1000, 600), "white")
     d = ImageDraw.Draw(im)
@@ -85,6 +99,13 @@ def run(triage_models, look_models):
         show("album: keeps only the clean chart", got == {1}, f"kept {sorted(got)}")
     except Exception as e:  # noqa
         print("SELFTEST SKIPPED | pictures | AI not available:", redact(e)[:120])
+    try:
+        old = [{"title_en": "", "title_fa": t, "text": t + "\n" + b} for t, b in (P_KIMI, P_CLAUDE, P_CYBER)]
+        for name, t, b, want in REPEATS:
+            hit = editor.find_repeat(look_models, {"title": t, "summary": b}, old)
+            show(f"repeat: {name}", bool(hit) == want, f"{'repeat of ' + hit['title_fa'][:60] if hit else 'new'}")
+    except Exception as e:  # noqa
+        print("SELFTEST SKIPPED | repeat | AI not available:", redact(e)[:120])
     try:
         out, done, _ = editor.proofread(look_models, dict(CLEAN), SRC)
         same = editor._numbers(" ".join(out.values())) == editor._numbers(" ".join(CLEAN.values()))
