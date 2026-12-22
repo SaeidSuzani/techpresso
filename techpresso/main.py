@@ -102,6 +102,9 @@ def gather_pages(entry):
         who = (tw.get("author") or {}).get("screen_name") or ""
         if not (tw.get("media") or {}).get("videos"):
             xm["type"] = "image-post"  # no video in it: don't offer it as a video
+        else:  # tell the writer whose video it is (company account or a random person?)
+            fol = (tw.get("author") or {}).get("followers") or 0
+            xm["context"] = f"video in @{who} post ({fol} followers): {(tw.get('text') or '')[:110]}"
         for ph in ((tw.get("media") or {}).get("photos") or [])[:4]:
             u = ph.get("url") or ""
             if not u or u.split("?")[0] in seen:
@@ -154,8 +157,24 @@ def process(entry, cfg, st, writer_model, chat):
     source_name = editor.source_label(post["source_url"], item["source"])
     caption = fit_caption(writer_model, post, source_name, cfg["channel"]["signature"])
 
+    checks = {"n": 0}
+
+    def accept(mm, cand):
+        """Look at the actual frames/photo: does it show THIS news? (any failure -> accept, never block)"""
+        if not cfg["media"].get("check_media", True) or checks["n"] >= 4:
+            return True
+        checks["n"] += 1
+        try:
+            ok, why = editor.media_matches(resolve_all(cfg["models"]["triage"]), post, item["title"],
+                                           media.preview_frames(mm), cand.get("context") or cand["url"])
+            log.info("media check: %s (%s) %s", "OK" if ok else "NOT about this news", why[:100], cand["url"][:80])
+            return ok
+        except Exception as e:  # noqa
+            log.info("media check unavailable (%s) - keeping the media", str(e)[:80])
+            return True
+
     m = media.pick_one(cands, post.get("media_order") or [], cfg["media"]["max_video_seconds"],
-                       cfg["media"]["max_video_mb"])
+                       cfg["media"]["max_video_mb"], accept)
     charts = []
     if cfg["media"].get("album", True) and post.get("album"):
         try:  # important model news: the charts/tables go out with the post
