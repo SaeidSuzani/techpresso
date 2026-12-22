@@ -220,7 +220,8 @@ def process(entry, cfg, st, writer_model, chat):
 
     m, media_check = choose_media(cfg, post, item, cands)
     charts = []
-    if cfg["media"].get("album", True) and post.get("album") and post.get("status") in ("new", "update"):
+    if (cfg["media"].get("album", True) and post.get("album") and post.get("status") in ("new", "update")
+            and int(entry.get("score") or 0) >= cfg["media"].get("album_min_score", 9)):  # only the big ones
         try:  # important model news: the charts/tables go out with the post
             charts = media.get_album(cands, post["album"], m, cfg["media"].get("album_max", 5))
         except Exception as e:  # noqa
