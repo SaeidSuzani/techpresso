@@ -19,7 +19,7 @@ For every candidate headline decide how worth publishing it is, on a 1-10 scale.
 - 1-4: business and finance (funding, loans, valuations, earnings, deals), lawsuits and politics, opinion/analysis/interviews, events, hiring, customer stories, rumours, and anything from a big company that is not about AI (music, TV, sport, hardware sales, social-media policy).
 
 story_key: a short lowercase English slug that names the underlying EVENT (e.g. "openai-gpt-live-1-2-launch"). Different articles about the same event MUST get the same story_key.
-duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. A follow-up with substantial NEW facts (e.g. official release after a leak) is not a duplicate.
+duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, reactions to it) within a few days IS a duplicate, and gets the same story_key. Not a duplicate: an official release after a leak, or something separate that readers can newly use (a new guide, a new feature, a new app).
 
 Return JSON: {"items":[{"id":<int>,"score":<int>,"story_key":"...","duplicate_of":<int|null>,"reason":"<max 12 words>"}]} with one entry per candidate."""
 
@@ -136,7 +136,7 @@ Pick the ONE candidate that best illustrates THIS specific story - not just the 
   best:   a demo/visual of exactly what the post is about (the feature, the guide's subject, the result, the chart of this news)
   good:   the official announcement graphic / key visual of this news
   weaker: a general visual of the same product or company
-When two are about equally good, prefer the one from the company's own page or account over a news site's copy.
+When two are about equally good, prefer a video over a picture, and the company's own page or account over a news site's copy.
 NEVER choose a candidate that has a watermark, @handle or logo of a third party (a leaker, a news site, a social
 account) stamped on it - only the company's own branding is fine. Treat such a candidate as unusable.
 Answer "none" only if EVERY candidate shows something else (another product or story, stock footage, random people,
@@ -171,7 +171,7 @@ def pick_best_media(model, post, item_title, options):
     user = (f"POST HEADLINE: {post.get('title', '')}\nPOST SUMMARY: {post.get('summary', '')}\n"
             f"ORIGINAL TITLE: {item_title}\n\nCANDIDATES (their images follow in this order):\n" + "\n".join(lines))
     out = ask_json(model, PICK_MEDIA_SYSTEM, user, temperature=0.0, max_tokens=300, images=images,
-                   rounds=1)  # a quick look only: never wait long for it
+                   rounds=2)  # one short wait if every model is busy
     best = str(out.get("best", "A")).strip().upper()[:4]
     log.info("media pick: %s (%s)", best, str(out.get("reason", ""))[:120])
     if best == "NONE":
@@ -210,6 +210,40 @@ def write_post(model, item, article, primary_pages, media, recent, budget=820):
     if post.get("source_url") not in urls:
         post["source_url"] = urls[0]
     return post
+
+
+_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+_NUM_WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+              "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30,
+              "fifty": 50, "hundred": 100, "single": 1, "first": 1, "second": 2, "third": 3, "double": 2,
+              "twice": 2, "doubled": 2, "triple": 3, "tripled": 3, "both": 2, "half": 50, "quarter": 25}
+
+
+def _numbers(text):
+    return {float(n.replace(",", "")) for n in _NUM.findall(_latin(text))}
+
+
+def unsupported_numbers(post, source):
+    """Numbers written in the post that appear nowhere in the source (1M = 1,000,000 and 0.3 = 30% are fine)."""
+    src = _numbers(source) | {float(v) for w, v in _NUM_WORDS.items() if re.search(rf"\b{w}\b", source, re.I)}
+    known = {round(s * k, 6) for s in src for k in (1, 1e3, 1e6, 1e9, 1e-3, 1e-6, 1e-9, 100, 0.01)}
+    body = " ".join(str(post.get(k) or "") for k in ("title", "summary", "highlight", "caveat"))
+    return sorted(n for n in _numbers(body) if round(n, 6) not in known)
+
+
+FIX_SYSTEM = """You correct a Persian news post. Some numbers in it do not appear in the source text.
+For each listed number: replace it with the correct value from the SOURCE, or remove that detail if the source does not give it.
+Change nothing else: same style, same structure, same JSON fields (title, summary, highlight, caveat).
+Write numbers with English digits. Return JSON only."""
+
+
+def fix_numbers(model, post, source, wrong):
+    fields = {k: post.get(k, "") for k in ("title", "summary", "highlight", "caveat")}
+    user = (f"NUMBERS NOT IN THE SOURCE: {', '.join(f'{n:g}' for n in wrong)}\n\nPOST:\n"
+            f"{json.dumps(fields, ensure_ascii=False)}\n\nSOURCE:\n{source[:16000]}")
+    out = ask_json(model, FIX_SYSTEM, user, temperature=0.1, rounds=1)
+    new = dict(post, **{k: out.get(k, fields[k]) for k in fields})
+    return new if new.get("title") and new.get("summary") else post
 
 
 SHORTEN_SYSTEM = """You shorten a Persian news post. Keep the same JSON fields (emoji,title,summary,highlight,caveat), keep all key facts and numbers, keep the style, remove secondary details. Total characters of title+summary+highlight+caveat must be at most {budget}. Return JSON only."""
