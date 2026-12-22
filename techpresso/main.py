@@ -13,7 +13,7 @@ from . import cover, editor, extract, media, telegram
 from .feeds import fetch_all, junk_reason
 from .llm import resolve_all
 from .state import State
-from .util import host_of, log, normalize_url, url_key
+from .util import X_STATUS, host_of, log, normalize_url, url_key, x_status
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
 for noisy in ("urllib3", "trafilatura", "charset_normalizer"):
@@ -90,6 +90,28 @@ def gather_pages(entry):
             seen.add(k)
             m = dict(m, page=role, referer=page.get("url", ""))
             all_media.append(m)
+    # charts are often PHOTOS inside embedded X posts (the company's or a benchmark account's):
+    # offer those photos too, so the writer can put them in the album
+    x_posts = [m for m in all_media if m["type"] == "video?" and X_STATUS.match(m["url"])][:6]
+    for xm in x_posts:
+        try:
+            tw = x_status(xm["url"]) or {}
+        except Exception as e:  # noqa
+            log.info("X post not readable (%s): %s", str(e)[:60], xm["url"])
+            continue
+        who = (tw.get("author") or {}).get("screen_name") or ""
+        if not (tw.get("media") or {}).get("videos"):
+            xm["type"] = "image-post"  # no video in it: don't offer it as a video
+        for ph in ((tw.get("media") or {}).get("photos") or [])[:4]:
+            u = ph.get("url") or ""
+            if not u or u.split("?")[0] in seen:
+                continue
+            seen.add(u.split("?")[0])
+            if "pbs.twimg.com/media/" in u:  # full resolution
+                u = u.split("?")[0] + "?name=orig"
+            all_media.append({"type": "image", "url": u, "origin": "x-photo", "page": xm["page"],
+                              "referer": "", "context": f"photo in @{who} post: {(tw.get('text') or '')[:110]}"})
+    all_media = [m for m in all_media if m["type"] != "image-post"]
     # official media first so the model sees them early
     all_media.sort(key=lambda m: (m["page"] != "official", not m["type"].startswith("video")))
     return article, pages, all_media[:40]
