@@ -41,7 +41,7 @@ jobs:
           command -v ffmpeg && exit 0
           # fast path: a ready-made ffmpeg build (the Ubuntu package server is often very slow)
           if curl -fsSL --max-time 120 -o /tmp/ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz \
-             && sha256sum /tmp/ff.tar.xz && mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1 \
+             && echo "abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67  /tmp/ff.tar.xz" | sha256sum -c - && mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1 \
              && sudo cp /tmp/ff/ffmpeg /tmp/ff/ffprobe /usr/local/bin/ && ffmpeg -version | head -1 && ffprobe -version | head -1; then
             exit 0
           fi
