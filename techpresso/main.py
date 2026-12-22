@@ -135,6 +135,44 @@ def fit_caption(writer_model, post, source_name, signature):
     return cap
 
 
+def _describe(mm, cand):
+    where = {"official": "the company's own page/account", "article": "the news article",
+             "other article": "another news article"}.get(cand.get("page", ""), cand.get("page", ""))
+    ctx = (cand.get("context") or "").strip()
+    return f"{mm['kind']} from {where} ({host_of(cand['url'])})" + (f", described as: {ctx[:120]}" if ctx else "")
+
+
+def choose_media(cfg, post, item, cands):
+    """Get the best few candidates ready, show them side by side to the AI and keep the one that shows
+    THIS story best. Returns (media or None, how it was decided). Never raises, never blocks a post."""
+    mx_s, mx_mb = cfg["media"]["max_video_seconds"], cfg["media"]["max_video_mb"]
+    order = post.get("media_order") or []
+    tried = set()
+    for rnd in range(2):  # a second batch only if the AI said none of the first ones fit
+        ready = media.prepare_candidates(cands, order, mx_s, mx_mb, skip=tried)
+        if not ready:
+            return None, "none found" if rnd == 0 else "none fit"
+        tried.update(c["url"] for _, c in ready)
+        if not cfg["media"].get("check_media", True):
+            m, c = ready[0]
+            log.info("media chosen: %s %s", m["kind"], c["url"][:120])
+            return m, "unchecked (check off)"
+        try:
+            options = [(media.preview_frames(m, n=2), _describe(m, c)) for m, c in ready]
+            best = editor.pick_best_media(resolve_all(cfg["models"]["triage"]), post, item["title"], options)
+        except Exception as e:  # noqa
+            m, c = ready[0]  # the AI could not look (busy/quota): keep the old behaviour
+            log.info("media check unavailable (%s) - using first choice", str(e)[:80])
+            log.info("media chosen: %s %s", m["kind"], c["url"][:120])
+            return m, "unchecked"
+        if best is not None:
+            m, c = ready[best]
+            log.info("media chosen: %s %s", m["kind"], c["url"][:120])
+            return m, "checked" if best == 0 else "checked, better option chosen"
+        log.info("media: none of %d candidates shows this story, looking further", len(ready))
+    return None, "none fit"
+
+
 def process(entry, cfg, st, writer_model, chat):
     item = entry["item"]
     log.info("== writing: [%s] %s", item["source"], item["title"])
@@ -157,24 +195,7 @@ def process(entry, cfg, st, writer_model, chat):
     source_name = editor.source_label(post["source_url"], item["source"])
     caption = fit_caption(writer_model, post, source_name, cfg["channel"]["signature"])
 
-    checks = {"n": 0}
-
-    def accept(mm, cand):
-        """Look at the actual frames/photo: does it show THIS news? (any failure -> accept, never block)"""
-        if not cfg["media"].get("check_media", True) or checks["n"] >= 4:
-            return True
-        checks["n"] += 1
-        try:
-            ok, why = editor.media_matches(resolve_all(cfg["models"]["triage"]), post, item["title"],
-                                           media.preview_frames(mm), cand.get("context") or cand["url"])
-            log.info("media check: %s (%s) %s", "OK" if ok else "NOT about this news", why[:100], cand["url"][:80])
-            return ok
-        except Exception as e:  # noqa
-            log.info("media check unavailable (%s) - keeping the media", str(e)[:80])
-            return True
-
-    m = media.pick_one(cands, post.get("media_order") or [], cfg["media"]["max_video_seconds"],
-                       cfg["media"]["max_video_mb"], accept)
+    m, media_check = choose_media(cfg, post, item, cands)
     charts = []
     if cfg["media"].get("album", True) and post.get("album"):
         try:  # important model news: the charts/tables go out with the post
@@ -206,7 +227,7 @@ def process(entry, cfg, st, writer_model, chat):
             res = telegram.send_album(chat, caption, [m] + charts)
             st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
                               "story_key": entry["story_key"], "media": f"album ({m['kind']} + {len(charts)} charts)",
-                              "message_id": res.get("message_id"), "chat": chat})
+                              "message_id": res.get("message_id"), "chat": chat, "media_check": media_check})
             return f"published (album: {m['kind']} + {len(charts)} charts)"
         except Exception as e:  # noqa
             log.warning("album send failed (%s); sending the main media only", e)
@@ -224,7 +245,7 @@ def process(entry, cfg, st, writer_model, chat):
 
     st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
                       "story_key": entry["story_key"], "media": m["kind"] if m else "none",
-                      "message_id": res.get("message_id"), "chat": chat})
+                      "message_id": res.get("message_id"), "chat": chat, "media_check": media_check})
     return f"published ({m['kind'] if m else 'text'})"
 
 
@@ -380,8 +401,11 @@ def daily_report(st):
     pub = st.recent_published(24)
     vids = sum(1 for p in pub if str(p.get("media", "")).startswith(("video", "album (video")))
     imgs = sum(1 for p in pub if str(p.get("media", "")).startswith(("photo", "album (photo")))
+    unchecked = sum(1 for p in pub if str(p.get("media_check", "")).startswith("unchecked"))
+    better = sum(1 for p in pub if "better option" in str(p.get("media_check", "")))
     lines = [f"💚 گزارش روزانه تک‌پرسو", f"منتشرشده در ۲۴ ساعت: {len(pub)} (ویدیو {vids}، عکس {imgs})",
-             f"در صف: {len(st.d['queue'])}"]
+             f"در صف: {len(st.d['queue'])}",
+             f"بررسی تصویر: {better} بار گزینه‌ی بهتری جایگزین شد، {unchecked} پست بدون بررسی (Gemini شلوغ بود)"]
     lines += [f"• {p['title_fa']}" for p in pub[-15:]]
     if not pub:
         lines.append("⚠️ در ۲۴ ساعت گذشته هیچ پستی منتشر نشده؛ لاگ GitHub Actions را ببینید.")
