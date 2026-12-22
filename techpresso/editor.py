@@ -19,13 +19,54 @@ For every candidate headline decide how worth publishing it is, on a 1-10 scale.
 - 1-4: business and finance (funding, loans, valuations, earnings, deals), lawsuits and politics, opinion/analysis/interviews, events, hiring, customer stories, rumours, and anything from a big company that is not about AI (music, TV, sport, hardware sales, social-media policy).
 
 story_key: a short lowercase English slug that names the underlying EVENT (e.g. "openai-gpt-live-1-2-launch"). Different articles about the same event MUST get the same story_key.
-duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, reactions to it) within a few days IS a duplicate, and gets the same story_key. Not a duplicate: an official release after a leak, or something separate that readers can newly use (a new guide, a new feature, a new app).
+duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, a demo or test that shows what it can do, reactions to it) within a few days IS a duplicate, and gets the same story_key - even when its headline does not mention the launch. Not a duplicate: an official release after a leak, or something separate that readers can newly use (a new guide, a new feature, a new app).
 
 Return JSON: {"items":[{"id":<int>,"score":<int>,"story_key":"...","duplicate_of":<int|null>,"reason":"<max 12 words>"}]} with one entry per candidate."""
 
 
+def _short(p, n):
+    """The body of an earlier post in one line, without its headline and footer."""
+    body = (p.get("text") or "").split("\n", 1)
+    return re.sub(r"\s+", " ", (body[1] if len(body) > 1 else "").split("📰")[0]).strip()[:n]
+
+
+REPEAT_SYSTEM = """You guard a Telegram channel against repeated news. You get a NEW POST that is about to be published and the EARLIER POSTS of the last days.
+First write in one short English sentence what the NEW POST's main news is (its headline event). Then compare that event with every earlier post.
+It is a REPEAT if a reader of the earlier post would say "I already read this here": the same release, launch or announcement of the same product, version, plan or company decision - even if the new post comes from another outlet, has another angle, other numbers, benchmarks, examples, tests or more details.
+It is NOT a repeat if the headline event itself is new: another product or another version; a feature, app, guide or offer that the earlier post does not have; wider availability than before (for example first selected customers, now everybody); an official release after a leak or a "coming soon".
+Two posts about the same company or model are not automatically repeats: the EVENT must be the same.
+Return JSON only: {"main_news":"...","closest":<number of the most similar earlier post or null>,"repeat":true|false,"why":"<max 15 English words>"}"""
+
+
+def _names(text):
+    return {w for w in re.findall(r"[a-z0-9][a-z0-9.\-]*[a-z0-9]", (text or "").lower()) if re.search(r"[a-z]", w) and len(w) > 2}
+
+
+def find_repeat(model, post, recent):
+    """Compare the finished post with the earlier ones by content, not by headline only. Returns the earlier post or None."""
+    mine = _names(" ".join(str(post.get(k) or "") for k in ("title", "summary")))
+    title = _names(post.get("title"))
+    scored = []
+    for p in recent:
+        theirs = _names(f"{p.get('title_en', '')} {p.get('title_fa', '')} {_short(p, 700)}")
+        common = len(title & _names(f"{p.get('title_en', '')} {p.get('title_fa', '')}")) * 3 + len(mine & theirs)
+        if title & theirs or mine & _names(p.get("title_fa")):
+            scored.append((common, p))
+    close = [p for _, p in sorted(scored, key=lambda x: -x[0])[:8]]
+    if not close:
+        return None
+    old = "\n\n".join(f"[{i}] {p.get('title_fa') or p.get('title_en')}\n{_short(p, 700) or p.get('title_en', '')}" for i, p in enumerate(close))
+    new = "\n".join(str(post.get(k) or "") for k in ("title", "summary", "highlight", "caveat"))
+    out = ask_json(model, REPEAT_SYSTEM, f"NEW POST:\n{new}\n\nEARLIER POSTS:\n{old}", temperature=0)
+    log.info("repeat check: %s | closest %s | %s", out.get("repeat"), out.get("closest"), str(out.get("why"))[:120])
+    n = out.get("closest")
+    if out.get("repeat") is True and isinstance(n, int) and not isinstance(n, bool) and 0 <= n < len(close):
+        return close[n]
+    return None
+
+
 def triage(model, candidates, recent):
-    rec = "\n".join(f"{i}. {p.get('title_en','')} | {p.get('title_fa','')}" for i, p in enumerate(recent)) or "(none)"
+    rec = "\n".join(f"{i}. {p.get('title_en','')} | {p.get('title_fa','')} | {_short(p, 260)}" for i, p in enumerate(recent)) or "(none)"
     cand = "\n".join(
         f"[{i}] ({c['source']}, {'official' if c['kind']=='lab' else 'news'}) {c['title']}\n    {c['snippet'][:280]}"
         for i, c in enumerate(candidates))
