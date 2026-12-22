@@ -36,8 +36,15 @@ jobs:
       - name: Install ffmpeg
         timeout-minutes: 8
         run: |
-          # if the package server is slow, try a few times instead of hanging
           command -v ffmpeg && exit 0
+          # fast path: a ready-made ffmpeg build (the Ubuntu package server is often very slow)
+          if curl -fsSL --max-time 120 -o /tmp/ff.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz \
+             && mkdir -p /tmp/ff && tar -xJf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1 \
+             && sudo cp /tmp/ff/ffmpeg /tmp/ff/ffprobe /usr/local/bin/ && ffmpeg -version | head -1 && ffprobe -version | head -1; then
+            exit 0
+          fi
+          echo "ready-made build not available, using the package server"
+          # slow path: the package server, a few tries instead of hanging
           for i in 1 2 3; do
             timeout 150 sudo apt-get update -qq && timeout 150 sudo apt-get install -y -qq ffmpeg > /dev/null && exit 0
             echo "apt attempt $i failed, retrying"; sleep 10
