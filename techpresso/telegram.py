@@ -132,12 +132,15 @@ def in_channel(chat, urls):
         return None
 
 
-def notify(text):
+def notify(text, reply_to=None):
     """Short note to the admin (errors, daily report). Silent if ADMIN_CHAT_ID is not set."""
     chat = os.environ.get("ADMIN_CHAT_ID")
     if not chat:
         return
     try:
-        _api("sendMessage", {"chat_id": chat, "text": redact(text)[:4000], "disable_web_page_preview": "true"})
+        data = {"chat_id": chat, "text": redact(text)[:4000], "disable_web_page_preview": "true"}
+        if reply_to:  # hangs on the post it talks about, so the two are never mixed up
+            data["reply_parameters"] = json.dumps({"message_id": reply_to, "allow_sending_without_reply": True})
+        _api("sendMessage", data)
     except Exception as e:  # noqa
         log.warning("admin notify failed: %s", redact(e))
