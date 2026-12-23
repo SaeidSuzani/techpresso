@@ -242,7 +242,7 @@ def _media_list(media):
     return "\n".join(lines) or "(no media found)"
 
 
-def write_post(model, item, article, primary_pages, media, recent, budget=820):
+def write_post(model, item, article, primary_pages, media, recent, budget=820, rounds=3):
     rec = "\n".join(f"- {p.get('title_en','')} | {p.get('title_fa','')}" for p in recent) or "(none)"
     title = item["title"] or article.get("title", "")
     blocks = [f"MAIN ARTICLE ({item['source']}): {article.get('url', item['url'])}\nTITLE: {title}\n\n{article['text'][:9000]}"]
@@ -254,7 +254,7 @@ def write_post(model, item, article, primary_pages, media, recent, budget=820):
             "\n\n=== MEDIA ===\n" + _media_list(media) +
             "\n\n=== CANDIDATE SOURCE URLS ===\n" + "\n".join(urls))
     system = WRITER_SYSTEM.replace("{budget}", str(budget))
-    post = ask_json(model, system, user, temperature=0.4)
+    post = ask_json(model, system, user, temperature=0.4, rounds=rounds)
     if post.get("source_url") not in urls:
         post["source_url"] = urls[0]
     return post
