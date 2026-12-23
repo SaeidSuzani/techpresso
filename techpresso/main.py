@@ -768,7 +768,13 @@ def check(cfg):
     posts = telegram.channel_posts(cfg["channel"]["publish_chat"])
     print("channel posts read:", len(posts), "| newest:", max(posts, key=lambda c: c["message_id"])["title_fa"][:80] if posts else "-")
     from . import selftest
-    print("SELFTEST failures:", selftest.run(resolve_all(cfg["models"]["triage"]), _look_models(cfg)))
+    signal.alarm(5 * 60)  # the exam must never keep the regular runs waiting when the AI is busy
+    try:
+        print("SELFTEST failures:", selftest.run(resolve_all(cfg["models"]["triage"]), _look_models(cfg)))
+    except ItemTooSlow:
+        print("SELFTEST STOPPED | the AI is too busy now, the rest was not examined")
+    finally:
+        signal.alarm(0)
     return ok
 
 
