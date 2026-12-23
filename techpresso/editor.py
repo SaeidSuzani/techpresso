@@ -76,7 +76,9 @@ def triage(model, candidates, recent):
     user = f"RECENTLY PUBLISHED POSTS:\n{rec}\n\nCANDIDATES:\n{cand}"
     out = ask_json(model, TRIAGE_SYSTEM, user, temperature=0.1)
     res = {}
-    for it in out.get("items", []):
+    if isinstance(out, dict):
+        out = out.get("items") or []
+    for it in out if isinstance(out, list) else []:  # sometimes the AI returns the bare list
         try:
             res[int(it["id"])] = it
         except (KeyError, ValueError, TypeError):
@@ -308,7 +310,7 @@ PROOF_SYSTEM = """You are the last proofreader of a Persian Telegram channel abo
 STEP 1 "check": go through the POST sentence by sentence (title too). For each one write: "s" = its first 4 words, "en" = a literal word-for-word English translation of exactly what is written, even if it is nonsense (do not silently repair it: «دانلودش رایانه» is "its download is computer"), "source" = the few words of the SOURCE it is based on (copied, English; "none" if there are none), "ok" = false if "en" contains a word that makes no sense there, or says it differently from the source. Compare especially: free or paid, which plan, which number belongs to what, already released or only in testing/planned/waitlist, which country, which date, who did it, better or worse than what.
 STEP 2 "words": for EVERY word listed under UNKNOWN WORDS decide: "right" = the correct word if it is a misspelling, or "" if the word is fine (a name, a technical or borrowed word, a normal spoken form).
 STEP 3 "edits": one edit for every sentence with ok=false in step 1 (a wrong letter often makes another real word: «جلسات صوتی زرده» must be «زنده»), plus missing or repeated words, broken sentences.
-NOT mistakes: the spoken style (رو، یه، می‌شه، می‌تونه، اون‌ها، «در دسترسه»، «بخشش سرعتشه؛»), style preferences, synonyms, half-spaces, punctuation, English product names, details left out for brevity.
+NOT mistakes: the spoken style (رو، یه، می‌شه، می‌تونه، اون‌ها، «در دسترسه»، «بخشش سرعتشه؛»), style preferences, synonyms, half-spaces, punctuation, English product names, details left out for brevity, ordinary describing words the source does not literally use («مدل جدید»، «مدل پیشرفته»، «ابزار»). A sentence that is true but shorter or simpler than the source is fine.
 In an edit copy the wrong words EXACTLY as they stand in the field (as few words as possible, but enough to be found only once) and give the replacement in the same spoken style. For a "fact" the replacement says what the SOURCE says. Use English digits. Never add new information. No mistake: empty list.
 Return JSON only: {"check":[{"s":"...","en":"...","source":"...","ok":true}],"words":[{"word":"...","right":""}],"edits":[{"field":"title|summary|highlight|caveat","wrong":"...","right":"...","kind":"typo|fact","why":"<short English reason>"}]}"""
 
@@ -356,6 +358,8 @@ def apply_edits(post, edits, source):
         ok = wrong.strip() and right and wrong != right and old.count(wrong) == 1 and len(right) <= len(wrong) + 160
         if ok and e.get("kind") != "fact":  # a typo is a small repair, not a rewrite
             ok = len(right) <= 2 * len(wrong) + 15 and _numbers(right) == _numbers(wrong)
+        if ok and k == "title" and e.get("kind") == "fact":  # a headline must stay a headline
+            ok = len(right) <= len(wrong) + 12
         if ok:
             new = dict(post, **{k: old.replace(wrong, right)})
             ok = names(right) <= known and set(unsupported_numbers(new, source)) <= set(unsupported_numbers(post, source))
