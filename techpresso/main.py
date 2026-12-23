@@ -652,7 +652,9 @@ def daily_report(st):
     if now.hour != 6 or st.d.get("last_report") == today:  # 06 UTC = 09:30 Tehran
         return
     st.d["last_report"] = today
-    pub = st.recent_published(24)
+    everything = st.recent_published(24)
+    waiting = [p for p in everything if str(p.get("media", "")).startswith("review")]  # only went to the Manager channel
+    pub = [p for p in everything if p not in waiting]
     vids = sum(1 for p in pub if str(p.get("media", "")).startswith(("video", "album (video")))
     imgs = sum(1 for p in pub if str(p.get("media", "")).startswith(("photo", "album (photo")))
     unchecked = sum(1 for p in pub if str(p.get("media_check", "")).startswith("unchecked"))
@@ -665,6 +667,9 @@ def daily_report(st):
     if down:
         lines.append("📡 منابعی که خبر نمی‌دن: " + "، ".join(down))
     lines += [f"• {p['title_fa']}" for p in pub[-15:]]
+    if waiting:
+        lines.append(f"\n✋ فقط به کانال مدیریت رفتن و تصمیمشون با شماست ({len(waiting)}):")
+        lines += [f"• {p['title_fa']}" for p in waiting]
     if not pub:
         lines.append("⚠️ در ۲۴ ساعت گذشته هیچ پستی منتشر نشده؛ لاگ GitHub Actions را ببینید.")
     telegram.notify("\n".join(lines))
