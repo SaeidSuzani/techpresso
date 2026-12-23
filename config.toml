@@ -147,7 +147,8 @@ kind = "news"
 
 [[feeds]]
 name = "Engadget"
-url = "https://www.engadget.com/category/ai/feed/"
+url = "https://www.engadget.com/feed/"   # its AI-only feed has been empty since 23 Dec 2026
+only = '\b(AI|A\.I\.|ChatGPT|OpenAI|Anthropic|Claude|Gemini|Grok|Copilot|Siri|Alexa\+|chatbots?|LLMs?|(?i:artificial intelligence))(?!\w)'
 kind = "news"
 
 [[feeds]]
