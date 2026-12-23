@@ -262,6 +262,23 @@ def recent_posts(cfg, st):
     return recent
 
 
+def triage_trouble(st, error):
+    """Gemini did not answer while sorting the news. A short overload is normal on the free plan and heals by itself in
+    the next run: the admins hear of it only when it lasts. Any other error (key, account) is told at once."""
+    now = time.time()
+    since = st.d.setdefault("triage_down_since", now)
+    busy = any(c in str(error) for c in ("503", "429", "500", "overloaded", "high demand", "timed out"))
+    if (busy and now - since < 2 * 3600) or now - st.d.get("triage_notice", 0) < 6 * 3600:
+        return
+    st.d["triage_notice"], st.d["triage_told"] = now, True
+    if busy:
+        telegram.notify(f"⏳ Gemini رایگان حدود {round((now - since) / 3600)} ساعته شلوغه و جواب نمی‌ده، برای همین خبرهای تازه "
+                        "فعلاً عقب افتادن. خبری گم نشده؛ ربات هر 20 دقیقه دوباره امتحان می‌کنه. کاری لازم نیست.")
+    else:
+        telegram.notify("⚠️ ربات نتونست خبرها رو بررسی کنه و این بار دلیلش شلوغی نیست. اگه این پیام تکرار شد، "
+                        f"برای Claude بفرستیدش:\n{redact(error)[:200]}")
+
+
 def _todo(why, how, link=""):
     """The note under a post that waits for the admins: what it is, why, and what to do."""
     return ("✋ این خبر هنوز تو کانال اصلی نرفته و منتظر تصمیم شماست.\n\n"
@@ -560,11 +577,11 @@ def run(cfg):
             scores = editor.triage(triage_model, cands, recent)
         except Exception as e:
             log.warning("triage failed, trying again next run: %s", redact(e)[:300])
-            if time.time() - st.d.get("triage_notice", 0) > 6 * 3600:  # at most one notice in 6 hours
-                st.d["triage_notice"] = time.time()
-                telegram.notify(f"⚠️ مرحله دسته‌بندی خطا داد (دوباره امتحان می‌شود): {redact(e)[:300]}")
+            triage_trouble(st, e)
             scores = None
         if scores is not None:
+            if st.d.pop("triage_down_since", None) and st.d.pop("triage_told", None):
+                telegram.notify("✅ Gemini دوباره جواب می‌ده و ربات به کار عادیش برگشت. کاری لازم نیست.")
             groups = {}
             for idx, c in enumerate(cands):
                 s = scores.get(idx)
