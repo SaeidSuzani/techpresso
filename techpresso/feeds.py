@@ -44,6 +44,10 @@ def fetch_all(feeds, max_age_hours):
             if ts and now - ts > max_age_hours * 3600:
                 continue
             summary = strip_tags(e.get("summary") or e.get("description") or "")[:600]
+            if f.get("only"):  # a general feed: keep only the stories about our subject
+                about = " ".join([e.get("title", ""), summary] + [t.get("term") or "" for t in e.get("tags") or []])
+                if not re.search(f["only"], about):
+                    continue
             items.append({
                 "key": url_key(link),
                 "url": normalize_url(link),
