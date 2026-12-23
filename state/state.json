@@ -435,27 +435,21 @@
    "chat": "@Techpressomg",
    "ts": 1797978101.948798,
    "text": "شرکت Mistral پلن اشتراکی Vibe Max را با قیمت 74.99 دلار منتشر کرد\nشرکت Mistral پلن جدید Vibe Max رو با قیمت 74.99 دلار در ماه برای کارهای سنگین و تمام‌وقت کدنویسی و ایجنت معرفی کرده. این پلن بالاتر از پلن Pro قرار می‌گیره و 5 برابر سهمیه مصرف Pro رو توی Vibe و API در اختیار کاربرها می‌ذاره.\nجالب‌ترین بخشش ساختار اعتباریشه؛ این پلن حدود 1500 دلار مصرف معادل API توی Mistral Vibe به همراه 75 دلار اعتبار مستقل API در ماه رو پوشش میده و از مدل‌های Mistral 5 Flash و Nano استفاده می‌کنه.\nسهمیه Vibe محدودیت هفتگی داره و با پُ شدن سهمیه، کاربرها می‌تونن اعتبارات پیش‌پرداخت رو فعال کنن."
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "cf062284dc1bcaba",
-    "url": "https://the-decoder.com/google-creative-lab-open-sources-eight-skills-that-teach-ai-agents-music-theory-and-browser-audio",
-    "raw_url": "https://the-decoder.com/google-creative-lab-open-sources-eight-skills-that-teach-ai-agents-music-theory-and-browser-audio/",
-    "title": "Google Creative Lab open-sources eight skills that teach AI agents music theory and browser audio",
-    "snippet": "Google Creative Lab has released GemJam, an open-source package on GitHub that gives AI agents eight music skills developers can mix and match, from music theory and notation to MIDI control. Developers can use them to build apps like a digital music teacher or an interactive jazz trio. GemJam isn't an official Google product. The article Google Creative Lab open-sources eight skills that teach AI agents music theory and browser audio appeared first on The Decoder .",
-    "source": "The Decoder",
-    "kind": "news",
-    "ts": 1798040706
-   },
-   "score": 7,
+   "title_en": "Google Creative Lab open-sources eight skills that teach AI agents music theory and browser audio",
+   "title_fa": "بخش Google Creative Lab مهارت‌های متن‌باز GemJam را برای ساخت اپ موسیقی منتشر کرد",
+   "url": "https://the-decoder.com/google-creative-lab-open-sources-eight-skills-that-teach-ai-agents-music-theory-and-browser-audio",
    "story_key": "google-gemjam-music-skills",
-   "alts": [],
-   "queued_at": 1798041951.4802017,
-   "proof_waits": 1
+   "media": "video",
+   "message_id": 1810,
+   "chat": "@Techpressoo",
+   "media_check": "checked",
+   "ts": 1798043067.5810273,
+   "text": "بخش Google Creative Lab مهارت‌های متن‌باز GemJam را برای ساخت اپ موسیقی منتشر کرد\nگوگل پکیج رایگان و متن‌باز GemJam رو روی GitHub برای توسعه‌دهنده‌ها و ایجنت‌های هوش مصنوعی عرضه کرده. این مجموعه 8 مهارت داره که تئوری موسیقی، نت‌نویسی، Web Audio و MIDI رو به ایجنت‌ها یاد می‌ده تا اپ‌های موسیقی تحت وب بسازن.\nجالب‌ترین بخشش 5 اپ نمونه با Next.js هست؛ از جمله گروه کر سه‌بعدی، چت موسیقی و مربی هارمونی. کافیه پوشه مهارت‌ها رو تو مسیر .agents/skills کپی کنین تا ایجنت بتونه تمرین بسازه، اجرای زنده پیانو رو ارزیابی کنه و آکورد و تمپو رو تحلیل کنه.\nاین ابزار محصول رسمی Google نیست و برای کاربر عادی ساخته نشده. قابلیت‌های محلی بلافاصله اجرا می‌شن، ولی بخش‌های Gemini کلید API با اعتبار فعال می‌خوان و مجوز Apache 2.0 شامل کپی‌رایت قطعات موسیقی نمی‌شه."
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
@@ -472,5 +466,6 @@
    "no news for 457 days"
   ]
  },
- "triage_notice": 1798034631.0194998
+ "triage_notice": 1798034631.0194998,
+ "triage_down_since": 1798042973.4967253
 }
