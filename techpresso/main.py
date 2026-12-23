@@ -297,12 +297,44 @@ def _wait_or_go(entry, cfg, chat, what, error):
     log.warning("published without %s: %s", what, redact(error)[:120])
 
 
+STRONG_WAIT = 2 * 3600       # how long a story may wait for one of the better writing models
+STRONG_WAIT_BIG = 40 * 60    # big news (score 9-10) waits less
+
+
+def write_draft(entry, writer_models, item, article, pages, cands, recent, wait, done):
+    """The light model writes clumsier Persian and makes more typos. So the better models write first; if they are all
+    busy or their free quota is used up, the story waits in the queue for a while. Only then the light one writes."""
+    strong = [m for m in writer_models if "lite" not in m]
+    signature = [c["url"] for c in cands]  # the draft points to its pictures by number
+    old = entry.get("draft") or {}
+    if old.get("media") == signature:  # written well in an earlier run, only a later check had to wait
+        done["writer"] = "strong"
+        return dict(old["post"])
+    if strong and len(strong) < len(writer_models):
+        try:
+            post = editor.write_post(strong, item, article, pages, cands, recent, rounds=1)
+            done["writer"] = "strong"
+            entry["draft"] = {"post": dict(post), "media": signature}
+            return post
+        except Exception as e:  # noqa
+            since = entry.setdefault("strong_since", time.time())
+            left = (STRONG_WAIT_BIG if int(entry.get("score") or 0) >= 9 else STRONG_WAIT) - (time.time() - since)
+            busy = any(c in str(e) for c in ("503", "429", "500", "overloaded", "high demand", "timed out"))
+            if wait and busy and left > 0:
+                raise RuntimeError(f"waiting for a better writing model, now overloaded ({left / 60:.0f} minutes left)") from None
+            log.info("the better writing models did not answer, the light one writes: %s", redact(e)[:80])
+    done["writer"] = "light"
+    return editor.write_post(writer_models, item, article, pages, cands, recent)
+
+
 def process(entry, cfg, st, writer_model, chat):
     done = {}
     try:
         return _guarded(entry, cfg, st, writer_model, chat, done)
     finally:  # remember the text too: the next stories are compared with it
         last = st.d["published"][-1] if st.d["published"] else {}
+        if done.get("writer") and last.get("url") == entry["item"]["url"]:
+            last["writer"] = done["writer"]
         if done.get("text") and last.get("url") == entry["item"]["url"]:
             last["text"] = done["text"][:900]
 
@@ -373,10 +405,11 @@ def _process(entry, cfg, st, writer_model, chat, done):
 
     testing = chat == cfg["channel"].get("review_chat")  # a hand-given test link is never a repeat
     recent = st.recent_published(cfg["editor"]["dedupe_window_hours"]) if testing else recent_posts(cfg, st)
-    post = editor.write_post(writer_model, item, article, pages, cands, recent)
+    post = write_draft(entry, writer_model, item, article, pages, cands, recent, not testing, done)
     strange = editor.foreign_names(post, item, article) if pages and len(article["text"]) >= 400 else []
     if post.get("publish") and strange:
         log.warning("headline names %s are not in the main article - writing again without the linked pages", strange)
+        entry.pop("draft", None)
         pages, cands = [], [c for c in cands if c.get("page") == "article"]
         post = editor.write_post(writer_model, item, article, pages, cands, recent)
     if not post.get("publish"):
@@ -719,6 +752,10 @@ def daily_report(st):
     lines = [f"💚 گزارش روزانه تک‌پرسو", f"منتشرشده در ۲۴ ساعت: {len(pub)} (ویدیو {vids}، عکس {imgs})",
              f"در صف: {len(st.d['queue'])}",
              f"بررسی تصویر: {better} بار گزینه‌ی بهتری جایگزین شد، {unchecked} پست بدون بررسی (Gemini شلوغ بود)"]
+    strong = sum(1 for p in pub if p.get("writer") == "strong")
+    light = sum(1 for p in pub if p.get("writer") == "light")
+    if strong + light:
+        lines.append(f"نویسنده: {strong} پست با مدل قوی، {light} پست با مدل سبک")
     down = [f"{n} ({w[1]})" for n, w in st.d.get("bad_feeds", {}).items()
             if time.time() - w[0] > 86400 or w[1] != "error"]  # one failed fetch is not news
     if down:
