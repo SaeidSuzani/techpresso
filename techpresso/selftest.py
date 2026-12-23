@@ -51,6 +51,16 @@ REPEATS = [
     ("other product, same company", "شرکت OpenAI قابلیت ChatGPT Wallet را برای خرید مستقیم منتشر کرد", "کاربرها می‌تونن با ChatGPT Wallet داخل چت خرید کنن.", False)]
 
 
+# (title, snippet, is it a guide?)
+GUIDES = [
+    ("How to transcribe long audio and video files with an API", "Learn how to use the Scribe v3 API to transcribe long recordings, with batch jobs, chunking and source URLs.", True),
+    ("How to prompt Claude Opus 5.6, according to Anthropic's new guide", "Anthropic published a prompting guide with concrete tips and example prompts for users.", True),
+    ("5 tips to get better images out of ChatGPT", "OpenAI shares best practices for writing image prompts.", True),
+    ("Cursor 4 is here: how to use its new background agents", "Cursor today released version 4 with background agents that work on several branches at once.", False),
+    ("Google launches Gemini Canvas for Android, and here is what you can do with it", "The new feature starts rolling out to all users today.", False),
+    ("ElevenLabs releases Scribe v3, a new speech-to-text model with an API", "The model is available today in the API and the app.", False)]
+
+
 def _chart(path, stamp=""):
     im = Image.new("RGB", (1000, 600), "white")
     d = ImageDraw.Draw(im)
@@ -79,6 +89,10 @@ def run(triage_models, look_models):
     try:
         cands = [{"title": t, "snippet": s, "source": "test", "kind": "news"} for t, s, _ in NEWS]
         from .main import confirmed_repeat, is_duplicate
+        kinds = editor.triage(triage_models, [{"title": t, "snippet": s, "source": "test", "kind": "lab"} for t, s, _ in GUIDES], [])
+        for i, (t, _, want) in enumerate(GUIDES):
+            got = (kinds.get(i) or {}).get("type")
+            show(f"{'guide' if want else 'launch, not a guide'}", (got == "guide") == want and bool(got), f"{got}: {t[:60]}")
         res = editor.triage(triage_models, cands, RECENT)
         for i, (t, _, want) in enumerate(NEWS):
             r = res.get(i) or {}
