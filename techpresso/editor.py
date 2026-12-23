@@ -19,10 +19,12 @@ For every candidate headline decide how worth publishing it is, on a 1-10 scale.
 - 4: a company presents a new team, research lab, partnership, programme or initiative (e.g. "X launches a science lab", "X and Y join forces") and there is nothing a reader can use now.
 - 1-4: business and finance (funding, loans, valuations, earnings, deals), lawsuits and politics, opinion/analysis/interviews, events, hiring, customer stories, rumours, and anything from a big company that is not about AI (music, TV, sport, hardware sales, social-media policy).
 
+type: "guide" when the piece mainly TEACHES how to use something that already exists: a how-to ("How to ... with ..."), tutorial, tips, best practices, prompting guide, cookbook, walkthrough or explainer ("What is ..."), also when the company itself publishes it. Otherwise "news". The launch of a new model, app, feature, tool or API is "news" even if the article also explains how to use it. Score a guide by its usefulness like everything else; it is only sent to the editors.
+
 story_key: a short lowercase English slug that names the underlying EVENT (e.g. "openai-gpt-live-1-2-launch"). Different articles about the same event MUST get the same story_key.
 duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, reactions to it) within a few days IS a duplicate, and gets the same story_key. Not a duplicate: an official release after a leak, or something separate that readers can newly use (a new guide, a new feature, a new app).
 
-Return JSON: {"items":[{"id":<int>,"score":<int>,"story_key":"...","duplicate_of":<int|null>,"reason":"<max 12 words>"}]} with one entry per candidate."""
+Return JSON: {"items":[{"id":<int>,"score":<int>,"story_key":"...","type":"news|guide","duplicate_of":<int|null>,"reason":"<max 12 words>"}]} with one entry per candidate."""
 
 
 def _short(p, n):
@@ -155,10 +157,10 @@ source_url: choose the best link for readers among the given URLs — the offici
 
 COVER (only used when no clean photo/video exists)
 - cover_title: the product, model or company name in Latin script, at most 3 words (e.g. "ChatGPT Plus", "Grok 5", "Mistral Medium 4").
-- status: "testing" if not released yet, "new" for a new launch, "update" for a new feature/version of an existing product, "privacy" for a privacy/data change, "research" for research.
+- status: "testing" if not released yet, "new" for a new launch, "update" for a new feature/version of an existing product, "privacy" for a privacy/data change, "research" for research, "guide" when the source mainly teaches how to use something that already exists (how-to, tutorial, tips, best practices, prompting guide, explainer) and does not announce a new model, app, feature, tool or API.
 
 Return JSON only:
-{"publish":true|false,"reason":"<short English reason>","emoji":"...","title":"...","summary":"...","highlight":"...","caveat":"...","media_order":[...],"album":[...],"source_url":"...","cover_title":"...","status":"testing|new|update|privacy|research"}"""
+{"publish":true|false,"reason":"<short English reason>","emoji":"...","title":"...","summary":"...","highlight":"...","caveat":"...","media_order":[...],"album":[...],"source_url":"...","cover_title":"...","status":"testing|new|update|privacy|research|guide"}"""
 
 
 MEDIA_CHECK_SYSTEM = """You check the picture or video that will be published with a news post on a Telegram channel.
