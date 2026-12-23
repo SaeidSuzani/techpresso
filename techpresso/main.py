@@ -325,13 +325,40 @@ def _guarded(entry, cfg, st, writer_model, chat, done):
         seen = telegram.in_channel(chat, done.get("links") or [item["url"]])
         st.add_published({"title_en": item["title"], "title_fa": done.get("title", item["title"]), "url": item["url"],
                           "story_key": entry["story_key"], "media": "confirmed later" if seen else "unconfirmed",
-                          "message_id": None, "chat": chat})
+                          "message_id": None, "chat": chat, "links": done.get("links") or [item["url"]],
+                          "entry": None if seen else entry})
         if seen:
             return "published (connection broke, but the post is in the channel)"
-        telegram.notify("⚠️ موقع ارسال این پست ارتباط با تلگرام قطع شد. احتمالاً منتشر شده، ولی مطمئن نیستم. "
-                        "برای اینکه تکراری نشود دوباره نمی‌فرستم؛ لطفاً کانال را نگاه کنید:\n"
-                        f"📌 {done.get('title', item['title'])}\n{item['raw_url']}")
-        return f"published (unconfirmed: {e})"
+        return f"unconfirmed ({e}): the next run looks in the channel and sends it again if it is not there"
+
+
+def settle_unconfirmed(cfg, st):
+    """The connection broke while a post was being sent. Some minutes later the channel page shows the truth:
+    there -> fine; not there -> back into the queue; still unknown after 2 hours, or 3 failed sendings -> tell the admins."""
+    now = time.time()
+    for p in [p for p in st.d["published"] if p.get("media") == "unconfirmed"]:
+        age = now - p["ts"]
+        if age < 300:  # the public page is a little behind
+            continue
+        seen = telegram.in_channel(p["chat"], p.get("links") or [p["url"]])
+        entry = p.pop("entry", None) if seen is not None or age > 7200 else p.get("entry")
+        if seen:
+            p["media"] = "confirmed later"
+            continue
+        if seen is None and age <= 7200:
+            continue
+        tries = (entry or {}).get("sendings", 0) + 1
+        if seen is None or tries >= 3 or age > 20 * 3600:
+            p["media"] = "lost"
+            telegram.notify("⚠️ این پست موقع ارسال قطع شد و نتونستم مطمئن بشم تو کانال هست. اگه نیست، لطفاً دستی بذاریدش:\n"
+                            f"📌 {p.get('title_fa')}\n{p['url']}")
+            continue
+        log.info("not in the channel, sending again: %s", p.get("title_en"))
+        st.d["published"].remove(p)
+        if entry:
+            st.d["queue"].append(dict(entry, sendings=tries, queued_at=now))
+        else:
+            st.d["seen"].pop(url_key(p["url"]), None)  # the feed brings it back
 
 
 def _process(entry, cfg, st, writer_model, chat, done):
@@ -357,6 +384,17 @@ def _process(entry, cfg, st, writer_model, chat, done):
         return "skipped by writer: " + str(post.get("reason", ""))
     if not post.get("title") or not post.get("summary"):
         raise RuntimeError("writer returned an empty post")
+
+    review_chat = cfg["channel"].get("review_chat")
+    if review_chat and (entry.get("guide") or post.get("status") == "guide"):
+        # how-tos and tips are not news: never in the main channel, only a plain note for the admins
+        body = "\n\n".join(editor.colloquial(str(post.get(k) or "")).strip() for k in ("summary", "highlight", "caveat") if post.get(k))
+        telegram.notify(f"📚 راهنما و آموزش (خبر نیست، برای همین تو کانال اصلی نرفت)\n\n{post['title']}\n\n{body}\n\n"
+                        f"🔗 {post.get('source_url') or item['raw_url']}\n\n"
+                        "اگه به درد مخاطب می‌خوره، خودتون خارج از قالب تک‌پرسو بذاریدش. وگرنه پاکش کنید.")
+        st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
+                          "story_key": entry["story_key"], "media": "review (guide)", "message_id": None, "chat": review_chat})
+        return "sent to the admins only (a guide, not news)"
 
     if chat != cfg["channel"].get("review_chat"):  # the finished text against the earlier posts, not only the headlines
         try:
@@ -543,6 +581,7 @@ def run(cfg):
             bad[name] = [bad.get(name, [time.time()])[0], what]
         else:
             bad.pop(name, None)
+    settle_unconfirmed(cfg, st)
     new = [i for i in items if not st.is_seen(i["key"])]
     log.info("%d fresh items, %d new", len(items), len(new))
 
@@ -610,6 +649,7 @@ def run(cfg):
                 lead = members[0][0]
                 st.d["queue"].append({"item": lead, "score": best, "story_key": key,
                                       "alts": [c["raw_url"] for c, _ in members[1:3]],
+                                      "guide": all(s.get("type") == "guide" for _, s in members),
                                       "queued_at": time.time()})
                 log.info("queued (%d): %s", best, lead["title"])
 
@@ -671,7 +711,7 @@ def daily_report(st):
     st.d["last_report"] = today
     everything = st.recent_published(24)
     waiting = [p for p in everything if str(p.get("media", "")).startswith("review")]  # only went to the Manager channel
-    pub = [p for p in everything if p not in waiting]
+    pub = [p for p in everything if p not in waiting and p.get("media") not in ("unconfirmed", "lost")]
     vids = sum(1 for p in pub if str(p.get("media", "")).startswith(("video", "album (video")))
     imgs = sum(1 for p in pub if str(p.get("media", "")).startswith(("photo", "album (photo")))
     unchecked = sum(1 for p in pub if str(p.get("media_check", "")).startswith("unchecked"))
