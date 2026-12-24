@@ -22,10 +22,12 @@ For every candidate headline decide how worth publishing it is, on a 1-10 scale.
 
 type: "guide" when the piece mainly TEACHES how to use something that already exists: a how-to ("How to ... with ..."), tutorial, tips, best practices, prompting guide, cookbook, walkthrough or explainer ("What is ..."), also when the company itself publishes it. Otherwise "news". The launch of a new model, app, feature, tool or API is "news" even if the article also explains how to use it. Score a guide by its usefulness like everything else; it is only sent to the editors.
 
+minor_app_link: true ONLY if the whole news is that a third-party app with a small or niche audience can now be connected to an AI assistant (ChatGPT, Claude, Gemini, Grok, ...), e.g. through MCP, a connector or a plugin. Otherwise false: a widely used app (Spotify, WhatsApp, Notion, Canva, Slack, Gmail, ...), anything the AI company itself releases, a new app or model, an app that got an AI feature of its own, and every case you are not sure about. This flag must NOT change the score: score the item exactly as you would without it.
+
 story_key: a short lowercase English slug that names the underlying EVENT (e.g. "openai-gpt-live-1-2-launch"). Different articles about the same event MUST get the same story_key.
 duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, reactions to it) within a few days IS a duplicate, and gets the same story_key. Not a duplicate: an official release after a leak, or something separate that readers can newly use (a new guide, a new feature, a new app).
 
-Return JSON: {"items":[{"id":<int>,"score":<int>,"story_key":"...","type":"news|guide","duplicate_of":<int|null>,"reason":"<max 12 words>"}]} with one entry per candidate."""
+Return JSON: {"items":[{"id":<int>,"score":<int>,"story_key":"...","type":"news|guide","minor_app_link":true|false,"duplicate_of":<int|null>,"reason":"<max 12 words>"}]} with one entry per candidate."""
 
 
 def _short(p, n):
