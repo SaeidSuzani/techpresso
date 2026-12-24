@@ -18,6 +18,7 @@ PRIMARY_DOMAINS = (
     "cursor.com", "perplexity.ai", "stability.ai", "runwayml.com", "lumalabs.ai",
     "elevenlabs.io", "midjourney.com", "arxiv.org", "amazon.science", "aws.amazon.com",
     "cohere.com", "allenai.org", "scale.com", "moonshot.ai", "z.ai", "minimax.io",
+    "kimi.com", "tencent.com", "bytedance.com", "kling.ai", "alibabacloud.com", "modelscope.cn",
 )
 SOCIAL_VIDEO = re.compile(
     r"https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/\w+/status/\d+"
