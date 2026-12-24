@@ -188,7 +188,8 @@
   "e9f946600ad90516": 1798114968.5367007,
   "3eef89416544c1a7": 1798114968.536723,
   "bf20d7d609998c10": 1798118524.9295592,
-  "575563c5ebb0cf42": 1798124975.5301278
+  "575563c5ebb0cf42": 1798124975.5301278,
+  "030bc2c4c896d301": 1798126902.9384146
  },
  "published": [
   {
@@ -538,7 +539,26 @@
    "text": "بخش inclusionAI شرکت Ant Group ایجنت کدنویسی متن‌باز Ling-Harness را منتشر کرد\nبخش inclusionAI شرکت Ant Group ایجنت کدنویسی Ling-Harness رو با مجوز MIT روی GitHub منتشر کرده. این ابزار برای کارهای چندساعته طراحی شده و به‌صورت تعاملی، headless، سرور RPC یا SDK اجرا می‌شه. نسخه آماده اون برای macOS، Linux و Windows بدون نیاز به Node.js در دسترسه.\nجالب‌ترین بخشش مدیریت زمینه و خطاهاست؛ به‌جای تکیه بر پرامپت، با منطق قطعی خروجی‌های خراب رو اصلاح می‌کنه، دستورات تکراری رو متوقف می‌کنه و حین فشرده‌سازی زمینه، صورت مسئله رو نگه می‌داره. تایم‌اوت پیش‌فرض دستورات 600 ثانیه‌ست و می‌تونه کارها رو به ایجنت‌های فرعی موازی بسپاره.\nاین ابزار سیستم مجوز داخلی برای محدود کردن دسترسی فایل، شبکه یا اطلاعات کاربری نداره و با دسترسی خود کاربر اجرا می‌شه، پس بهتره داخل container یا sandbox اجراش کنین."
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "030bc2c4c896d301",
+    "url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude",
+    "raw_url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
+    "title": "Popular to-do app Things now works with ChatGPT and Claude",
+    "snippet": "Users can now ask their preferred AI assistant to create to-dos, organize projects, and manage their schedules in Things.",
+    "source": "TechCrunch",
+    "kind": "news",
+    "ts": 1798124400
+   },
+   "score": 8,
+   "story_key": "things-ai-integration-chatgpt-claude",
+   "alts": [],
+   "guide": false,
+   "queued_at": 1798126902.9387836,
+   "strong_since": 1798126914.061012
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
