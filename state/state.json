@@ -182,7 +182,11 @@
   "6cf65b4ea4cd774c": 1798110127.270648,
   "a6614d5178f25cf0": 1798112645.809505,
   "1d5c685be1a29c3d": 1798113844.4089663,
-  "cf2b0a45e1122ae6": 1798113844.409084
+  "cf2b0a45e1122ae6": 1798113844.409084,
+  "c0c22fd9c5c388bc": 1798114968.5365813,
+  "12d3c7b4b1ab1e1b": 1798114968.5366683,
+  "e9f946600ad90516": 1798114968.5367007,
+  "3eef89416544c1a7": 1798114968.536723
  },
  "published": [
   {
@@ -506,6 +510,30 @@
    "ts": 1798104281.6790726,
    "writer": "strong",
    "text": "شرکت OpenAI قابلیت تولید صدا و موسیقی را به ChatGPT و Codex اضافه کرد\nشرکت OpenAI امکان ساخت ترک‌های صوتی چندلایه استریو از روی متن رو به ChatGPT و Codex اضافه کرده. این قابلیت برای تولید افکت صوتی، صدای محیط، موسیقی بی‌کلام و گفتار در ویدیوها و بازی‌ها طراحی شده و روی وب و دسکتاپ برای تمام پلن‌های پولی فعال شده.\nجالب‌ترین بخشش کنترل دقیق لایه‌ها و زمان‌بندیه؛ می‌تونین مشخص کنین هر صدا دقیقاً کِی وارد بشه (مثلاً باران مداوم و صدای رعد در ثانیه خاص) و بعد با پرامپت‌های بعدی، بلندی صدا یا زمان پخش رو ویرایش کنین.\nاز ساخت ترانه، آوازخوانی، سبک خواننده‌های خاص و کلون صدا پشتیبانی نمی‌کنه، امکان آپلود صدا به عنوان مرجع نداره و فعلاً در API یا حالت Instant ارائه نشده."
+  },
+  {
+   "title_en": "Ant Group's inclusionAI Open-Sources Agent-Venus Multimodal MoE Agent Models in 125B and 35B Sizes",
+   "title_fa": "بخش inclusionAI شرکت Ant Group مدل‌های ایجنت متن‌باز Agent-Venus را منتشر کرد",
+   "url": "https://pandaily.com/ant-group-inclusionai-agent-venus-multimodal-moe-agent-models-open-source",
+   "story_key": "antgroup-agent-venus-models",
+   "media": "review",
+   "message_id": 73,
+   "chat": "@Techpressomg",
+   "ts": 1798115004.8692353,
+   "writer": "strong",
+   "text": "بخش inclusionAI شرکت Ant Group مدل‌های ایجنت متن‌باز Agent-Venus را منتشر کرد\nبخش inclusionAI در شرکت Ant Group دو مدل چندوجهی و MoE به نام‌های Agent-Venus-125BA6B (با 6B پارامتر فعال) و 35BA3B (با 3B پارامتر فعال) رو روی Hugging Face منتشر کرده. این مدل‌ها برای کار با ابزارها، فایل‌ها، کدنویسی در ترمینال، مرورگر و کنترل دسکتاپ طراحی شدن.\nجالب‌ترین بخشش عملکرد و بهره‌وریشه؛ نسخه 125B در 17 تست از 20 بنچمارک ایجنت اول شده و با میانگین 68.2 از DeepSeek-V4.1-Flash-1017 با امتیاز 64.7 جلو زده. هر دو مدل روی VisBrowse دقت رو بالا بردن و هم‌زمان تولید توکن رو 61.7% و 81.4% کاهش دادن.\nمدل 125B با مجوز Qwen Community License 1.0 عرضه شده و طبق راهنما روی 4 تا GPU با vLLM و پنجره 256K اجرا می‌شه، اما نسخه 35B مجوز Apache 2.0 داره."
+  },
+  {
+   "title_en": "Ant Group's inclusionAI Open-Sources Ling-Harness, a Terminal Coding Agent for Long-Horizon Tasks",
+   "title_fa": "بخش inclusionAI شرکت Ant Group ایجنت کدنویسی متن‌باز Ling-Harness را منتشر کرد",
+   "url": "https://pandaily.com/ant-group-inclusionai-ling-harness-terminal-coding-agent-long-horizon-open-source",
+   "story_key": "antgroup-ling-harness-open-source",
+   "media": "review",
+   "message_id": 75,
+   "chat": "@Techpressomg",
+   "ts": 1798115028.3812413,
+   "writer": "strong",
+   "text": "بخش inclusionAI شرکت Ant Group ایجنت کدنویسی متن‌باز Ling-Harness را منتشر کرد\nبخش inclusionAI شرکت Ant Group ایجنت کدنویسی Ling-Harness رو با مجوز MIT روی GitHub منتشر کرده. این ابزار برای کارهای چندساعته طراحی شده و به‌صورت تعاملی، headless، سرور RPC یا SDK اجرا می‌شه. نسخه آماده اون برای macOS، Linux و Windows بدون نیاز به Node.js در دسترسه.\nجالب‌ترین بخشش مدیریت زمینه و خطاهاست؛ به‌جای تکیه بر پرامپت، با منطق قطعی خروجی‌های خراب رو اصلاح می‌کنه، دستورات تکراری رو متوقف می‌کنه و حین فشرده‌سازی زمینه، صورت مسئله رو نگه می‌داره. تایم‌اوت پیش‌فرض دستورات 600 ثانیه‌ست و می‌تونه کارها رو به ایجنت‌های فرعی موازی بسپاره.\nاین ابزار سیستم مجوز داخلی برای محدود کردن دسترسی فایل، شبکه یا اطلاعات کاربری نداره و با دسترسی خود کاربر اجرا می‌شه، پس بهتره داخل container یا sandbox اجراش کنین."
   }
  ],
  "queue": [],
