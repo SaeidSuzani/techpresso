@@ -161,6 +161,19 @@ name = "TechCrunch"
 url = "https://techcrunch.com/category/artificial-intelligence/feed/"
 kind = "news"
 
+# شرکت‌های چینی: از این دو سایت فقط خبر شرکت‌ها و مدل‌های هوش مصنوعی زیر برداشته می‌شود (نه ماشین، ربات، موشک و ...)
+[[feeds]]
+name = "Pandaily"
+url = "https://pandaily.com/feed/"
+only = '\b(Qwen|Tongyi|Wan ?\d|DeepSeek|Kimi|Moonshot|GLM|Z\.ai|Zhipu|Hunyuan|Hy ?\d|Hy World|Yuanbao|WorkBuddy|MiniMax|Hailuo|Doubao|Dola|Seedance|Seedream|Seed ?\d|TRAE|CapCut|Kling|Manus|StepFun|ERNIE|Ernie|MiMo|LongCat|LingBot|inclusionAI|Mureka|Vidu|PixVerse)'
+kind = "news"
+
+[[feeds]]
+name = "TechNode"
+url = "https://technode.com/feed/"
+only = '\b(Qwen|Tongyi|Wan ?\d|DeepSeek|Kimi|Moonshot|GLM|Z\.ai|Zhipu|Hunyuan|Hy ?\d|Hy World|Yuanbao|WorkBuddy|MiniMax|Hailuo|Doubao|Dola|Seedance|Seedream|Seed ?\d|TRAE|CapCut|Kling|Manus|StepFun|ERNIE|Ernie|MiMo|LongCat|LingBot|inclusionAI|Mureka|Vidu|PixVerse)'
+kind = "news"
+
 [[feeds]]
 name = "The Verge"
 url = "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
