@@ -174,7 +174,8 @@
   "47c8b3394061b9a3": 1798054544.1118908,
   "ed787b9694994ef7": 1798058989.0112147,
   "fa035a94507ef2b4": 1798064535.343304,
-  "c5422d67a938a2f0": 1798084878.0871527
+  "c5422d67a938a2f0": 1798084878.0871527,
+  "68a889451eeae8eb": 1798103057.8070233
  },
  "published": [
   {
@@ -488,7 +489,80 @@
    "text": "شرکت OpenAI یکی از مدل‌های برنامه به نام GPT-Ada را برای انیمیشن‌سازی سه‌بعدی معرفی کرد\nشرکت OpenAI یکی از مدل‌های برنامه به نام GPT-Ada رو از طریق برنامه OpenAI Voyager به شرکت‌های منتخب و سازمان‌های پژوهشی آورده. این مدل می‌تونه با نوشتن کد و ابزارهای سه‌بعدی، انیمیشن‌ها و محیط‌های قابل ویرایش بسازه.\nجالب‌ترین بخشش شبیه‌سازی فیزیکی و نوری پیچیده‌شه؛ مدل تونسته جریان‌های زیرآبی رو در 9 میلیون سلول شبکه حساب کنه یا برخورد قطره باران رو با دقت 0.14 میلی‌متر شبیه‌سازی کنه و حتی دنیای انیمیشن رو به بازی قابل اجرا تبدیل کنه.\nاین قابلیت فعلاً فقط از طریق برنامه OpenAI Voyager برای شرکت‌ها و سازمان‌های پژوهشی منتخب در دسترسه."
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "68a889451eeae8eb",
+    "url": "https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks",
+    "raw_url": "https://the-decoder.com/chatgpt-and-codex-now-turn-text-prompts-into-layered-stereo-audio-tracks/",
+    "title": "ChatGPT and Codex now turn text prompts into layered stereo audio tracks",
+    "snippet": "ChatGPT and Codex can now generate stereo audio tracks for videos, games, and animations, complete with sound effects, ambient sounds, instrumental music, and synthetic speech. Users can control timing and volume right in the prompt. Songs, singing, and voice cloning are still off-limits. The article ChatGPT and Codex now turn text prompts into layered stereo audio tracks appeared first on The Decoder .",
+    "source": "The Decoder",
+    "kind": "news",
+    "ts": 1798102206
+   },
+   "score": 9,
+   "story_key": "openai-chatgpt-codex-audio-tracks-launch",
+   "alts": [],
+   "guide": false,
+   "queued_at": 1798103057.8073144,
+   "draft": {
+    "post": {
+     "publish": true,
+     "reason": "Official rollout of text-to-audio generation in ChatGPT and Codex with specific features and limitations.",
+     "emoji": "📌",
+     "title": "شرکت OpenAI قابلیت تولید صدا و موسیقی را به ChatGPT و Codex اضافه کرد",
+     "summary": "شرکت OpenAI امکان ساخت ترک‌های صوتی چندلایه استریو از روی متن رو به ChatGPT و Codex اضافه کرده. این قابلیت برای تولید افکت صوتی، صدای محیط، موسیقی بی‌کلام و گفتار در ویدیوها و بازی‌ها طراحی شده و روی وب و دسکتاپ برای تمام پلن‌های پولی فعال شده.",
+     "highlight": "جالب‌ترین بخشش کنترل دقیق لایه‌ها و زمان‌بندیه؛ می‌تونین مشخص کنین هر صدا دقیقاً کِی وارد بشه (مثلاً باران مداوم و صدای رعد در ثانیه خاص) و بعد با پرامپت‌های بعدی، بلندی صدا یا زمان پخش رو ویرایش کنین.",
+     "caveat": "از ساخت ترانه، آوازخوانی، سبک خواننده‌های خاص و کلون صدا پشتیبانی نمی‌کنه، امکان آپلود صدا به عنوان مرجع نداره و فعلاً در API یا حالت Instant ارائه نشده.",
+     "media_order": [
+      33
+     ],
+     "album": [],
+     "source_url": "https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex",
+     "cover_title": "ChatGPT Audio",
+     "status": "update"
+    },
+    "media": [
+     "https://x.com/OpenAI/status/1968395215536042241",
+     "https://help.openai.com/og-image.png",
+     "https://images.ctfassets.net/j22is2dtoxu1/1gnKW6ZHImI69W10329ZKE/d878efd57cbcdc4b8f37c33602c076fd/Europa_16x9_Static.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/2g5e4AHl1DqnWvRNUV9Qsn/ec06f34ee8db26f048a32770062d87cf/Image_understanding__1_.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/6gui9wlnzRcYKTi7TQfE0W/b112db8f57c159c93389c335fd94331c/following-complex-instructions.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/e5VFkwNX33iU6xdbT1Llc/5369768735af89b848b6694d0e45dd21/expert-level-tasks.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/3lGELIUPS5mGeFyZbsYC7V/eadb977bc2cfb5f1bbbd1b721986d5af/browsecomp-internal.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/33WX9pLdkbnk3KR2RQDuEN/02bc10c01c7ffcfc1abda8794b621326/Screenshot_2026-06-10_at_13.35.41_2x__1_.png?q=80&fm=webp&w=310",
+     "https://images.ctfassets.net/j22is2dtoxu1/64Gf8j77BNSukeU1nJS3kN/4792e6a227c4137a043b32f415657bb9/Screenshot_2026-06-10_at_9.28.55_AM.png?q=80&fm=webp&w=425",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-42c382e8919222ca76fb3a1a/11e141f2c5d0a0d45437e44cf726bfdc/image.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-e5b17caf2d426949b0749916/bd6e50fc647b699b51a6dd84c2f81eb6/image.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-381dac8c40ab4bae4fbadb2f/ab87c7eae026218222dd1ec4d757d4bd/image.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-bb477e0a041adca52db04dd5/ff20bc9bfde296996ecfa558b7519a2a/image.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-5affc4bc052d8e7034e240fc/0a19be2b1c650cab5eaecd91143d9ab2/image__281_29.png?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-3cdd73618024ab8950e30ac5/d52a31f6492c1b3b1fec1bbcc97c07cd/AD_4nXdzDpE-gfBWvrTQ87epy-HFIBZldhIjPOvtbEoWmbMHDfT0CBojbDIc3uHIDouK1G5QLc17tafodtwwjozI9OyK56OY9YCh6FPmR3MzaayL19FbP34OlZnSM_4z?q=80&fm=webp&w=390",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-e234e8814f49a4f008de09da/d1147568387547b5e5be21e26db2b0cc/convo_drafts.lossless.webp",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-d7c2ef7a8ad4833087c4481c/792273eb65309b301a1e2ae3a5d581df/AD_4nXcagUHzhFAJ77sucpXjut4iqJGpQQgnecvFpczN2Z8pb7e8jj3iMRRAQ3VDBtO9whmiwlI7SrycQgB05V0YsGI8Uz6TEHE25VoE6j1-T3Oy16p2dwZU1FFlNGOu?q=80&fm=webp&w=620",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-e5efbee0ae42235cf5459bfd/15e78aa1d079e62b3062e635024b09a3/AD_4nXdMb6umeD6hhe5C8CLCWVjjuovVrK2CvIc_pgDMOV14KWP2piNgaXSUPmO3EZ1Kh1V2vreRtSt77uH2Vw6pKsm18Ikw_1Loz53akTT7w6ObJ2F2xrpRRk9C1ls9?q=80&fm=webp&w=400",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-fb83fbf1e96cc973c83c0f86/a376abdb63ff875da139d9403be5f36f/AD_4nXccArn8klVtK-yRYmHTRf2SAIxhtBeF7HOrqJJRYEPjSzY6_oKWXcKyOu_Mzm1hKgr3QemFA4irLzkqokWC6dYD4xNK8xBncOXBHbeuUfHDvb4c4SImBliYLuf2?q=80&fm=webp&w=420",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-af23d1c6c707122243cfa480/81e43efab6b2a56f5fe1cd38295f2bb2/AD_4nXdKLHEesAx8oF4R4LNwsIgftAV0zc_d72fTxfw_jms5REbzzBa7Qau2In4B2PDlbNl6L4S30pf_Y-7EdoElm6i3KmIeMrwhf03vZZ3L3l0YkgWQhwKVv13qtZyo?q=80&fm=webp&w=1536",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-75cfda33f0afb2db20b05f32/129c73512932a932f6d61b5db5e6f7e2/AD_4nXeVpORC8zTP-D3ctiYCgHwyW3cINg2DuLzYdAEt3VOK0VKvBAWJQ1lhpz0ThkfcgLNtmQjg1rdQ3LQspcFnrbeAYgZgHN2dTGoj3c7AtHvHLPyTcWkO4JEcJyTP?q=80&fm=webp&w=420",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-9d8031745ca40a3c54808a14/e9e6a4f3272e94868ca6f4cbe66c97ea/AD_4nXdx0xvUMu7k2329Y9KWsEzX-7r6dYFy7XuZFHETFnGWCLWWhPdFrDFzuALMTQwLjAmxpJuFUmSRYkTuG01qn-iJcV5MggMPqwuZs647yXrq4ey6t3xtxf8Ejv_d?q=80&fm=webp&w=420",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-bc7baab448365e64b05009d1/59d1f12eafd281e19abc1cf5fe30d8bd/AD_4nXd0p_mRlTA_FnrPiIV0jH_tzHwCId0GfaySOwJW1KcIPxdMybi8lQNl-QvFbfJE2zn0_tzugcvyqArLXeeuxgz05Yrid11hkGVzsRJF-aD4UQkfjjqriR_jgSMh?q=80&fm=webp&w=420",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-6616c7acf1e6b07c4375fe8f/2158ee3a9901fec23de9d2f502725f2e/image.png?q=80&fm=webp&w=450",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-3c0dd58f7ad0ddc05ac5bbad/ad7b4c2a46951cfed269ea5d73c1e769/Screenshot_2025-02-25_at_4_24_03_E2_80_AFPM.png?q=80&fm=webp&w=402",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-15d48bb41027ab4c12d734b5/3dd58f3ea68f18ba15146724ab46ef0d/image.png?q=80&fm=webp&w=560",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-85f12be24fda84bf8b196e42/c864123ff87472515361af2883eafb5f/canvas-sharing-short.q90.webp",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-6556a8667ac6951f2f100fdd/7c729e9ac1a4e8c19784bd550c38c2fc/Custom_2BInstructions_2BUI.png?q=80&fm=webp&w=350",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-cdaecdf9bcdaa1448f5b5674/203abd5f0c2930e67943c7d9ad7eaca4/AD_4nXc6Yrl0VAWKWtH0GECNN-FtImdMfgdYXUyrpLVWkA0wLQOlZZ1BnPAF_YhopSPdRZ7B6LwpvwgfoTUBzZXVl5_-L5WpBAYec6oVE4-0-XJ_PPUkx24m3LpAgUAy?q=80&fm=webp&w=330",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-1aecb5e619ee51a5b7b85f0e/4d563e2a16337ffdba3216a373fa8ba0/AD_4nXd1o16dhWtMte7xA2AYZXivAghKAI-r-E0Fc60Lb2g6ftbsr9iIzOjshVrXQcTw5aJtZjWlqd1N3KZ91AvJraYi5TlSSX7xRN5ZXN4uN788H28C9TMPlJ4-sjMC?q=80&fm=webp&w=90",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-1f9186fb7887e515a6036855/1250b45048a780a42dccac2f412eb65a/AD_4nXc2e7Kf7xmMuaOpFxDvhBrW7VSUCcqSiKmbTWAKl9rXr1yAwEYVe-OBPNVdyIzP9ya4EOM2-ORKGqLGa0ca0c_Xj3BokIFxivnkdWjG5ifss-gznx_93GTfuOd9?q=80&fm=webp&w=400",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-8ae5b85edc783ff22ef6a4ef/32a62da5c9f701d22c2aca0aa324b408/AD_4nXf1UN0qvbHRoZi5V28X86BH614j43lPiYI9VFry3u0RU8oacZc9JyICW0qBzlZl4iUUiMITDsDHoO_fZJ_2N-8TWBsK_1_8YEYIaDEKpukBT8FgaS4KK6aEl4Po?q=80&fm=webp&w=270",
+     "https://images.ctfassets.net/j22is2dtoxu1/intercom-img-412da42b72c5b70efb883b5e/be57ea9e9471945856dd3e210ed2c80b/BetaPanel.png?q=80&fm=webp&w=1468",
+     "https://the-decoder.com/wp-content/uploads/2026/12/codex_sounds.mp4",
+     "https://the-decoder.com/wp-content/uploads/2026/12/openai_chatgpt-3.png"
+    ]
+   }
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
