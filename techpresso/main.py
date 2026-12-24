@@ -24,7 +24,8 @@ PROOF_WAITS = 3  # how many runs (20 minutes each) a post may wait for its proof
 LOW_VALUE_PRIMARY = ("github.com", "arxiv.org", "huggingface.co")
 # Sites that stamp their own logo on screenshots/videos: we use their TEXT, never their own media.
 # Official videos they embed (a company's X post or YouTube video) are kept - those carry no watermark.
-WATERMARK_SITES = ("testingcatalog.com",)
+# (Pandaily and TechNode put their own drawn or reused pictures on stories: same treatment.)
+WATERMARK_SITES = ("testingcatalog.com", "pandaily.com", "technode.com")
 WATERMARK_X_ACCOUNTS = ("testingcatalog", "nima_owji", "btibor91", "legit_api", "aibattle_", "m1astra",
                         "alexalbert__leaks", "testingcatalogai")
 
@@ -49,7 +50,7 @@ OFFICIAL_X = {"openai", "openaidevs", "chatgptapp", "anthropicai", "claudeai", "
               "googleaistudio", "geminiapp", "antigravity", "meta", "aiatmeta", "mistralai", "xai", "grok",
               "perplexity_ai", "cursor_ai", "alibaba_qwen", "kimi_moonshot", "deepseek_ai", "elevenlabsio",
               "huggingface", "microsoft", "nvidia", "nvidiaai", "github", "apple", "adobe", "spotify", "runwayml",
-              "thinkymachines", "artificialanlys", "arena"}
+              "thinkymachines", "artificialanlys", "arena", "zai_org", "tencenthunyuan", "alibaba_wan", "kling_ai"}
 
 
 def trusted_x_account(author):
