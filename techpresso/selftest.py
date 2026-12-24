@@ -61,6 +61,16 @@ GUIDES = [
     ("ElevenLabs releases Scribe v3, a new speech-to-text model with an API", "The model is available today in the API and the app.", False)]
 
 
+# (title, snippet, may the "small app connected to an AI" rule leave it out?)
+APP_LINKS = [
+    ("Popular to-do app Things now works with ChatGPT and Claude", "The maker of the to-do app added MCP support in public beta, so AI assistants can create to-dos and projects.", True),
+    ("Recipe manager Paprika can now be connected to Claude", "A new MCP connector lets the assistant add recipes to the app.", True),
+    ("Spotify now works inside ChatGPT", "Users can build playlists by chatting after connecting their account.", False),
+    ("WhatsApp opens up to third-party AI assistants", "ChatGPT and Claude can now be connected in the app.", False),
+    ("ChatGPT gets 40 new app connectors for all users", "OpenAI adds a directory of apps that everybody can connect.", False),
+    ("Hermes Desktop 2 launches with a built-in AI agent", "The redesigned desktop app can now plan and carry out tasks on its own.", False)]
+
+
 def _chart(path, stamp=""):
     im = Image.new("RGB", (1000, 600), "white")
     d = ImageDraw.Draw(im)
@@ -93,6 +103,13 @@ def run(triage_models, look_models):
         for i, (t, _, want) in enumerate(GUIDES):
             got = (kinds.get(i) or {}).get("type")
             show(f"{'guide' if want else 'launch, not a guide'}", (got == "guide") == want and bool(got), f"{got}: {t[:60]}")
+        from .main import minor_app_link
+        links = [{"title": t, "snippet": s, "source": "test", "kind": "news"} for t, s, _ in APP_LINKS]
+        flags = editor.triage(triage_models, links, [])
+        for i, (t, _, want) in enumerate(APP_LINKS):
+            r = flags.get(i) or {}
+            out = minor_app_link({"editor": {}}, [(links[i], r)], int(r.get("score") or 0))
+            show(f"app link: {'left out' if want else 'kept'}", bool(r) and out == want, f"flag {r.get('minor_app_link')}, score {r.get('score')}: {t[:60]}")
         res = editor.triage(triage_models, cands, RECENT)
         for i, (t, _, want) in enumerate(NEWS):
             r = res.get(i) or {}
