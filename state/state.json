@@ -190,7 +190,8 @@
   "bf20d7d609998c10": 1798118524.9295592,
   "575563c5ebb0cf42": 1798124975.5301278,
   "030bc2c4c896d301": 1798126902.9384146,
-  "e1e483354d52a5de": 1798129333.5813706
+  "e1e483354d52a5de": 1798129333.5813706,
+  "6d367b67e29680b0": 1798136483.8867068
  },
  "published": [
   {
@@ -552,7 +553,26 @@
    "text": "شرکت Cultured Code اتصال Things به ChatGPT و Claude را با MCP منتشر کرد\nسازنده اپلیکیشن Things پشتیبانی از MCP رو به‌صورت بتای عمومی عرضه کرده تا کاربرها بتونن این اپ رو به ChatGPT، Claude و Grok وصل کنن. با آپدیت به نسخه 3.26، دستیارهای هوش مصنوعی می‌تونن کارها و پروژه‌ها رو بسازن، با یادداشت و تیتر مرتبشون کنن و وضعیتشون رو پیگیری کنن.\nجالب‌ترین بخشش داشتن دو سرور مجزا برای مک و موبایله؛ سرور محلی روی مک اجرا می‌شه و دسترسی کامل به داده‌های Things می‌ده. سرور ابری هم برای اپ‌های موبایل و ایجنت‌هایی مثل Dot در ChatGPT طراحی شده تا روی همه دستگاه‌ها و در پس‌زمینه کار جدید اضافه کنن.\nاین قابلیت هنوز در بتای عمومیه و راه‌اندازی سرورها نیاز به تنظیم داره؛ ضمن اینکه سرور ابری فقط می‌تونه کار و پروژه بسازه یا ویرایش کنه و اجازه خوندن داده‌های فعلی شما رو نداره."
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "6d367b67e29680b0",
+    "url": "https://theverge.com/ai-artificial-intelligence/1062692/rabbit-r1-rebirth-os3-software-update",
+    "raw_url": "https://www.theverge.com/ai-artificial-intelligence/1062692/rabbit-r1-rebirth-os3-software-update",
+    "title": "Rabbit R1 gets a ‘rebirth’ with OS3 software overhaul",
+    "snippet": "Rabbit has updated the R1, one of the first dedicated AI gadgets to hit the market, with new software that it calls a \"rebirth\" for the poorly received hardware. OS3 - which it calls an \"agentic operating system\" - arrives on the R1 having previously launched on macOS, Windows, and Linux in September. When the […]",
+    "source": "The Verge",
+    "kind": "news",
+    "ts": 1798135200
+   },
+   "score": 7,
+   "story_key": "rabbit-r1-os3-update",
+   "alts": [],
+   "guide": false,
+   "queued_at": 1798136483.887039,
+   "strong_since": 1798136486.6134052
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
