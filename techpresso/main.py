@@ -579,6 +579,47 @@ def confirmed_repeat(models, cand, recent):
         return False
 
 
+# News that a small app can now be connected to ChatGPT, Claude, ... is not posted. The AI only raises a flag;
+# the locks below decide, and in any doubt the story goes on as usual. What is left out is always reported.
+BIG_APPS = re.compile(
+    r"\b(Spotify|WhatsApp|Instagram|Facebook|Messenger|Telegram|YouTube|TikTok|Netflix|Discord|Reddit|LinkedIn|Pinterest|"
+    r"Snapchat|Signal|Threads|Notion|Canva|Figma|Adobe|Photoshop|Slack|Zoom|Teams|Outlook|Gmail|Google|Drive|OneDrive|Dropbox|"
+    r"Excel|PowerPoint|Office|Windows|Android|GitHub|GitLab|VS Code|Cursor|Jira|Trello|Todoist|Obsidian|Evernote|WordPress|"
+    r"Shopify|Amazon|eBay|PayPal|Stripe|Uber|Airbnb|Booking|Expedia|DoorDash|Duolingo|Grammarly|Zapier|n8n|Airtable|HubSpot|"
+    r"Salesforce|Blender|Unity|Unreal|Steam|Xbox|PlayStation|Apple Music|Apple Health|CarPlay|Chrome|Safari|Firefox|Edge|Brave)\b", re.I)
+AI_MAKER_NEWS = re.compile(
+    r"^\W*(OpenAI|ChatGPT|Codex|Anthropic|Claude|Google|Gemini|DeepMind|Microsoft|Copilot|Meta|Muse|Apple|Siri|xAI|SpaceXSI|Grok|"
+    r"Perplexity|Mistral|DeepSeek|Qwen|Alibaba|Kimi|Moonshot|Amazon|Alexa|NVIDIA|Samsung|ElevenLabs|Hugging Face)\b", re.I)
+
+
+def minor_app_link(cfg, members, best):
+    """True only if every report of the story carries the flag and no lock says it may matter."""
+    if cfg["editor"].get("minor_app_links", "report") != "report" or best >= 9:
+        return False
+    for c, s in members:
+        text = f"{c['title']} {c.get('snippet') or ''}"
+        if (s.get("minor_app_link") is not True or s.get("type") == "guide" or c["kind"] == "lab"
+                or BIG_APPS.search(text) or AI_MAKER_NEWS.search(c["title"])):
+            return False
+    return True
+
+
+def report_left_out(st):
+    """Once a day: the stories left out by the rule above. They stay in memory until the message was really sent."""
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    left = st.d.get("left_out") or []
+    if not left or now.hour < 6 or st.d.get("left_out_told") == today:
+        return
+    part = left[:12]
+    lines = [f"🗂 این {len(part)} خبر منتشر نشد، چون فقط درباره‌ی وصل شدن یه اپ کوچیک به ChatGPT، Claude و مشابهشون بود.",
+             "اگه کدومش به نظرتون مهمه، خودتون می‌تونید بذاریدش. وگرنه کاری لازم نیست."]
+    lines += [f"\n• {x['title'][:140]}\n{x['url'][:160]}" for x in part]
+    if telegram.notify("\n".join(lines)):
+        st.d["left_out"] = left[len(part):]
+        st.d["left_out_told"] = today
+
+
 def _words(t):
     return {w for w in re.findall(r"[a-z0-9][a-z0-9.\-]+", (t or "").lower()) if len(w) > 2}
 
@@ -678,6 +719,10 @@ def run(cfg):
                         log.info("skip (duplicate of a recent post): %s", members[0][0]["title"])
                         continue
                     log.info("not a duplicate after a closer look: %s", members[0][0]["title"])
+                if minor_app_link(cfg, members, best):
+                    log.info("left out, goes to the daily list (small app connected to an AI): %s", members[0][0]["title"])
+                    st.d.setdefault("left_out", []).append({"title": members[0][0]["title"], "url": members[0][0]["raw_url"]})
+                    continue
                 # prefer the official source, then the highest score
                 members.sort(key=lambda cs: (cs[0]["kind"] != "lab", -int(cs[1].get("score") or 0)))
                 lead = members[0][0]
@@ -734,6 +779,7 @@ def run(cfg):
             st.save()
 
     daily_report(st)
+    report_left_out(st)
     st.save()
 
 
