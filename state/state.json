@@ -537,28 +537,21 @@
    "ts": 1798115028.3812413,
    "writer": "strong",
    "text": "بخش inclusionAI شرکت Ant Group ایجنت کدنویسی متن‌باز Ling-Harness را منتشر کرد\nبخش inclusionAI شرکت Ant Group ایجنت کدنویسی Ling-Harness رو با مجوز MIT روی GitHub منتشر کرده. این ابزار برای کارهای چندساعته طراحی شده و به‌صورت تعاملی، headless، سرور RPC یا SDK اجرا می‌شه. نسخه آماده اون برای macOS، Linux و Windows بدون نیاز به Node.js در دسترسه.\nجالب‌ترین بخشش مدیریت زمینه و خطاهاست؛ به‌جای تکیه بر پرامپت، با منطق قطعی خروجی‌های خراب رو اصلاح می‌کنه، دستورات تکراری رو متوقف می‌کنه و حین فشرده‌سازی زمینه، صورت مسئله رو نگه می‌داره. تایم‌اوت پیش‌فرض دستورات 600 ثانیه‌ست و می‌تونه کارها رو به ایجنت‌های فرعی موازی بسپاره.\nاین ابزار سیستم مجوز داخلی برای محدود کردن دسترسی فایل، شبکه یا اطلاعات کاربری نداره و با دسترسی خود کاربر اجرا می‌شه، پس بهتره داخل container یا sandbox اجراش کنین."
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "030bc2c4c896d301",
-    "url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude",
-    "raw_url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
-    "title": "Popular to-do app Things now works with ChatGPT and Claude",
-    "snippet": "Users can now ask their preferred AI assistant to create to-dos, organize projects, and manage their schedules in Things.",
-    "source": "TechCrunch",
-    "kind": "news",
-    "ts": 1798124400
-   },
-   "score": 8,
+   "title_en": "Popular to-do app Things now works with ChatGPT and Claude",
+   "title_fa": "شرکت Cultured Code اتصال Things به ChatGPT و Claude را با MCP منتشر کرد",
+   "url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude",
    "story_key": "things-ai-integration-chatgpt-claude",
-   "alts": [],
-   "guide": false,
-   "queued_at": 1798126902.9387836,
-   "strong_since": 1798126914.061012
+   "media": "review",
+   "message_id": 77,
+   "chat": "@Techpressomg",
+   "ts": 1798128238.0845132,
+   "writer": "strong",
+   "text": "شرکت Cultured Code اتصال Things به ChatGPT و Claude را با MCP منتشر کرد\nسازنده اپلیکیشن Things پشتیبانی از MCP رو به‌صورت بتای عمومی عرضه کرده تا کاربرها بتونن این اپ رو به ChatGPT، Claude و Grok وصل کنن. با آپدیت به نسخه 3.26، دستیارهای هوش مصنوعی می‌تونن کارها و پروژه‌ها رو بسازن، با یادداشت و تیتر مرتبشون کنن و وضعیتشون رو پیگیری کنن.\nجالب‌ترین بخشش داشتن دو سرور مجزا برای مک و موبایله؛ سرور محلی روی مک اجرا می‌شه و دسترسی کامل به داده‌های Things می‌ده. سرور ابری هم برای اپ‌های موبایل و ایجنت‌هایی مثل Dot در ChatGPT طراحی شده تا روی همه دستگاه‌ها و در پس‌زمینه کار جدید اضافه کنن.\nاین قابلیت هنوز در بتای عمومیه و راه‌اندازی سرورها نیاز به تنظیم داره؛ ضمن اینکه سرور ابری فقط می‌تونه کار و پروژه بسازه یا ویرایش کنه و اجازه خوندن داده‌های فعلی شما رو نداره."
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
