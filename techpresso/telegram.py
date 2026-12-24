@@ -142,5 +142,6 @@ def notify(text, reply_to=None):
         if reply_to:  # hangs on the post it talks about, so the two are never mixed up
             data["reply_parameters"] = json.dumps({"message_id": reply_to, "allow_sending_without_reply": True})
         _api("sendMessage", data)
+        return True
     except Exception as e:  # noqa
         log.warning("admin notify failed: %s", redact(e))
