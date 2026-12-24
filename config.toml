@@ -165,13 +165,13 @@ kind = "news"
 [[feeds]]
 name = "Pandaily"
 url = "https://pandaily.com/feed/"
-only = '\b(Qwen|Tongyi|Wan ?\d|DeepSeek|Kimi|Moonshot|GLM|Z\.ai|Zhipu|Hunyuan|Hy ?\d|Hy World|Yuanbao|WorkBuddy|MiniMax|Hailuo|Doubao|Dola|Seedance|Seedream|Seed ?\d|TRAE|CapCut|Kling|Manus|StepFun|ERNIE|Ernie|MiMo|LongCat|LingBot|inclusionAI|Mureka|Vidu|PixVerse)'
+only = '\b(Qwen|Tongyi|Wan ?\d|DeepSeek|Kimi|Moonshot|GLM|Z\.ai|Zhipu|Hunyuan|Hy ?\d|Hy World|Yuanbao|WorkBuddy|MiniMax|Hailuo|Doubao|Dola|Seedance|Seedream|Seed ?\d|TRAE|CapCut|Kling|Manus|StepFun|ERNIE|Ernie|MiMo|Mureka|Vidu|PixVerse)'
 kind = "news"
 
 [[feeds]]
 name = "TechNode"
 url = "https://technode.com/feed/"
-only = '\b(Qwen|Tongyi|Wan ?\d|DeepSeek|Kimi|Moonshot|GLM|Z\.ai|Zhipu|Hunyuan|Hy ?\d|Hy World|Yuanbao|WorkBuddy|MiniMax|Hailuo|Doubao|Dola|Seedance|Seedream|Seed ?\d|TRAE|CapCut|Kling|Manus|StepFun|ERNIE|Ernie|MiMo|LongCat|LingBot|inclusionAI|Mureka|Vidu|PixVerse)'
+only = '\b(Qwen|Tongyi|Wan ?\d|DeepSeek|Kimi|Moonshot|GLM|Z\.ai|Zhipu|Hunyuan|Hy ?\d|Hy World|Yuanbao|WorkBuddy|MiniMax|Hailuo|Doubao|Dola|Seedance|Seedream|Seed ?\d|TRAE|CapCut|Kling|Manus|StepFun|ERNIE|Ernie|MiMo|Mureka|Vidu|PixVerse)'
 kind = "news"
 
 [[feeds]]
