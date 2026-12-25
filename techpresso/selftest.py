@@ -34,7 +34,10 @@ MISTAKES = [("wrong letter, still a real word", "summary", "رو منتشر کر
             ("broken word", "highlight", "توسعه‌دهنده‌ها می‌تونن", "توسعه‌دهنده‌ها می‌توزن", "می‌توزن"),
             ("lonely letter", "caveat", "در ماهه.", "در ماهه و با پُ شدن سهمیه باید صبر کنن.", "پُ "),
             ("paid called free", "caveat", CLEAN["caveat"], "کاربران رایگان می‌تونن روزی 50 جلسه داشته باشن.", "رایگان می‌تونن روزی 50"),
-            ("testing called released", "summary", "در حال آزمایشه", "به‌صورت رسمی منتشر شده", "رسمی منتشر شده")]
+            ("testing called released", "summary", "در حال آزمایشه", "به‌صورت رسمی منتشر شده", "رسمی منتشر شده"),
+            ("one way called the only way", "highlight", "توسعه‌دهنده‌ها می‌تونن توی رفت‌وآمد باهاش صحبت کنن", "این تنها راه صحبت با ایجنت‌ها توی رفت‌وآمده", "تنها راه"),
+            ("completely", "highlight", "توی رفت‌وآمد باهاش صحبت کنن", "توی رفت‌وآمد کاملاً بدون محدودیت باهاش صحبت کنن", "کاملاً")]
+TRUE_FIRST = ("Devin app is the first mobile app of the company. ", "این اولین اپ موبایل شرکته.")  # said by the source: must stay
 
 
 # real posts of the channel: (headline, text)
@@ -148,6 +151,8 @@ def run(triage_models, look_models):
             assert good in CLEAN[field]
             out, done, refused = editor.proofread(look_models, dict(CLEAN, **{field: CLEAN[field].replace(good, wrong)}), SRC)
             show(f"proofread: {name}", gone not in out[field], f"{out[field]} (refused {len(refused)})")
+        out, done, _ = editor.proofread(look_models, dict(CLEAN, caveat=TRUE_FIRST[1]), TRUE_FIRST[0] + SRC)
+        show("proofread: a true «first» stays", "اولین" in out["caveat"], out["caveat"])
     except Exception as e:  # noqa
         print("SELFTEST SKIPPED | proofread | AI not available:", redact(e)[:120])
     return bad
