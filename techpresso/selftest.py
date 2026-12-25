@@ -100,6 +100,18 @@ def run(triage_models, look_models):
         print(f"SELFTEST {'PASS' if good else 'FAIL'} | {name} | {detail}")
 
     try:
+        out, done, _ = editor.proofread(look_models, dict(CLEAN), SRC)
+        same = editor._numbers(" ".join(out.values())) == editor._numbers(" ".join(CLEAN.values()))
+        show("proofread: clean post is not damaged", len(done) <= 1 and same, "; ".join(f"{e['wrong']} -> {e['right']}" for e in done) or "no edits")
+        for name, field, good, wrong, gone in MISTAKES:
+            assert good in CLEAN[field]
+            out, done, refused = editor.proofread(look_models, dict(CLEAN, **{field: CLEAN[field].replace(good, wrong)}), SRC)
+            show(f"proofread: {name}", gone not in out[field], f"{out[field]} (refused {len(refused)})")
+        out, done, _ = editor.proofread(look_models, dict(CLEAN, caveat=TRUE_FIRST[1]), TRUE_FIRST[0] + SRC)
+        show("proofread: a true «first» stays", "اولین" in out["caveat"], out["caveat"])
+    except Exception as e:  # noqa
+        print("SELFTEST SKIPPED | proofread | AI not available:", redact(e)[:120])
+    try:
         cands = [{"title": t, "snippet": s, "source": "test", "kind": "news"} for t, s, _ in NEWS]
         from .main import confirmed_repeat, is_duplicate
         kinds = editor.triage(triage_models, [{"title": t, "snippet": s, "source": "test", "kind": "lab"} for t, s, _ in GUIDES], [])
@@ -143,16 +155,4 @@ def run(triage_models, look_models):
             show(f"repeat: {name}", bool(hit) == want, f"{'repeat of ' + hit['title_fa'][:60] if hit else 'new'}")
     except Exception as e:  # noqa
         print("SELFTEST SKIPPED | repeat | AI not available:", redact(e)[:120])
-    try:
-        out, done, _ = editor.proofread(look_models, dict(CLEAN), SRC)
-        same = editor._numbers(" ".join(out.values())) == editor._numbers(" ".join(CLEAN.values()))
-        show("proofread: clean post is not damaged", len(done) <= 1 and same, "; ".join(f"{e['wrong']} -> {e['right']}" for e in done) or "no edits")
-        for name, field, good, wrong, gone in MISTAKES:
-            assert good in CLEAN[field]
-            out, done, refused = editor.proofread(look_models, dict(CLEAN, **{field: CLEAN[field].replace(good, wrong)}), SRC)
-            show(f"proofread: {name}", gone not in out[field], f"{out[field]} (refused {len(refused)})")
-        out, done, _ = editor.proofread(look_models, dict(CLEAN, caveat=TRUE_FIRST[1]), TRUE_FIRST[0] + SRC)
-        show("proofread: a true «first» stays", "اولین" in out["caveat"], out["caveat"])
-    except Exception as e:  # noqa
-        print("SELFTEST SKIPPED | proofread | AI not available:", redact(e)[:120])
     return bad
