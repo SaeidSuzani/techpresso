@@ -605,19 +605,11 @@
  "bad_feeds": {
   "xAI": [
    1797956362.75467,
-   "error"
+   "no news for 65 days"
   ],
   "Qwen": [
    1797956362.7546718,
    "no news for 459 days"
-  ],
-  "Anthropic": [
-   1798242100.0626519,
-   "error"
-  ],
-  "Claude": [
-   1798242100.0626547,
-   "error"
   ]
  },
  "triage_notice": 1798034631.0194998
