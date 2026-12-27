@@ -299,7 +299,7 @@ def _wait_or_go(entry, cfg, chat, what, error):
 
 
 STRONG_WAIT = 2 * 3600       # how long a story may wait for one of the better writing models
-STRONG_WAIT_BIG = 40 * 60    # big news (score 9-10) waits less
+BIG = 9                      # big news written by the light model is never published unseen: it goes to the admins
 
 
 def write_draft(entry, writer_models, item, article, pages, cands, recent, wait, done):
@@ -319,12 +319,12 @@ def write_draft(entry, writer_models, item, article, pages, cands, recent, wait,
             return post
         except Exception as e:  # noqa
             since = entry.setdefault("strong_since", time.time())
-            left = (STRONG_WAIT_BIG if int(entry.get("score") or 0) >= 9 else STRONG_WAIT) - (time.time() - since)
+            left = STRONG_WAIT - (time.time() - since)
             busy = any(c in str(e) for c in ("503", "429", "500", "overloaded", "high demand", "timed out"))
             if wait and busy and left > 0:
                 raise RuntimeError(f"waiting for a better writing model, now overloaded ({left / 60:.0f} minutes left)") from None
             log.info("the better writing models did not answer, the light one writes: %s", redact(e)[:80])
-    done["writer"] = "light"
+    done["writer"] = "light" if len(strong) < len(writer_models) else "strong"
     return editor.write_post(writer_models, item, article, pages, cands, recent)
 
 
@@ -519,8 +519,17 @@ def _process(entry, cfg, st, writer_model, chat, done):
                               "ویدیو رو دانلود کنید و با متن همین پست تو کانال اصلی بذارید.",
                               f"▶️ ویدیو: {yt['url']}"), res.get("message_id"))
         return "sent to the draft channel for review (official video only on YouTube)"
-    if (not m or m.get("source_url") == "cover") and cfg["media"].get("no_media", "review") == "review" \
-            and review and chat != review:
+    no_picture = not m or m.get("source_url") == "cover"
+    if done.get("writer") == "light" and int(entry.get("score") or 0) >= BIG and review and chat != review:
+        res = telegram.send_post(review, caption, m, preview=False)
+        st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
+                          "story_key": entry["story_key"], "media": "review (light writer)",
+                          "message_id": res.get("message_id"), "chat": review})
+        telegram.notify(_todo("خبر مهمیه، ولی مدل قوی 2 ساعت شلوغ بود و مدل سبک نوشتش؛ ممکنه متنش ایراد داشته باشه.",
+                              "متنش رو با منبع چک کنید" + (" و یه عکس یا ویدیوی مناسب بذارید روش" if no_picture else "")
+                              + "، بعد تو کانال اصلی منتشرش کنید.", f"منبع: {post['source_url']}"), res.get("message_id"))
+        return "sent to the draft channel for review (big news, written by the light model)"
+    if no_picture and cfg["media"].get("no_media", "review") == "review" and review and chat != review:
         # no clean photo/video: don't publish; send it to the draft channel and tell the admin
         res = telegram.send_post(review, caption, m, preview=False)
         telegram.notify(_todo("عکس یا ویدیوی مرتبط و بدون واترمارک براش پیدا نشد.",
