@@ -641,28 +641,22 @@
    "ts": 1798285653.765568,
    "writer": "strong",
    "text": "شرکت Alibaba مدل موسیقی HappyShrimp 2.0 را منتشر کرد\nشرکت Alibaba مدل هوش مصنوعی HappyShrimp 2.0 رو برای تولید آهنگ تا 10 دقیقه و تقلید صدای خواننده از فایل مرجع منتشر کرده. این مدل در سایت happyshrimp.ai (رایگان تا 2 فایل مرجع)، از طریق API و در چین به‌صورت اپ اندروید در دسترسه.\nجالب‌ترین بخشش دقت تقلید و ویرایشه؛ تکنیک آواز، تلفظ و لهجه منطقه‌ای رو شبیه‌سازی می‌کنه و می‌تونه تا 3 فایل رو ترکیب کنه یا هم‌خوانی بسازه. علاوه بر چینی، انگلیسی و کره‌ای، با پرامپت متنی می‌شه بخشی از شعر یا ملودی رو عوض کرد.\nپلن‌های پولی از ماهی 5 دلار شروع می‌شن و هر آهنگ در API حدود 3 سنت (با فایل مرجع 6 سنت) هزینه داره. استفاده از صدای دیگران در API مجوز می‌خواد و هشدار صوتی هوش مصنوعی در پایان آهنگ به‌طور پیش‌فرض فعاله، ولی توسعه‌دهنده‌ها می‌تونن خاموشش کنن."
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "9684d110fffe212e",
-    "url": "https://the-decoder.com/openai-says-its-ai-has-now-solved-the-stronger-version-of-a-millennium-prize-problem",
-    "raw_url": "https://the-decoder.com/openai-says-its-ai-has-now-solved-the-stronger-version-of-a-millennium-prize-problem/",
-    "title": "OpenAI says its AI has now solved the stronger version of a Millennium Prize Problem",
-    "snippet": "OpenAI says its AI proved the stronger version of the Birch and Swinnerton-Dyer conjecture in just six days. Math professor Abhishek Saha says the model developed two new theories that could fill hefty books. He sees signs of \"something RSI-like,\" or recursive self-improvement, at OpenAI. The article OpenAI says its AI has now solved the stronger version of a Millennium Prize Problem appeared first on The Decoder .",
-    "source": "The Decoder",
-    "kind": "news",
-    "ts": 1798368324
-   },
-   "score": 9,
+   "title_en": "OpenAI says its AI has now solved the stronger version of a Millennium Prize Problem",
+   "title_fa": "شرکت OpenAI اثبات نسخه قوی‌تر یکی از مسائل جایزه هزاره را منتشر کرد",
+   "url": "https://the-decoder.com/openai-says-its-ai-has-now-solved-the-stronger-version-of-a-millennium-prize-problem",
    "story_key": "openai-millennium-prize-math",
-   "alts": [],
-   "guide": false,
-   "queued_at": 1798369398.8574464,
-   "strong_since": 1798369416.2068307
+   "media": "photo",
+   "message_id": 1818,
+   "chat": "@Techpressoo",
+   "media_check": "checked",
+   "ts": 1798372144.2494488,
+   "writer": "light",
+   "text": "شرکت OpenAI اثبات نسخه قوی‌تر یکی از مسائل جایزه هزاره را منتشر کرد\nشرکت OpenAI نتایج جدید خودش رو روی گیت‌هاب منتشر کرده که نشون می‌ده هوش مصنوعی تونسته فرم قوی‌تر حدس Birch and Swinnerton-Dyer رو اثبات کنه. این اتفاق فقط چند روز بعد از ارائه اثبات فرم ضعیف‌تر در 19 دسامبر افتاده.\nجالب‌ترین بخشش سرعت بالای مدل تو خلق نظریه‌های ریاضی جديده؛ مدل طی این مدت دو نظریه ریاضی جدید توسعه داده که فقط یکی از اون‌ها چهار مقاله مفصل رو شامل می‌شه، و کل این کارها تنها در عرض چند هفته انجام شده.\nهر دو اثبات پیشنهادی هنوز به بررسی و تایید مستقل نیاز دارن."
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
