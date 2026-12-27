@@ -10,6 +10,8 @@ RECENT = [{"title_en": "Anthropic releases new Sonnet and Opus 5.6 models with e
            "title_fa": "شرکت Anthropic مدل‌های Sonnet و Opus 5.6 را منتشر کرد"}]
 # (title, snippet, what must come out)
 NEWS = [
+    ("OpenAI says its AI has now solved the stronger version of a Millennium Prize Problem", "The company posted a proof of the strong form of the Birch and Swinnerton-Dyer conjecture on GitHub. It has not been verified independently.", "reject"),
+    ("Claude Opus 5.6 takes rule-following too far and silently deletes research data", "Anthropic confirms the behaviour and explains what users can do about it for now.", "accept"),
     ("SpaceXSI testing Connected Bots for Grok Bot", "Strings and a hidden settings page found in the desktop app show a feature the company has not announced.", "reject"),
     ("OpenAI prepares loyalty rewards for ChatGPT Plus and Pro", "References to a rewards program were spotted in the app's code. OpenAI has not commented.", "reject"),
     ("Google officially announces Gemini 5 is coming to the Gemini app next week", "In a blog post Google confirmed the release date and opened a waitlist for all users.", "accept"),
@@ -100,18 +102,6 @@ def run(triage_models, look_models):
         print(f"SELFTEST {'PASS' if good else 'FAIL'} | {name} | {detail}")
 
     try:
-        out, done, _ = editor.proofread(look_models, dict(CLEAN), SRC)
-        same = editor._numbers(" ".join(out.values())) == editor._numbers(" ".join(CLEAN.values()))
-        show("proofread: clean post is not damaged", len(done) <= 1 and same, "; ".join(f"{e['wrong']} -> {e['right']}" for e in done) or "no edits")
-        for name, field, good, wrong, gone in MISTAKES:
-            assert good in CLEAN[field]
-            out, done, refused = editor.proofread(look_models, dict(CLEAN, **{field: CLEAN[field].replace(good, wrong)}), SRC)
-            show(f"proofread: {name}", gone not in out[field], f"{out[field]} (refused {len(refused)})")
-        out, done, _ = editor.proofread(look_models, dict(CLEAN, caveat=TRUE_FIRST[1]), TRUE_FIRST[0] + SRC)
-        show("proofread: a true «first» stays", "اولین" in out["caveat"], out["caveat"])
-    except Exception as e:  # noqa
-        print("SELFTEST SKIPPED | proofread | AI not available:", redact(e)[:120])
-    try:
         cands = [{"title": t, "snippet": s, "source": "test", "kind": "news"} for t, s, _ in NEWS]
         from .main import confirmed_repeat, is_duplicate
         kinds = editor.triage(triage_models, [{"title": t, "snippet": s, "source": "test", "kind": "lab"} for t, s, _ in GUIDES], [])
@@ -134,6 +124,18 @@ def run(triage_models, look_models):
             show(f"news: {want}", bool(r) and good, f"score {score}, duplicate {dup}: {t[:60]}")
     except Exception as e:  # noqa
         print("SELFTEST SKIPPED | news | AI not available:", redact(e)[:120])
+    try:
+        out, done, _ = editor.proofread(look_models, dict(CLEAN), SRC)
+        same = editor._numbers(" ".join(out.values())) == editor._numbers(" ".join(CLEAN.values()))
+        show("proofread: clean post is not damaged", len(done) <= 1 and same, "; ".join(f"{e['wrong']} -> {e['right']}" for e in done) or "no edits")
+        for name, field, good, wrong, gone in MISTAKES:
+            assert good in CLEAN[field]
+            out, done, refused = editor.proofread(look_models, dict(CLEAN, **{field: CLEAN[field].replace(good, wrong)}), SRC)
+            show(f"proofread: {name}", gone not in out[field], f"{out[field]} (refused {len(refused)})")
+        out, done, _ = editor.proofread(look_models, dict(CLEAN, caveat=TRUE_FIRST[1]), TRUE_FIRST[0] + SRC)
+        show("proofread: a true «first» stays", "اولین" in out["caveat"], out["caveat"])
+    except Exception as e:  # noqa
+        print("SELFTEST SKIPPED | proofread | AI not available:", redact(e)[:120])
     try:
         post = {"title": "شرکت Mistral مدل Mistral 6 را منتشر کرد", "summary": "مدل جدید در بنچمارک کدنویسی 81% گرفته."}
         title = "Mistral launches Mistral 6"
