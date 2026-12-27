@@ -12,7 +12,7 @@ from .util import X_STATUS, get, get_with_fallback, host_of, log, strip_tags, x_
 # (the original demo video is usually on the company's own page or X account).
 PRIMARY_DOMAINS = (
     "openai.com", "deepmind.google", "blog.google", "ai.google.dev", "anthropic.com", "claude.com",
-    "ai.meta.com", "about.fb.com", "mistral.ai", "x.ai", "huggingface.co", "github.com",
+    "ai.meta.com", "about.fb.com", "mistral.ai", "x.ai", "spacexsi.com", "grok.com", "huggingface.co", "github.com",
     "qwenlm.github.io", "qwen.ai", "deepseek.com", "nvidia.com", "blogs.nvidia.com",
     "microsoft.com", "blogs.microsoft.com", "apple.com", "machinelearning.apple.com",
     "cursor.com", "perplexity.ai", "stability.ai", "runwayml.com", "lumalabs.ai",
