@@ -424,7 +424,7 @@ def source_label(url, fallback):
     h = host_of(url)
     known = {"openai.com": "OpenAI", "deepmind.google": "Google DeepMind", "blog.google": "Google",
              "anthropic.com": "Anthropic", "claude.com": "Anthropic", "ai.meta.com": "Meta AI",
-             "mistral.ai": "Mistral AI", "x.ai": "xAI", "huggingface.co": "Hugging Face",
+             "mistral.ai": "Mistral AI", "x.ai": "xAI", "spacexsi.com": "SpaceXSI", "grok.com": "SpaceXSI", "huggingface.co": "Hugging Face",
              "the-decoder.com": "The Decoder", "techcrunch.com": "TechCrunch", "theverge.com": "The Verge",
              "engadget.com": "Engadget", "technologyreview.com": "MIT Tech Review",
              "testingcatalog.com": "TestingCatalog", "github.com": "GitHub", "arxiv.org": "arXiv",
