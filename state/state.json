@@ -690,28 +690,22 @@
    "chat": "@Techpressomg",
    "ts": 1798395893.0873282,
    "writer": "strong"
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "4c2bf6d81e16ba60",
-    "url": "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps",
-    "raw_url": "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps/",
-    "title": "Anthropic faces criticism over hidden data collection in Claude apps",
-    "snippet": "Anthropic has shut down a device verification test in Claude Desktop after a user reported that a module called \"Umber Finch\" ran 153 system queries and tracked keyboard and mouse activity during testing. Anthropic's Addy Osmani said the module was designed to detect account farms without reading users' chats. The article Anthropic faces criticism over hidden data collection in Claude apps appeared first on The Decoder .",
-    "source": "The Decoder",
-    "kind": "news",
-    "ts": 1798472297
-   },
-   "score": 7,
+   "title_en": "Anthropic faces criticism over hidden data collection in Claude apps",
+   "title_fa": "شرکت Anthropic قابلیت Umber Finch در Claude Desktop را غیرفعال کرد",
+   "url": "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps",
    "story_key": "anthropic-umber-finch-data-collection",
-   "alts": [],
-   "guide": false,
-   "queued_at": 1798472485.43891,
-   "strong_since": 1798472729.7547524
+   "media": "photo",
+   "message_id": 1819,
+   "chat": "@Techpressoo",
+   "media_check": "checked",
+   "ts": 1798477666.0249925,
+   "writer": "strong",
+   "text": "شرکت Anthropic قابلیت Umber Finch در Claude Desktop را غیرفعال کرد\nشرکت Anthropic بعد از انتقادها، قابلیت تأیید دستگاه Umber Finch رو تو اپ Claude Desktop غیرفعال کرده. به گفته Addy Osmani از Anthropic، این ابزار روی برخی اکانت‌ها برای شناسایی مزارع اکانت و فروش غیرمجاز دسترسی فعال بوده و چت‌ها رو نمی‌خونده.\nجالب‌ترین بخشش حجم داده‌های جمع‌آوری‌شده‌ست؛ یه کاربر با تست آفلاین نسخه ویندوز متوجه شده Umber Finch تعداد 153 کوئری سیستمی اجرا می‌کرده و گزارشی با 136 فیلد شامل شناسه دستگاه، اطلاعات سخت‌افزار، شبکه و فعالیت کیبورد و ماوس می‌ساخته.\nتو همین گزارش اومده که Claude Code هم جداگانه داده‌هایی از جمله اطلاعات Git رو جمع‌آوری می‌کنه؛ شرکت Anthropic هم گفته اگه در آینده دوباره از این روش استفاده کنه، عملکردش رو بیشتر توضیح می‌ده."
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
@@ -726,14 +720,6 @@
   "Qwen": [
    1797956362.7546718,
    "no news for 462 days"
-  ],
-  "Google AI": [
-   1798476102.2458422,
-   "error"
-  ],
-  "Gemini App": [
-   1798476102.2458467,
-   "error"
   ]
  },
  "triage_notice": 1798034631.0194998
