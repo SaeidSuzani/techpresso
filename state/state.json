@@ -253,7 +253,8 @@
   "24fdd34f544aa077": 1798461682.9870965,
   "e6b5d5e5b0b645a8": 1798464078.9559233,
   "0a087c8211520a01": 1798471280.3684523,
-  "f6634ed4709851d4": 1798471280.368565
+  "f6634ed4709851d4": 1798471280.368565,
+  "4c2bf6d81e16ba60": 1798472485.438677
  },
  "published": [
   {
@@ -690,7 +691,26 @@
    "writer": "strong"
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "4c2bf6d81e16ba60",
+    "url": "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps",
+    "raw_url": "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps/",
+    "title": "Anthropic faces criticism over hidden data collection in Claude apps",
+    "snippet": "Anthropic has shut down a device verification test in Claude Desktop after a user reported that a module called \"Umber Finch\" ran 153 system queries and tracked keyboard and mouse activity during testing. Anthropic's Addy Osmani said the module was designed to detect account farms without reading users' chats. The article Anthropic faces criticism over hidden data collection in Claude apps appeared first on The Decoder .",
+    "source": "The Decoder",
+    "kind": "news",
+    "ts": 1798472297
+   },
+   "score": 7,
+   "story_key": "anthropic-umber-finch-data-collection",
+   "alts": [],
+   "guide": false,
+   "queued_at": 1798472485.43891,
+   "strong_since": 1798472729.7547524
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
