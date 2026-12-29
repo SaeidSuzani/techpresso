@@ -766,28 +766,22 @@
    "chat": "@Techpressomg",
    "ts": 1798539793.124914,
    "writer": "strong"
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "6d55451e1168393f",
-    "url": "https://theverge.com/games/1063188/sony-playstation-policy-update-ai-training",
-    "raw_url": "https://www.theverge.com/games/1063188/sony-playstation-policy-update-ai-training",
-    "title": "PlayStation has been training AI on your personal data for months",
-    "snippet": "Sony may have been using personal data it automatically collects from PlayStation accounts to train its AI systems for the last few months despite informing users of the change only last week. According to a notification sent to PlayStation owners (including Verge editor Tom Warren) as of December 26th, Sony's updated privacy policy allows it […]",
-    "source": "The Verge",
-    "kind": "news",
-    "ts": 1798552634
-   },
-   "score": 7,
+   "title_en": "PlayStation has been training AI on your personal data for months",
+   "title_fa": "شرکت Sony سیاست حریم خصوصی پلی‌استیشن را برای آموزش هوش مصنوعی به‌روزرسانی کرد",
+   "url": "https://theverge.com/games/1063188/sony-playstation-policy-update-ai-training",
    "story_key": "sony-playstation-ai-training-personal-data",
-   "alts": [],
-   "guide": false,
-   "queued_at": 1798554079.0567563,
-   "strong_since": 1798554202.3143647
+   "media": "photo",
+   "message_id": 1822,
+   "chat": "@Techpressoo",
+   "media_check": "checked",
+   "ts": 1798562790.5878654,
+   "writer": "light",
+   "text": "شرکت Sony سیاست حریم خصوصی پلی‌استیشن را برای آموزش هوش مصنوعی به‌روزرسانی کرد\nسونی به‌روزرسانی جدید حریم خصوصی پلی‌استیشن رو اعمال کرده که به این شرکت اجازه می‌ده از داده‌های شخصی کاربرها برای آموزش مدل‌های هوش مصنوعی استفاده کنه. این تغییرات از تاریخ 29 سپتامبر 2026 اجرایی شده، اما کاربران تازه هفته پیش از طریق ایمیل مطلع شدن.\nجالب‌ترین بخشش دسترسی به اطلاعات شخصی مختلف و نبود راه خروجیه؛ این سیاست شامل نام، نام کاربری، رمز عبور، آدرس ایمیل، تاریخ تولد و اطلاعات صورت‌حساب می‌شه و سونی هیچ راه روشنی برای انصراف کاربرها از این فرآیند نذاشته.\nاین تغییرات به‌طور خودکار اعمال شده و کاربرها برای اجرای اون نیازی به انجام هیچ کاری ندارن."
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
