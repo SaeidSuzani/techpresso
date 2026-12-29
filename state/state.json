@@ -268,7 +268,8 @@
   "fb6def88c90e37bc": 1798526478.2389486,
   "3fca7b9bc0590301": 1798526478.238981,
   "690b3d073cdd4768": 1798526478.2390218,
-  "7511b56deb00ac1a": 1798537437.4343662
+  "7511b56deb00ac1a": 1798537437.4343662,
+  "e7aae49dd8f48bd8": 1798538484.157505
  },
  "published": [
   {
@@ -744,7 +745,26 @@
    "text": "شرکت OpenAI پیش‌نمایش زنده اپ‌های iPhone و iPad را به Codex Cloud اضافه کرد\nشرکت OpenAI پیش‌نمایش زنده اپ‌های iPhone و iPad رو به Codex Cloud اضافه کرده تا بدون نیاز به راه‌اندازی Xcode، از روی گوشی یا کامپیوتر اپ iOS بسازین و تستش کنین. این قابلیت برای کاربرهای پلن‌های ChatGPT Plus، Pro و Business فعاله.\nجالب‌ترین بخشش تست زنده کنار چته؛ تو محیط ابری اپ رو توضیح می‌دین و پیش‌نمایش می‌خواین تا با دکمه‌های Phone، View و Reload و امکان Take over مستقیماً امتحانش کنین، یا با لینک خصوصی روی آیفون بازش کنین و همون‌جا تغییرات بعدی رو بخواین.\nباز کردن لینک اپ رو نصب نمی‌کنه و برای ساخت، امضا و نصب نسخه اصلی همچنان به Mac و Xcode نیاز دارین. پیش‌نمایش Android و Apple Watch و خروجی TestFlight هم فعلاً پشتیبانی نمی‌شه."
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "e7aae49dd8f48bd8",
+    "url": "https://elevenlabs.io/blog/ai-human-handoff",
+    "raw_url": "https://elevenlabs.io/blog/ai-human-handoff",
+    "title": "How AI agent handoff to human works in ElevenAgents",
+    "snippet": "Make every AI agent handoff to human simple. Set clear transfer rules, brief your team with warm transfers, and track escalations with ElevenAgents.",
+    "source": "ElevenLabs",
+    "kind": "lab",
+    "ts": 1798459200
+   },
+   "score": 7,
+   "story_key": "elevenlabs-elevenagents-human-handoff",
+   "alts": [],
+   "guide": false,
+   "queued_at": 1798538484.157811,
+   "strong_since": 1798538624.846365
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
