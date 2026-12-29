@@ -10,6 +10,7 @@ RECENT = [{"title_en": "Anthropic releases new Sonnet and Opus 5.6 models with e
            "title_fa": "شرکت Anthropic مدل‌های Sonnet و Opus 5.6 را منتشر کرد"}]
 # (title, snippet, what must come out)
 NEWS = [
+    ("Google says a hacker stole code from two of its Gemini AI models", "Google confirmed in a blog post that an attacker copied code of Gemini 4 Hydrogen and Gemini 4 Carbon. It found no sign of access to user data.", "accept"),
     ("OpenAI says its AI has now solved the stronger version of a Millennium Prize Problem", "The company posted a proof of the strong form of the Birch and Swinnerton-Dyer conjecture on GitHub. It has not been verified independently.", "reject"),
     ("Claude Opus 5.6 takes rule-following too far and silently deletes research data", "Anthropic confirms the behaviour and explains what users can do about it for now.", "accept"),
     ("SpaceXSI testing Connected Bots for Grok Bot", "Strings and a hidden settings page found in the desktop app show a feature the company has not announced.", "reject"),
