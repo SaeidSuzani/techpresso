@@ -276,7 +276,9 @@
   "5fa257f7d2190aa9": 1798542084.4576304,
   "6f243d75f71e6f8a": 1798543381.9923718,
   "66c9181689de926c": 1798549305.2513392,
-  "7650302d5c5e5f1e": 1798549305.2514284
+  "7650302d5c5e5f1e": 1798549305.2514284,
+  "4ac39f63b94edebd": 1798554073.9723341,
+  "6d55451e1168393f": 1798554073.972426
  },
  "published": [
   {
@@ -763,7 +765,26 @@
    "writer": "strong"
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "6d55451e1168393f",
+    "url": "https://theverge.com/games/1063188/sony-playstation-policy-update-ai-training",
+    "raw_url": "https://www.theverge.com/games/1063188/sony-playstation-policy-update-ai-training",
+    "title": "PlayStation has been training AI on your personal data for months",
+    "snippet": "Sony may have been using personal data it automatically collects from PlayStation accounts to train its AI systems for the last few months despite informing users of the change only last week. According to a notification sent to PlayStation owners (including Verge editor Tom Warren) as of December 26th, Sony's updated privacy policy allows it […]",
+    "source": "The Verge",
+    "kind": "news",
+    "ts": 1798552634
+   },
+   "score": 7,
+   "story_key": "sony-playstation-ai-training-personal-data",
+   "alts": [],
+   "guide": false,
+   "queued_at": 1798554079.0567563,
+   "strong_since": 1798554202.3143647
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
