@@ -309,7 +309,8 @@
   "fb83fdaf1b309466": 1798638195.7883897,
   "c4e853704fb4e415": 1798641803.4241214,
   "b4da1549487174ce": 1798642939.2466738,
-  "d415fc49f8085a17": 1798645282.1961126
+  "d415fc49f8085a17": 1798645282.1961126,
+  "fc07d4e4118807a6": 1798648903.74352
  },
  "published": [
   {
@@ -820,28 +821,20 @@
    "ts": 1798633547.3326027,
    "writer": "strong",
    "text": "شرکت Anthropic شرایط Zero Data Retention را برای کاربران تجاری Claude Opus 5.6 محدود کرد\nشرکت Anthropic نگهداری پیش‌فرض 30 روزه داده‌ها رو به Claude Opus 5.6 تعمیم داده تا حملات چندمرحله‌ای مثل Best-of-N jailbreaking رو شناسایی کنه. این تغییر روی API، Claude Code، AWS Bedrock، Google Cloud و Microsoft Foundry اعمال می‌شه.\nجالب‌ترین بخشش نحوه مدیریت این داده‌هاست؛ Anthropic می‌گه ورودی و خروجی‌ها برای آموزش مدل استفاده نمی‌شن و بعد از 30 روز خودکار پاک می‌شن، مگه اینکه هشدار امنیتی یا الزام قانونی باشه. کسب‌وکارها با بتای Enterprise Frontier Safeguards هم می‌تونن داده‌ها رو توی فضای ابری خودشون نگه دارن.\nمدل Opus 5.5 و استفاده‌های داخلی بدون ورودی مستقیم کاربر می‌تونن از این قانون معاف بشن؛ پشتیبانی از Microsoft Foundry هم برای Enterprise Frontier Safeguards به‌زودی اضافه می‌شه."
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "d415fc49f8085a17",
-    "url": "https://techcrunch.com/2026/12/30/how-to-turn-off-ai-in-your-google-docs",
-    "raw_url": "https://techcrunch.com/2026/12/30/how-to-turn-off-ai-in-your-google-docs/",
-    "title": "How to get the AI pop-ups in your Google Docs to go away",
-    "snippet": "Here's what you need to do to get those pesky \"write with Gemini\" pop-ups to go away.",
-    "source": "TechCrunch",
-    "kind": "news",
-    "ts": 1798644420
-   },
-   "score": 8,
+   "title_en": "How to get the AI pop-ups in your Google Docs to go away",
+   "title_fa": "راهنمای خاموش کردن پاپ‌آپ‌های هوش مصنوعی Gemini در Google Docs",
+   "url": "https://techcrunch.com/2026/12/30/how-to-turn-off-ai-in-your-google-docs",
    "story_key": "google-docs-gemini-popup-disable",
-   "alts": [],
-   "guide": true,
-   "queued_at": 1798645282.19637,
-   "strong_since": 1798645284.3181899
+   "media": "review (guide)",
+   "message_id": null,
+   "chat": "@Techpressomg",
+   "ts": 1798648949.1938214,
+   "writer": "strong"
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
