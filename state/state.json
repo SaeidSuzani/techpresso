@@ -802,58 +802,22 @@
    "ts": 1798562790.5878654,
    "writer": "light",
    "text": "شرکت Sony سیاست حریم خصوصی پلی‌استیشن را برای آموزش هوش مصنوعی به‌روزرسانی کرد\nسونی به‌روزرسانی جدید حریم خصوصی پلی‌استیشن رو اعمال کرده که به این شرکت اجازه می‌ده از داده‌های شخصی کاربرها برای آموزش مدل‌های هوش مصنوعی استفاده کنه. این تغییرات از تاریخ 29 سپتامبر 2026 اجرایی شده، اما کاربران تازه هفته پیش از طریق ایمیل مطلع شدن.\nجالب‌ترین بخشش دسترسی به اطلاعات شخصی مختلف و نبود راه خروجیه؛ این سیاست شامل نام، نام کاربری، رمز عبور، آدرس ایمیل، تاریخ تولد و اطلاعات صورت‌حساب می‌شه و سونی هیچ راه روشنی برای انصراف کاربرها از این فرآیند نذاشته.\nاین تغییرات به‌طور خودکار اعمال شده و کاربرها برای اجرای اون نیازی به انجام هیچ کاری ندارن."
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "124e8a9ddc1dcc52",
-    "url": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6",
-    "raw_url": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6/",
-    "title": "Anthropic limits Zero Data Retention for businesses using Claude Opus 5.6",
-    "snippet": "Anthropic now keeps Claude Opus 5.6 prompts and responses for 30 days by default, even for companies with Zero Data Retention (ZDR) agreements. The company says it needs that data to guard against targeted jailbreaks, state-sponsored espionage, and data extortion. The article Anthropic limits Zero Data Retention for businesses using Claude Opus 5.6 appeared first on The Decoder .",
-    "source": "The Decoder",
-    "kind": "news",
-    "ts": 1798629693
-   },
-   "score": 8,
+   "title_en": "Anthropic limits Zero Data Retention for businesses using Claude Opus 5.6",
+   "title_fa": "شرکت Anthropic شرایط Zero Data Retention را برای کاربران تجاری Claude Opus 5.6 محدود کرد",
+   "url": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6",
    "story_key": "anthropic-zdr-opus-5-6-change",
-   "alts": [],
-   "guide": false,
-   "queued_at": 1798630898.2945251,
-   "strong_since": 1798631140.5936759,
-   "draft": {
-    "post": {
-     "publish": true,
-     "reason": "Concrete policy update from Anthropic restricting Zero Data Retention for commercial Claude Opus 5.6 users.",
-     "emoji": "📌",
-     "title": "شرکت Anthropic شرایط Zero Data Retention را برای کاربران تجاری Claude Opus 5.6 محدود کرد",
-     "summary": "شرکت Anthropic نگهداری پیش‌فرض 30 روزه داده‌ها رو به Claude Opus 5.6 تعمیم داده تا حملات چندمرحله‌ای مثل Best-of-N jailbreaking رو شناسایی کنه. این تغییر روی API، Claude Code، AWS Bedrock، Google Cloud و Microsoft Foundry اعمال می‌شه.",
-     "highlight": "جالب‌ترین بخشش نحوه مدیریت این داده‌هاست؛ Anthropic می‌گه ورودی و خروجی‌ها برای آموزش مدل استفاده نمی‌شن و بعد از 30 روز خودکار پاک می‌شن، مگه اینکه هشدار امنیتی یا الزام قانونی باشه. کسب‌وکارها با بتای Enterprise Frontier Safeguards هم می‌تونن داده‌ها رو توی فضای ابری خودشون نگه دارن.",
-     "caveat": "مدل Opus 5.5 و استفاده‌های داخلی بدون ورودی مستقیم کاربر می‌تونن از این قانون معاف بشن؛ پشتیبانی از Microsoft Foundry هم برای Enterprise Frontier Safeguards به‌زودی اضافه می‌شه.",
-     "media_order": [
-      7,
-      3,
-      5
-     ],
-     "album": [],
-     "source_url": "https://support.claude.com/en/articles/15425695-covered-models",
-     "cover_title": "Claude Opus 5.6",
-     "status": "privacy"
-    },
-    "media": [
-     "https://support.claude.com/manifest.webm",
-     "https://downloads.intercomcdn.com/i/o/lupk8zyo/792494/717b10d3ebd874823db64841659b/76f3062d78ebbb04863fb1de3ef9cca0.png",
-     "https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards/opengraph-image/og",
-     "https://assets.claude.com/407895af12324a5800318809efd87eda92ff500d.webp",
-     "https://assets.claude.com/debb29b66026bd3e0a55de89f8884d8ffe903570.webp",
-     "https://assets.claude.com/e1deaac362da2eb9fac5d8dc38feebc89b80ec00.webp",
-     "https://the-decoder.com/wp-content/uploads/2026/09/claude_code_logo.png",
-     "https://the-decoder.com/wp-content/uploads/2026/12/anthropic_ZDR_opus56.png"
-    ]
-   }
+   "media": "photo",
+   "message_id": 1824,
+   "chat": "@Techpressoo",
+   "media_check": "checked, better option chosen",
+   "ts": 1798633547.3326027,
+   "writer": "strong",
+   "text": "شرکت Anthropic شرایط Zero Data Retention را برای کاربران تجاری Claude Opus 5.6 محدود کرد\nشرکت Anthropic نگهداری پیش‌فرض 30 روزه داده‌ها رو به Claude Opus 5.6 تعمیم داده تا حملات چندمرحله‌ای مثل Best-of-N jailbreaking رو شناسایی کنه. این تغییر روی API، Claude Code، AWS Bedrock، Google Cloud و Microsoft Foundry اعمال می‌شه.\nجالب‌ترین بخشش نحوه مدیریت این داده‌هاست؛ Anthropic می‌گه ورودی و خروجی‌ها برای آموزش مدل استفاده نمی‌شن و بعد از 30 روز خودکار پاک می‌شن، مگه اینکه هشدار امنیتی یا الزام قانونی باشه. کسب‌وکارها با بتای Enterprise Frontier Safeguards هم می‌تونن داده‌ها رو توی فضای ابری خودشون نگه دارن.\nمدل Opus 5.5 و استفاده‌های داخلی بدون ورودی مستقیم کاربر می‌تونن از این قانون معاف بشن؛ پشتیبانی از Microsoft Foundry هم برای Enterprise Frontier Safeguards به‌زودی اضافه می‌شه."
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
