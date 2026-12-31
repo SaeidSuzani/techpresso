@@ -96,7 +96,7 @@ kind = "lab"
 
 [[feeds]]
 name = "Qwen"
-url = "https://qwenlm.github.io/blog/index.xml"
+url = "https://qwen.ai/research/rss"
 kind = "lab"
 
 [[feeds]]
