@@ -243,10 +243,27 @@ def read_x_post(url):
             "description": "", "media": media, "primary_links": links[:4], "url": url, "is_x": True}
 
 
+def qwen_page(url):
+    """qwen.ai loads its articles with JavaScript, the page itself is nearly empty. The same article is readable here."""
+    p = urlparse(url or "")
+    name = (parse_qs(p.query).get("id") or [""])[0]
+    if host_of(url) != "qwen.ai" or p.path.rstrip("/") != "/blog" or not name:
+        return None
+    try:
+        r = get("https://qwen.ai/api/v2/article/", params={"language": "en-US", "path": name, "type": "qwen_ai"}, retries=1)
+        page = ((r.json() or {}).get("data") or {}).get("content") or ""
+        if len(page) > 500:
+            # its share picture is sometimes an unfilled template ("<link or path of image ...>")
+            return url, re.sub(r"<meta [^>]*%3Clink[^>]*>", "", page)
+    except Exception as e:  # noqa
+        log.info("Qwen article not readable (%s): %s", str(e)[:80], url)
+    return None
+
+
 def read_article(url):
     if X_STATUS.match(url or ""):
         return read_x_post(url)
-    final, html = fetch_page(url)
+    final, html = qwen_page(url) or fetch_page(url)
     data = analyze(final, html)
     data["url"] = final
     log.info("article %s: %d chars, %d media, %d primary links",
