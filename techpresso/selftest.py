@@ -23,6 +23,8 @@ NEWS = [
     ("Accenture will roll out ChatGPT Enterprise to 300,000 employees", "OpenAI and Accenture signed a multi-year agreement.", "reject"),
     ("Claude gets new admin controls for Enterprise workspaces", "Administrators can now set spending limits and role-based permissions for their organisation.", "reject"),
     ("ChatGPT can now edit spreadsheets for Plus, Pro, Business and Enterprise users", "The feature rolls out today on the web and in the mobile apps.", "accept"),
+    ("Bytedance launches SeedWorld, a \"programmable world model\" for creating interactive 4D worlds", "SeedWorld 1.0 Preview builds interactive worlds from text, images and video. It is available to select corporate partners by invitation only; anyone can join the waitlist and access will expand gradually.", "accept"),
+    ("Robotics lab Xirang releases open weights of a world model for robot arms", "The research team says its policies beat earlier baselines in simulation. Weights are on Hugging Face.", "reject"),
     ("AI chip startup raises $400 million in Series C", "The round values the company at $4 billion.", "reject"),
 ]
 
