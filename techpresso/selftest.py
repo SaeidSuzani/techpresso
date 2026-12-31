@@ -20,6 +20,9 @@ NEWS = [
     ("Anthropic debuts Claude Opus 5.6 and Sonnet 5.6 with limits on AI research", "The new models launched today come with controversial restrictions.", "duplicate"),
     ("How to prompt Claude Opus 5.6, according to Anthropic's new guide", "Anthropic published a prompting guide with concrete tips and example prompts for users.", "new"),
     ("Mistral Discovery: Frontier AI in the hands of scientists", "Today we are announcing Mistral Discovery, a new research team and partnership inside Mistral dedicated to scientific discovery.", "reject"),
+    ("Accenture will roll out ChatGPT Enterprise to 300,000 employees", "OpenAI and Accenture signed a multi-year agreement.", "reject"),
+    ("Claude gets new admin controls for Enterprise workspaces", "Administrators can now set spending limits and role-based permissions for their organisation.", "reject"),
+    ("ChatGPT can now edit spreadsheets for Plus, Pro, Business and Enterprise users", "The feature rolls out today on the web and in the mobile apps.", "accept"),
     ("AI chip startup raises $400 million in Series C", "The round values the company at $4 billion.", "reject"),
 ]
 
