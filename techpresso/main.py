@@ -299,7 +299,6 @@ def _wait_or_go(entry, cfg, chat, what, error):
 
 
 STRONG_WAIT = 2 * 3600       # how long a story may wait for one of the better writing models
-BIG = 9                      # big news written by the light model is never published unseen: it goes to the admins
 
 
 def write_draft(entry, writer_models, item, article, pages, cands, recent, wait, done):
@@ -520,15 +519,16 @@ def _process(entry, cfg, st, writer_model, chat, done):
                               f"▶️ ویدیو: {yt['url']}"), res.get("message_id"))
         return "sent to the draft channel for review (official video only on YouTube)"
     no_picture = not m or m.get("source_url") == "cover"
-    if done.get("writer") == "light" and int(entry.get("score") or 0) >= BIG and review and chat != review:
+    if done.get("writer") == "light" and review and chat != review:
+        # a post written by the light model is never published unseen: the admins read it first
         res = telegram.send_post(review, caption, m, preview=False)
         st.add_published({"title_en": item["title"], "title_fa": post["title"], "url": item["url"],
                           "story_key": entry["story_key"], "media": "review (light writer)",
                           "message_id": res.get("message_id"), "chat": review})
-        telegram.notify(_todo("خبر مهمیه، ولی مدل قوی 2 ساعت شلوغ بود و مدل سبک نوشتش؛ ممکنه متنش ایراد داشته باشه.",
+        telegram.notify(_todo("مدل قوی جواب نداد و مدل سبک این پست رو نوشت؛ ممکنه متنش ایراد داشته باشه.",
                               "متنش رو با منبع چک کنید" + (" و یه عکس یا ویدیوی مناسب بذارید روش" if no_picture else "")
                               + "، بعد تو کانال اصلی منتشرش کنید.", f"منبع: {post['source_url']}"), res.get("message_id"))
-        return "sent to the draft channel for review (big news, written by the light model)"
+        return "sent to the draft channel for review (written by the light model)"
     if no_picture and cfg["media"].get("no_media", "review") == "review" and review and chat != review:
         # no clean photo/video: don't publish; send it to the draft channel and tell the admin
         res = telegram.send_post(review, caption, m, preview=False)
