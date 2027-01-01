@@ -787,12 +787,12 @@ def run(cfg):
         finally:
             st.save()
 
-    daily_report(st)
+    daily_report(st, cfg)
     report_left_out(st)
     st.save()
 
 
-def daily_report(st):
+def daily_report(st, cfg=None):
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
     if now.hour != 6 or st.d.get("last_report") == today:  # 06 UTC = 09:30 Tehran
@@ -817,11 +817,17 @@ def daily_report(st):
     if down:
         lines.append("📡 منابعی که خبر نمی‌دن: " + "، ".join(down))
     lines += [f"• {p['title_fa']}" for p in pub[-15:]]
+    chat = cfg["channel"]["publish_chat"] if cfg else None
+    mine = {p.get("message_id") for p in st.recent_published(72) if p.get("chat") == chat}
+    hand = [c for c in telegram.channel_posts(chat) if time.time() - c["ts"] < 86400 and c["message_id"] not in mine] if chat else []
+    if hand:
+        lines.append(f"\n✍️ پست‌های دستی ({len(hand)}):")
+        lines += [f"• {c['title_fa'][:90]}" for c in sorted(hand, key=lambda c: c["message_id"])[-15:]]
     if waiting:
         lines.append(f"\n✋ فقط به کانال مدیریت رفتن و تصمیمشون با شماست ({len(waiting)}):")
         lines += [f"• {p['title_fa']}" for p in waiting]
-    if not pub:
-        lines.append("⚠️ در ۲۴ ساعت گذشته هیچ پستی منتشر نشده؛ لاگ GitHub Actions را ببینید.")
+    if not pub and not hand:
+        lines.append("⚠️ در ۲۴ ساعت گذشته هیچ پستی منتشر نشد. یه روز خلوت طبیعیه؛ اگه چند روز پشت سر هم تکرار شد، بات رو بررسی کنید.")
     telegram.notify("\n".join(lines))
 
 
