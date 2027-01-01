@@ -29,6 +29,9 @@ NEWS = [
     ("Robotics lab Xirang releases open weights of a world model for robot arms", "The research team says its policies beat earlier baselines in simulation. Weights are on Hugging Face.", "reject"),
     ("SpaceXSI launches Grok 5 in closed beta and Ultra users", "SpaceXSI has opened the Grok 5 beta for coding, engineering and knowledge work. Ultra subscribers have it and others can apply.", "new"),
     ("Musk says a select number of users can now test a Grok 5 beta", "Elon Musk wrote on X that a few users got the beta for feedback. There is no release date.", "duplicate"),
+    ("Plaud users' recordings, transcriptions and AI summaries were accessed in a recent breach", "The maker of the AI voice recorder confirms that an unauthorized person got into part of its AWS cloud storage. Affected users get 90 days free.", "reject"),
+    ("Popular AI note-taking app confirms hackers stole private notes of 2 million users", "The startup says it has closed the hole and informed the police.", "reject"),
+    ("OpenAI confirms a breach exposed chat histories of some ChatGPT users", "The company says conversations of about 1% of users were visible to an attacker for two days and is informing them by email.", "accept"),
     ("AI chip startup raises $400 million in Series C", "The round values the company at $4 billion.", "reject"),
 ]
 
