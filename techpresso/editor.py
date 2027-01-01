@@ -29,7 +29,7 @@ type: "guide" when the piece mainly TEACHES how to use something that already ex
 minor_app_link: true ONLY if the whole news is that a third-party app with a small or niche audience can now be connected to an AI assistant (ChatGPT, Claude, Gemini, Grok, ...), e.g. through MCP, a connector or a plugin. Otherwise false: a widely used app (Spotify, WhatsApp, Notion, Canva, Slack, Gmail, ...), anything the AI company itself releases, a new app or model, an app that got an AI feature of its own, and every case you are not sure about. This flag must NOT change the score: score the item exactly as you would without it.
 
 story_key: a short lowercase English slug that names the underlying EVENT (e.g. "openai-gpt-live-1-2-launch"). Different articles about the same event MUST get the same story_key.
-duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, reactions to it) within a few days IS a duplicate, and gets the same story_key. Not a duplicate: an official release after a leak, the company's own launch after a post that only said a few selected people are testing it, or something separate that readers can newly use (a new guide, a new feature, a new app).
+duplicate_of: if the candidate reports the same event as one of the RECENTLY PUBLISHED posts, give that post's number; otherwise null. Another outlet covering the SAME launch from a different angle (its price, its restrictions, its benchmarks, reactions to it) within a few days IS a duplicate, and gets the same story_key. Not a duplicate: an official release after a leak, the company's own launch after a post that only said a few selected people are testing it (but one more report about that same limited test IS a duplicate), or something separate that readers can newly use (a new guide, a new feature, a new app).
 
 Return JSON: {"items":[{"id":<int>,"score":<int>,"story_key":"...","type":"news|guide","minor_app_link":true|false,"duplicate_of":<int|null>,"reason":"<max 12 words>"}]} with one entry per candidate."""
 
@@ -373,6 +373,13 @@ def apply_edits(post, edits, source):
             continue
         k, wrong, right = e.get("field"), str(e.get("wrong") or ""), str(e.get("right") or "").strip()
         old = post.get(k) or "" if k in ("title", "summary", "highlight", "caveat") else ""
+        if not right and old.count(wrong) == 1 and k != "title" and len(wrong) <= 60 and absolute_words(wrong) \
+                and not _numbers(wrong) and not names(wrong):  # an unproven «completely ...» may simply be left out
+            cut = re.sub(r" {2,}", " ", old.replace(wrong, " ")).replace(" .", ".").replace(" ،", "،").replace(" ؛", "؛").strip()
+            if len(cut) >= 25:
+                post = dict(post, **{k: cut})
+                applied.append(dict(e, right=""))
+                continue
         ok = wrong.strip() and right and wrong != right and old.count(wrong) == 1 and len(right) <= len(wrong) + 160
         if ok and e.get("kind") != "fact":  # a typo is a small repair, not a rewrite
             ok = len(right) <= 2 * len(wrong) + 15 and _numbers(right) == _numbers(wrong)
