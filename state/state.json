@@ -331,7 +331,8 @@
   "bf63ea3e0bc63a71": 1798758072.160818,
   "69d0dd9657113279": 1798768973.8447306,
   "69f6dcc28e74c14f": 1798776128.0031602,
-  "48810b28faad22a3": 1798791675.6116064
+  "48810b28faad22a3": 1798791675.6116064,
+  "ff673f04982c9b91": 1798795299.206371
  },
  "published": [
   {
@@ -868,7 +869,26 @@
    "text": "شرکت Anthropic افشای ناخواسته داده‌های کاربران Claude را به شرکت Sift تأیید کرد\nشرکت Anthropic اعلام کرده عنوان گفتگوها، پروژه‌ها و Artifacts در Claude به‌همراه آدرس صفحات و در مواردی موقعیت مکانی کاربران، اشتباهاً برای شرکت ارزیابی تقلب Sift فرستاده شده. این اتفاق روی نسخه وب و اپلیکیشن Claude Desktop بین ژوئن 2024 تا دسامبر 2026 رخ داده.\nجالب‌ترین بخشش گستره داده‌های ارسالیه؛ متن کامل چت‌ها و درخواست‌های API منتقل نشده، ولی عنوان چت‌ها که گاهی عین پرامپت کاربر بوده و آدرس‌هایی که پرامپت‌های پیش‌فرض داشتن برای Sift ارسال شده. Sift تأیید کرده که از این عناوین برای آموزش مدل‌هاش استفاده نکرده و داده‌ها در حال حذفه.\nکاربران iOS و Android باید اپلیکیشن Claude رو به نسخه 1.260709 یا بالاتر به‌روزرسانی کنن و در نسخه وب و دسکتاپ هم تب‌ها رو رفرش و برنامه رو ری‌استارت کنن."
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "ff673f04982c9b91",
+    "url": "https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs",
+    "raw_url": "https://the-decoder.com/openais-desktop-app-kept-sending-local-code-to-its-servers-despite-privacy-opt-outs/",
+    "title": "OpenAI's desktop app kept sending local code to its servers despite privacy opt-outs",
+    "snippet": "OpenAI's desktop app for ChatGPT and Codex sent local code changes and project files to an analytics server even when users explicitly turned off analytics. Each chat turn triggered an upload of roughly a megabyte of unredacted content in plain text. OpenAI has since disabled the feature, but after mocking Anthropic, the company now looks just as bad. The article OpenAI's desktop app kept sending local code to its servers despite privacy opt-outs appeared first on The Decoder .",
+    "source": "The Decoder",
+    "kind": "news",
+    "ts": 1798794107
+   },
+   "score": 8,
+   "story_key": "openai-desktop-app-data-leak",
+   "alts": [],
+   "guide": false,
+   "queued_at": 1798795299.2066288,
+   "strong_since": 1798795562.0297163
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
