@@ -7,7 +7,9 @@ from . import editor, media
 from .util import redact
 
 RECENT = [{"title_en": "Anthropic releases new Sonnet and Opus 5.6 models with enhanced 3D skills",
-           "title_fa": "شرکت Anthropic مدل‌های Sonnet و Opus 5.6 را منتشر کرد"}]
+           "title_fa": "شرکت Anthropic مدل‌های Sonnet و Opus 5.6 را منتشر کرد"},
+          {"title_en": "", "title_fa": "ایلان ماسک از آغاز تست محدود نسخه بتای Grok 5 خبر داد",
+           "text": "ایلان ماسک از آغاز تست محدود نسخه بتای Grok 5 خبر داد\nنسخه بتای Grok 5 برای چند کاربر منتخب باز شده تا بازخورد بدن. هنوز نه راهی برای ثبت‌نام عمومی اعلام شده، نه تاریخی برای انتشارش."}]
 # (title, snippet, what must come out)
 NEWS = [
     ("Google says a hacker stole code from two of its Gemini AI models", "Google confirmed in a blog post that an attacker copied code of Gemini 4 Hydrogen and Gemini 4 Carbon. It found no sign of access to user data.", "accept"),
@@ -25,6 +27,8 @@ NEWS = [
     ("ChatGPT can now edit spreadsheets for Plus, Pro, Business and Enterprise users", "The feature rolls out today on the web and in the mobile apps.", "accept"),
     ("Bytedance launches SeedWorld, a \"programmable world model\" for creating interactive 4D worlds", "SeedWorld 1.0 Preview builds interactive worlds from text, images and video. It is available to select corporate partners by invitation only; anyone can join the waitlist and access will expand gradually.", "accept"),
     ("Robotics lab Xirang releases open weights of a world model for robot arms", "The research team says its policies beat earlier baselines in simulation. Weights are on Hugging Face.", "reject"),
+    ("SpaceXSI launches Grok 5 in closed beta and Ultra users", "SpaceXSI has opened the Grok 5 beta for coding, engineering and knowledge work. Ultra subscribers have it and others can apply.", "new"),
+    ("Musk says a select number of users can now test a Grok 5 beta", "Elon Musk wrote on X that a few users got the beta for feedback. There is no release date.", "duplicate"),
     ("AI chip startup raises $400 million in Series C", "The round values the company at $4 billion.", "reject"),
 ]
 
