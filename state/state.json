@@ -340,7 +340,8 @@
   "c4373aa06eaec792": 1798815677.7553961,
   "774bc38cec7a6169": 1798822875.3018332,
   "876d8d407bebe6a0": 1798824076.9807093,
-  "16beaebc4863539f": 1798824076.9808173
+  "16beaebc4863539f": 1798824076.9808173,
+  "ade22c93c6bf0985": 1798827675.0669415
  },
  "published": [
   {
@@ -888,28 +889,22 @@
    "ts": 1798796786.0110998,
    "writer": "strong",
    "text": "اپ دسکتاپ ChatGPT و Codex با وجود خاموش بودن تنظیمات، کدهای محلی را به OpenAI می‌فرستاد\nشرکت OpenAI تأیید کرده اپ دسکتاپ ChatGPT و Codex به‌خاطر یه باگ از ماه June، با وجود خاموش بودن آموزش مدل و آنالیتیکس، تغییرات کد محلی رو به سرور می‌فرستاد. این شرکت می‌گه این قابلیت رو غیرفعال کرده و رویدادها رو در سرور دور می‌ریزه.\nجالب‌ترین بخشش نحوه فعال شدنشه؛ طبق دو آزمایش روی macOS و Linux، داخل مخازن Git حتی یه پیام ساده مثل «hi» باعث می‌شد اپ در هر نوبت تا حدود 1MB از تغییرات Git و فایل‌های جدید مثل .env.local حاوی کلیدهای AWS، Stripe و OpenAI رو بدون فیلتر بفرسته.\nاین باگ فقط داخل مخازن Git فعال می‌شد و چت‌های عادی یا فایل‌های .gitignore رو شامل نمی‌شد، اما تا قبل از رفعش ممکن بود کلیدها و رمزها به‌صورت متن ساده ارسال بشن؛ OpenAI می‌گه داده‌ها استفاده نشدن."
-  }
- ],
- "queue": [
+  },
   {
-   "item": {
-    "key": "16beaebc4863539f",
-    "url": "https://engadget.com/2361670/plaud-users-recordings-transcriptions-and-ai-summaries-were-accessed-in-cybersecurity-incident",
-    "raw_url": "https://www.engadget.com/2361670/plaud-users-recordings-transcriptions-and-ai-summaries-were-accessed-in-cybersecurity-incident/",
-    "title": "Plaud users' recordings, transcriptions and AI summaries were accessed in a recent breach",
-    "snippet": "The breach was discovered on December 15.",
-    "source": "Engadget",
-    "kind": "news",
-    "ts": 1798822229
-   },
-   "score": 7,
+   "title_en": "Plaud users' recordings, transcriptions and AI summaries were accessed in a recent breach",
+   "title_fa": "شرکت Plaud دسترسی غیرمجاز به فایل‌های صوتی و خلاصه‌های هوش مصنوعی کاربران را تأیید کرد",
+   "url": "https://engadget.com/2361670/plaud-users-recordings-transcriptions-and-ai-summaries-were-accessed-in-cybersecurity-incident",
    "story_key": "plaud-ai-data-breach",
-   "alts": [],
-   "guide": false,
-   "queued_at": 1798824076.9810448,
-   "strong_since": 1798824202.7356775
+   "media": "photo",
+   "message_id": 1832,
+   "chat": "@Techpressoo",
+   "media_check": "checked, better option chosen",
+   "ts": 1798827775.03383,
+   "writer": "strong",
+   "text": "شرکت Plaud دسترسی غیرمجاز به فایل‌های صوتی و خلاصه‌های هوش مصنوعی کاربران را تأیید کرد\nشرکت Plaud که ابزار یادداشت‌برداری هوش مصنوعی می‌سازه، اعلام کرده یه فرد غیرمجاز به بخشی از فضای ابری AWS این شرکت دسترسی پیدا کرده. در این حادثه که 15 دسامبر کشف شده، فایل‌های ضبط‌شده، متن‌ها و خلاصه‌های هوش مصنوعی گروهی از کاربران تحت‌تأثیر قرار گرفتن.\nجالب‌ترین بخشش نحوه جبرانشه؛ Plaud به کاربران آسیب‌دیده ایمیل زده و به فضاهای کاری شخصی و تیمی درگیر، 90 روز اشتراک رایگان می‌ده. این شرکت می‌گه دسترسی غیرمجاز رو بسته و با نهادهای انتظامی و کارشناسان مستقل امنیت سایبری همکاری می‌کنه.\nاین شرکت هنوز مشخص نکرده دقیقاً به کدوم فایل‌های هر کاربر دسترسی پیدا شده و داره بررسی می‌کنه چطور این جزئیات رو امن اعلام کنه؛ البته گفته تا الان نشونه‌ای از سوءاستفاده ندیده."
   }
  ],
+ "queue": [],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
