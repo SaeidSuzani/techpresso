@@ -330,7 +330,8 @@
   "dc584da685d0329c": 1798758072.1607242,
   "bf63ea3e0bc63a71": 1798758072.160818,
   "69d0dd9657113279": 1798768973.8447306,
-  "69f6dcc28e74c14f": 1798776128.0031602
+  "69f6dcc28e74c14f": 1798776128.0031602,
+  "48810b28faad22a3": 1798791675.6116064
  },
  "published": [
   {
@@ -854,7 +855,26 @@
    "writer": "strong"
   }
  ],
- "queue": [],
+ "queue": [
+  {
+   "item": {
+    "key": "48810b28faad22a3",
+    "url": "https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift",
+    "raw_url": "https://the-decoder.com/anthropic-discloses-a-second-claude-data-leak-involving-fraud-detection-vendor-sift/",
+    "title": "Anthropic discloses a second Claude data leak involving fraud detection vendor Sift",
+    "snippet": "The leak, the second Anthropic has disclosed for Claude, dates back to summer 2024 and involved page URLs and the titles of chats, projects, and artifacts. Entire prompts or search terms may have been among the data Anthropic accidentally shared with Sift. The article Anthropic discloses a second Claude data leak involving fraud detection vendor Sift appeared first on The Decoder .",
+    "source": "The Decoder",
+    "kind": "news",
+    "ts": 1798790471
+   },
+   "score": 8,
+   "story_key": "anthropic-claude-data-leak-sift",
+   "alts": [],
+   "guide": false,
+   "queued_at": 1798791675.6119828,
+   "strong_since": 1798791916.8801324
+  }
+ ],
  "failures": {
   "492fc99af6ad146a": 2,
   "09001d9677189f6e": 5,
